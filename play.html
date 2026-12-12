@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hitster TV — Mando Móvil</title>
+  <meta name="description" content="Mando táctil móvil para colocar cartas en tu línea temporal de Hitster TV." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0c0f;
+      --bg-surface: #151820;
+      --bg-elevated: #1e222d;
+      --bg-card: #262b38;
+      --text-primary: #f6f4ef;
+      --text-secondary: #a8aebc;
+      --text-muted: #6e7585;
+      --accent-amber: #f59e0b;
+      --accent-amber-hover: #fbbf24;
+      --accent-coral: #ef4444;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --line-subtle: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      max-width: 540px;
+      margin: 0 auto;
+      background-image: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.1), transparent 45%);
+    }
+
+    .mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(21, 24, 32, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-disc {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #111 0 20%, var(--accent-amber) 21% 44%, #1f232c 45% 100%);
+    }
+
+    .mobile-brand h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .player-hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .hud-pill {
+      padding: 5px 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mobile-content {
+      flex: 1;
+      padding: 20px 18px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .swatch-btn.selected {
+      border-color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-amber);
+      color: #101216;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-danger {
+      background: var(--accent-coral);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Timeline picker on mobile */
+    .turn-banner {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .turn-banner h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .turn-banner p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .vertical-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slot-btn {
+      appearance: none;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .slot-btn.selected {
+      background: rgba(245, 158, 11, 0.18);
+      border: 2px solid var(--accent-amber);
+      color: var(--text-primary);
+    }
+
+    .slot-btn.challenge-selected {
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid var(--accent-coral);
+      color: #ffffff;
+    }
+
+    .slot-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .owned-card-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 15px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: 13px;
+    }
+
+    .owned-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      min-width: 58px;
+    }
+
+    .owned-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .owned-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owned-artist {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bonus Multiple Choice */
+    .bonus-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bonus-btn {
+      appearance: none;
+      text-align: left;
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: 11px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bonus-btn.selected {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent-emerald);
+      color: #6ee7b7;
+    }
+
+    .token-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 11px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* Sticky bottom bar */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(11, 12, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line-subtle);
+      z-index: 40;
+    }
+
+    .toast-msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .reveal-mobile-card {
+      text-align: center;
+      padding: 26px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reveal-mobile-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 3.1rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+  </style>
+</head>
+<body>
+  <header class="mobile-header">
+    <div class="mobile-brand">
+      <div class="mini-disc" aria-hidden="true"></div>
+      <h1>HITSTER TV</h1>
+    </div>
+    <div class="player-hud" id="player-hud">
+      <span class="hud-pill" id="hud-room">SALA ----</span>
+      <span class="hud-pill hidden" id="hud-cards">0/7</span>
+      <span class="hud-pill hidden" id="hud-tokens">🪙 2</span>
+    </div>
+  </header>
+
+  <main class="mobile-content">
+    <div class="toast-msg hidden" id="error-toast"></div>
+
+    <!-- JOIN SCREEN -->
+    <section class="card-panel" id="view-join">
+      <div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.55rem;margin-bottom:6px">Entrar a la partida</h2>
+        <p style="font-size:0.92rem;color:var(--text-secondary)">Tu teléfono será tu mando para colocar canciones y robar cartas.</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-room-code">Código de Sala</label>
+        <input
+          type="text"
+          id="input-room-code"
+          class="text-input"
+          maxlength="6"
+          placeholder="Ej. HITS"
+          style="text-transform:uppercase;font-family:'JetBrains Mono',monospace"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-player-name">Tu Nombre</label>
+        <input
+          type="text"
+          id="input-player-name"
+          class="text-input"
+          maxlength="18"
+          placeholder="Ej. Sofía"
+          autocomplete="nickname"
+        />
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Color de ficha</span>
+        <div class="color-swatches" id="color-swatches"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-join-room">
+        Unirse a la Sala
+      </button>
+    </section>
+
+    <!-- LOBBY WAIT SCREEN -->
+    <section class="card-panel hidden" id="view-mobile-lobby">
+      <div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.45rem;margin-bottom:4px" id="welcome-player-title">¡Estás dentro!</h2>
+        <p style="font-size:0.9rem;color:var(--text-secondary)">Mira la pantalla de la TV. La partida comenzará en cualquier momento.</p>
+      </div>
+
+      <div id="mobile-lobby-players" style="display:flex;flex-direction:column;gap:8px"></div>
+
+      <div id="host-lobby-controls" class="hidden" style="padding-top:12px;border-top:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:12px">
+        <span class="field-label">Controles de Anfitrión</span>
+        <button type="button" class="btn btn-primary" id="btn-mobile-start">
+          Iniciar Partida Ahora
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVE TURN (YOUR TURN) -->
+    <section class="hidden" id="view-my-turn" style="display:flex;flex-direction:column;gap:16px">
+      <div class="turn-banner">
+        <h2>🎵 ¡Es tu turno!</h2>
+        <p>Escucha la canción en la TV y toca el hueco donde crees que se lanzó.</p>
+      </div>
+
+      <div class="vertical-timeline" id="my-turn-timeline"></div>
+
+      <div class="card-panel" style="padding:16px">
+        <div class="field-label">Bonus opcional (+1 ficha 🪙): ¿Qué canción suena?</div>
+        <div class="bonus-options" id="bonus-options-list"></div>
+      </div>
+
+      <div class="token-actions-grid">
+        <button type="button" class="btn btn-sm" id="btn-skip-song">
+          🔄 Otra canción (1 🪙)
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-buy-card">
+          ⭐ Carta gratis (3 🪙)
+        </button>
+      </div>
+    </section>
+
+    <!-- SPECTATOR VIEW (SOMEONE ELSE'S TURN) -->
+    <section class="hidden" id="view-spectator" style="display:flex;flex-direction:column;gap:16px">
+      <div class="turn-banner">
+        <h2 id="spectator-title">Turno en curso</h2>
+        <p>Escucha con atención: si se equivoca al colocarla podrás gastar 1 ficha para robarle la carta.</p>
+      </div>
+
+      <div class="card-panel">
+        <span class="field-label">Tus cartas actuales</span>
+        <div class="vertical-timeline" id="spectator-my-cards"></div>
+      </div>
+    </section>
+
+    <!-- CHALLENGE / STEAL PHASE -->
+    <section class="hidden" id="view-challenge" style="display:flex;flex-direction:column;gap:16px">
+      <div class="turn-banner" style="border-color:rgba(239,68,68,0.45)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="color:#f87171">⚡ ¡Fase de Robo!</h2>
+          <span id="mobile-challenge-timer" style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:1.25rem;color:#f87171">10s</span>
+        </div>
+        <p id="challenge-prompt-text">¿Crees que se equivocó? Elige la posición correcta por 1 ficha o pasa.</p>
+      </div>
+
+      <div class="vertical-timeline" id="challenge-timeline"></div>
+
+      <div id="challenge-actions-row" style="display:flex;gap:10px">
+        <button type="button" class="btn" id="btn-pass-challenge">
+          Pasar (Guardar fichas)
+        </button>
+      </div>
+    </section>
+
+    <!-- REVEAL SCREEN -->
+    <section class="hidden" id="view-mobile-reveal" style="display:flex;flex-direction:column;gap:16px">
+      <div class="reveal-mobile-card">
+        <div class="reveal-mobile-year" id="m-reveal-year">1984</div>
+        <h3 style="font-size:1.25rem;font-weight:800" id="m-reveal-title">Título</h3>
+        <p style="color:var(--text-secondary);font-size:0.95rem" id="m-reveal-artist">Artista</p>
+        <div id="m-reveal-verdict" style="margin-top:8px;font-weight:800;font-size:1.05rem"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-mobile-next-turn">
+        Siguiente Turno →
+      </button>
+    </section>
+
+    <!-- FINISHED SCREEN -->
+    <section class="card-panel hidden" id="view-mobile-finished" style="text-align:center">
+      <div style="font-size:2.8rem">🏆</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:1.8rem;color:var(--accent-amber)" id="m-winner-name">Ganador</h2>
+      <p style="color:var(--text-secondary)" id="m-winner-sub">Ha completado su línea de tiempo musical.</p>
+      <button type="button" class="btn btn-primary" id="btn-mobile-rematch">
+        Volver a la Sala
+      </button>
+    </section>
+  </main>
+
+  <footer class="sticky-footer hidden" id="sticky-confirm-bar">
+    <button type="button" class="btn btn-primary" id="btn-confirm-placement">
+      ¡Colocar Carta Aquí!
+    </button>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COLORS = [
+        '#f59e0b', '#10b981', '#ef4444', '#06b6d4',
+        '#f97316', '#84cc16', '#ec4899', '#3b82f6'
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      let roomCode = (params.get('room') || localStorage.getItem('hitster_room') || '').toUpperCase();
+      let playerId = localStorage.getItem('hitster_player_id') || '';
+      let playerName = localStorage.getItem('hitster_player_name') || '';
+      let selectedColor = localStorage.getItem('hitster_player_color') || COLORS[0];
+
+      let ws = null;
+      let gameState = null;
+      let selectedSlot = 0;
+      let selectedBonusId = null;
+      let selectedChallengeSlot = null;
+      let lastTurnRound = -1;
+      let timerInterval = null;
+
+      const errorToast = document.getElementById('error-toast');
+
+      function showError(msg) {
+        if (!msg) return;
+        errorToast.textContent = msg;
+        errorToast.classList.remove('hidden');
+        setTimeout(() => errorToast.classList.add('hidden'), 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Render color swatches
+      const swatchesEl = document.getElementById('color-swatches');
+      function renderSwatches() {
+        swatchesEl.innerHTML = COLORS.map(
+          (c, i) => `
+          <button
+            type="button"
+            id="swatch-${i}"
+            class="swatch-btn ${c === selectedColor ? 'selected' : ''}"
+            style="background:${c}"
+            data-color="${c}"
+            aria-label="Color ${i + 1}"
+          ></button>
+        `
+        ).join('');
+        swatchesEl.querySelectorAll('.swatch-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedColor = btn.dataset.color;
+            renderSwatches();
+          });
+        });
+      }
+      renderSwatches();
+
+      async function sendAction(payload) {
+        const body = { ...payload, room: roomCode, playerId };
+        const res = await fetch('/api/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!data.ok && data.error) {
+          showError(data.error);
+        }
+        if (data.state) {
+          renderState(data.state);
+        }
+        return data;
+      }
+
+      function sendPreviewFast(slot, bonusId) {
+        const msg = {
+          type: 'PREVIEW_SLOT',
+          room: roomCode,
+          playerId,
+          slot,
+          bonusChoiceId: bonusId
+        };
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(msg));
+        } else {
+          sendAction(msg);
+        }
+      }
+
+      function slotLabel(cards, index) {
+        if (cards.length === 0) return 'Colocar como primera carta';
+        if (index === 0) return `▲ Antes de ${cards[0].year}`;
+        if (index === cards.length) return `▼ Después de ${cards[cards.length - 1].year}`;
+        return `● Entre ${cards[index - 1].year} y ${cards[index].year}`;
+      }
+
+      function renderMyTurn(state, me) {
+        const turn = state.currentTurn;
+        if (state.roundNumber !== lastTurnRound) {
+          lastTurnRound = state.roundNumber;
+          selectedSlot =
+            turn.previewSlot !== null && turn.previewSlot !== undefined
+              ? turn.previewSlot
+              : Math.floor(me.timeline.length / 2);
+          selectedBonusId = turn.bonusChoiceId || null;
+          selectedChallengeSlot = null;
+        }
+
+        const cards = me.timeline || [];
+        const parts = [];
+        for (let i = 0; i <= cards.length; i++) {
+          const isSel = selectedSlot === i;
+          parts.push(`
+            <button type="button" class="slot-btn ${isSel ? 'selected' : ''}" data-slot="${i}">
+              <span>${escapeHtml(slotLabel(cards, i))}</span>
+              <span>${isSel ? '✓ Elegido' : 'Tocar'}</span>
+            </button>
+          `);
+          if (i < cards.length) {
+            const c = cards[i];
+            parts.push(`
+              <div class="owned-card-row">
+                <span class="owned-year">${c.year}</span>
+                <div class="owned-info">
+                  <div class="owned-title">${escapeHtml(c.title)}</div>
+                  <div class="owned-artist">${escapeHtml(c.artist)}</div>
+                </div>
+              </div>
+            `);
+          }
+        }
+
+        const timelineEl = document.getElementById('my-turn-timeline');
+        timelineEl.innerHTML = parts.join('');
+        timelineEl.querySelectorAll('.slot-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedSlot = Number(btn.dataset.slot);
+            sendPreviewFast(selectedSlot, selectedBonusId);
+            renderMyTurn(state, me);
+          });
+        });
+
+        const bonusEl = document.getElementById('bonus-options-list');
+        bonusEl.innerHTML = (turn.bonusOptions || [])
+          .map((opt) => {
+            const isSel = selectedBonusId === opt.id;
+            return `
+              <button type="button" class="bonus-btn ${isSel ? 'selected' : ''}" data-id="${escapeHtml(opt.id)}">
+                ${isSel ? '✓ ' : ''}${escapeHtml(opt.label)}
+              </button>
+            `;
+          })
+          .join('');
+        bonusEl.querySelectorAll('.bonus-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedBonusId = selectedBonusId === btn.dataset.id ? null : btn.dataset.id;
+            sendPreviewFast(selectedSlot, selectedBonusId);
+            renderMyTurn(state, me);
+          });
+        });
+
+        document.getElementById('btn-skip-song').disabled = me.tokens < 1;
+        document.getElementById('btn-buy-card').disabled = me.tokens < 3;
+      }
+
+      function renderSpectator(state, me, activePlayer) {
+        document.getElementById('spectator-title').textContent = activePlayer
+          ? `Turno de ${activePlayer.name}`
+          : 'Turno en curso';
+
+        const cards = (me && me.timeline) || [];
+        document.getElementById('spectator-my-cards').innerHTML = cards
+          .map(
+            (c) => `
+            <div class="owned-card-row">
+              <span class="owned-year">${c.year}</span>
+              <div class="owned-info">
+                <div class="owned-title">${escapeHtml(c.title)}</div>
+                <div class="owned-artist">${escapeHtml(c.artist)}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderChallenge(state, me, activePlayer) {
+        const turn = state.currentTurn;
+        const isActivePlayer = me.id === turn.playerId;
+        const alreadyChallenged = (turn.challenges || []).find((c) => c.playerId === me.id);
+        const alreadyPassed = (turn.passedPlayerIds || []).includes(me.id);
+        const takenSlots = new Set((turn.challenges || []).map((c) => c.slot));
+
+        if (timerInterval) clearInterval(timerInterval);
+        const timerEl = document.getElementById('mobile-challenge-timer');
+        if (turn.challengeDeadline) {
+          const update = () => {
+            const s = Math.max(0, Math.ceil((turn.challengeDeadline - Date.now()) / 1000));
+            timerEl.textContent = `${s}s`;
+          };
+          update();
+          timerInterval = setInterval(update, 250);
+        }
+
+        const promptEl = document.getElementById('challenge-prompt-text');
+        const actionsRow = document.getElementById('challenge-actions-row');
+
+        if (isActivePlayer) {
+          promptEl.textContent = 'Posición confirmada. Esperando si algún rival intenta robarte la carta...';
+          actionsRow.innerHTML = `
+            <button type="button" class="btn" id="btn-active-reveal-now">Revelar Resultado Ya</button>
+          `;
+          document.getElementById('btn-active-reveal-now').addEventListener('click', () => {
+            sendAction({ type: 'REVEAL_NOW' });
+          });
+        } else if (alreadyChallenged) {
+          promptEl.textContent = '¡Robo enviado! Mira la TV para ver quién tenía razón.';
+          actionsRow.innerHTML = '';
+        } else if (alreadyPassed || me.tokens < 1) {
+          promptEl.textContent =
+            me.tokens < 1
+              ? 'No te quedan fichas para robar en este turno.'
+              : 'Has pasado. Esperando resolución...';
+          actionsRow.innerHTML = '';
+        } else {
+          promptEl.textContent = `Toca otro hueco en la línea de ${activePlayer ? activePlayer.name : 'juego'} para robar por 1 ficha 🪙:`;
+          actionsRow.innerHTML = `
+            <button type="button" class="btn" id="btn-pass-now">Pasar (Guardar fichas)</button>
+          `;
+          document.getElementById('btn-pass-now').addEventListener('click', () => {
+            sendAction({ type: 'PASS_CHALLENGE' });
+          });
+        }
+
+        const cards = (activePlayer && activePlayer.timeline) || [];
+        const canSteal = !isActivePlayer && !alreadyChallenged && !alreadyPassed && me.tokens >= 1;
+        const parts = [];
+
+        for (let i = 0; i <= cards.length; i++) {
+          const isLockedByActive = turn.lockedSlot === i;
+          const challengerOnSlot = (turn.challenges || []).find((c) => c.slot === i);
+
+          if (isLockedByActive) {
+            parts.push(`
+              <button type="button" class="slot-btn selected" disabled>
+                <span>Apuesta de ${escapeHtml(activePlayer ? activePlayer.name : 'Jugador')}</span>
+                <span>Bloqueado</span>
+              </button>
+            `);
+          } else if (challengerOnSlot) {
+            parts.push(`
+              <button type="button" class="slot-btn challenge-selected" disabled>
+                <span>⚡ Robo de ${escapeHtml(challengerOnSlot.playerName)}</span>
+                <span>1 🪙</span>
+              </button>
+            `);
+          } else if (canSteal && !takenSlots.has(i)) {
+            parts.push(`
+              <button type="button" class="slot-btn" data-steal-slot="${i}">
+                <span>${escapeHtml(slotLabel(cards, i))}</span>
+                <span style="color:var(--accent-coral)">⚡ Robar (1 🪙)</span>
+              </button>
+            `);
+          }
+
+          if (i < cards.length) {
+            const c = cards[i];
+            parts.push(`
+              <div class="owned-card-row">
+                <span class="owned-year">${c.year}</span>
+                <div class="owned-info">
+                  <div class="owned-title">${escapeHtml(c.title)}</div>
+                  <div class="owned-artist">${escapeHtml(c.artist)}</div>
+                </div>
+              </div>
+            `);
+          }
+        }
+
+        const chTimeline = document.getElementById('challenge-timeline');
+        chTimeline.innerHTML = parts.join('');
+        chTimeline.querySelectorAll('[data-steal-slot]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sendAction({
+              type: 'SUBMIT_CHALLENGE',
+              slot: Number(btn.dataset.stealSlot)
+            });
+          });
+        });
+      }
+
+      function renderState(state) {
+        gameState = state;
+        roomCode = state.code;
+        document.getElementById('hud-room').textContent = `SALA ${state.code}`;
+
+        const me = playerId ? state.players.find((p) => p.id === playerId) : null;
+
+        const viewJoin = document.getElementById('view-join');
+        const viewLobby = document.getElementById('view-mobile-lobby');
+        const viewMyTurn = document.getElementById('view-my-turn');
+        const viewSpectator = document.getElementById('view-spectator');
+        const viewChallenge = document.getElementById('view-challenge');
+        const viewReveal = document.getElementById('view-mobile-reveal');
+        const viewFinished = document.getElementById('view-mobile-finished');
+        const stickyBar = document.getElementById('sticky-confirm-bar');
+
+        [viewJoin, viewLobby, viewMyTurn, viewSpectator, viewChallenge, viewReveal, viewFinished, stickyBar].forEach(
+          (el) => el.classList.add('hidden')
+        );
+
+        if (!me) {
+          document.getElementById('hud-cards').classList.add('hidden');
+          document.getElementById('hud-tokens').classList.add('hidden');
+          viewJoin.classList.remove('hidden');
+          return;
+        }
+
+        const hudCards = document.getElementById('hud-cards');
+        const hudTokens = document.getElementById('hud-tokens');
+        hudCards.classList.remove('hidden');
+        hudTokens.classList.remove('hidden');
+        hudCards.textContent = `🃏 ${me.cardCount}/${state.settings.targetCards}`;
+        hudTokens.textContent = `🪙 ${me.tokens}`;
+
+        if (state.phase === 'LOBBY') {
+          viewLobby.classList.remove('hidden');
+          document.getElementById('welcome-player-title').textContent = `¡Hola, ${me.name}!`;
+          document.getElementById('mobile-lobby-players').innerHTML = state.players
+            .map(
+              (p) => `
+              <div class="owned-card-row">
+                <span style="width:14px;height:14px;border-radius:50%;background:${escapeHtml(p.color)};flex-shrink:0"></span>
+                <strong style="flex:1">${escapeHtml(p.name)}</strong>
+                <span style="font-size:0.78rem;color:var(--text-muted)">${
+                  p.id === state.hostPlayerId ? 'Anfitrión' : 'Listo'
+                }</span>
+              </div>
+            `
+            )
+            .join('');
+          document.getElementById('host-lobby-controls').classList.toggle('hidden', state.players.length < 1);
+          return;
+        }
+
+        if (state.phase === 'FINISHED') {
+          viewFinished.classList.remove('hidden');
+          const w = state.winner;
+          document.getElementById('m-winner-name').textContent = w ? `¡Ganó ${w.name}!` : '¡Fin de partida!';
+          document.getElementById('m-winner-sub').textContent =
+            w && w.id === me.id
+              ? '¡Enhorabuena! Completaste tu línea de tiempo musical.'
+              : `Terminaste con ${me.cardCount} cartas en tu línea de tiempo.`;
+          return;
+        }
+
+        const turn = state.currentTurn;
+        if (!turn) return;
+        const activePlayer = state.players.find((p) => p.id === turn.playerId);
+
+        if (state.phase === 'TURN') {
+          if (turn.playerId === me.id) {
+            viewMyTurn.classList.remove('hidden');
+            stickyBar.classList.remove('hidden');
+            renderMyTurn(state, me);
+          } else {
+            viewSpectator.classList.remove('hidden');
+            renderSpectator(state, me, activePlayer);
+          }
+          return;
+        }
+
+        if (state.phase === 'CHALLENGE') {
+          viewChallenge.classList.remove('hidden');
+          renderChallenge(state, me, activePlayer);
+          return;
+        }
+
+        if (state.phase === 'REVEAL') {
+          viewReveal.classList.remove('hidden');
+          const song = turn.song || {};
+          const res = turn.result || {};
+          document.getElementById('m-reveal-year').textContent = song.year || '----';
+          document.getElementById('m-reveal-title').textContent = song.title || '';
+          document.getElementById('m-reveal-artist').textContent = song.artist || '';
+
+          const vEl = document.getElementById('m-reveal-verdict');
+          if (res.activeCorrect) {
+            vEl.style.color = '#34d399';
+            vEl.textContent =
+              turn.playerId === me.id
+                ? '¡Acertaste! Carta añadida a tu línea.'
+                : `¡${activePlayer ? activePlayer.name : 'Jugador'} acertó el año!`;
+          } else if (res.stolenBy) {
+            vEl.style.color = '#22d3ee';
+            vEl.textContent =
+              res.stolenBy.playerId === me.id
+                ? '⚡ ¡Robaste la carta con éxito!'
+                : `⚡ ¡Carta robada por ${res.stolenBy.playerName}!`;
+          } else {
+            vEl.style.color = '#f87171';
+            vEl.textContent = '¡Nadie acertó la posición!';
+          }
+        }
+      }
+
+      function connectWebSocket() {
+        if (!roomCode) return;
+        if (ws) {
+          try { ws.close(); } catch (_e) {}
+        }
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const q = new URLSearchParams({ room: roomCode });
+        if (playerId) q.set('playerId', playerId);
+        ws = new WebSocket(`${proto}//${window.location.host}/ws?${q.toString()}`);
+
+        ws.addEventListener('message', (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'STATE' && msg.state) {
+              renderState(msg.state);
+            }
+          } catch (_err) {}
+        });
+
+        ws.addEventListener('close', () => {
+          setTimeout(connectWebSocket, 2000);
+        });
+      }
+
+      async function boot() {
+        const res = await fetch(`/api/info${roomCode ? `?room=${encodeURIComponent(roomCode)}` : ''}`);
+        const info = await res.json();
+        if (!roomCode) roomCode = info.roomCode;
+
+        document.getElementById('input-room-code').value = roomCode;
+        document.getElementById('input-player-name').value = playerName;
+        document.getElementById('hud-room').textContent = `SALA ${roomCode}`;
+
+        connectWebSocket();
+
+        // Auto-rejoin if player already had a session in this room
+        if (playerId && playerName && localStorage.getItem('hitster_room') === roomCode) {
+          const stateRes = await fetch(`/api/state?room=${encodeURIComponent(roomCode)}`);
+          const stateJson = await stateRes.json();
+          if (stateJson.state && stateJson.state.players.some((p) => p.id === playerId)) {
+            renderState(stateJson.state);
+          }
+        }
+      }
+
+      document.getElementById('btn-join-room').addEventListener('click', async () => {
+        const codeVal = document.getElementById('input-room-code').value.trim().toUpperCase();
+        const nameVal = document.getElementById('input-player-name').value.trim();
+        if (!nameVal) {
+          showError('Por favor, escribe tu nombre');
+          return;
+        }
+        if (codeVal) roomCode = codeVal;
+
+        const data = await sendAction({
+          type: 'JOIN_PLAYER',
+          name: nameVal,
+          color: selectedColor,
+          playerId: localStorage.getItem('hitster_room') === roomCode ? playerId : undefined
+        });
+
+        if (data.ok && data.playerId) {
+          playerId = data.playerId;
+          playerName = nameVal;
+          localStorage.setItem('hitster_player_id', playerId);
+          localStorage.setItem('hitster_player_name', playerName);
+          localStorage.setItem('hitster_player_color', selectedColor);
+          localStorage.setItem('hitster_room', roomCode);
+          connectWebSocket();
+        }
+      });
+
+      document.getElementById('btn-mobile-start').addEventListener('click', () => {
+        sendAction({ type: 'START_GAME' });
+      });
+
+      document.getElementById('btn-confirm-placement').addEventListener('click', () => {
+        sendAction({
+          type: 'LOCK_PLACEMENT',
+          slot: selectedSlot,
+          bonusChoiceId: selectedBonusId
+        });
+      });
+
+      document.getElementById('btn-skip-song').addEventListener('click', () => {
+        sendAction({ type: 'SKIP_SONG' });
+      });
+
+      document.getElementById('btn-buy-card').addEventListener('click', () => {
+        sendAction({ type: 'BUY_FREE_CARD' });
+      });
+
+      document.getElementById('btn-mobile-next-turn').addEventListener('click', () => {
+        sendAction({ type: 'NEXT_TURN' });
+      });
+
+      document.getElementById('btn-mobile-rematch').addEventListener('click', () => {
+        sendAction({ type: 'RESET_LOBBY' });
+      });
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

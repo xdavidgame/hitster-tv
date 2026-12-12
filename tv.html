@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hitster TV — Pantalla Principal</title>
+  <meta name="description" content="Juego musical multijugador de línea de tiempo para Smart TV y teléfonos móviles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0c0f;
+      --bg-surface: #14171d;
+      --bg-elevated: #1c2029;
+      --bg-card: #232834;
+      --text-primary: #f6f4ef;
+      --text-secondary: #a7adb9;
+      --text-muted: #6c7382;
+      --accent-amber: #f59e0b;
+      --accent-amber-hover: #fbbf24;
+      --accent-coral: #ef4444;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --line-subtle: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 16% 18%, rgba(245, 158, 11, 0.09), transparent 42%),
+        radial-gradient(circle at 84% 80%, rgba(16, 185, 129, 0.06), transparent 45%);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 34px;
+      background: rgba(20, 23, 29, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line-subtle);
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vinyl-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #111318 0 18%, var(--accent-amber) 19% 38%, #191c22 39% 100%);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .room-pill strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      color: var(--accent-amber);
+      letter-spacing: 0.08em;
+    }
+
+    /* Scoreboard Strip in Header */
+    .scoreboard-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .score-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .score-chip.is-active {
+      background: var(--bg-card);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .player-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .score-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-cards {
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-amber);
+      color: #101216;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-amber-hover);
+    }
+
+    .btn-lg {
+      padding: 15px 28px;
+      font-size: 1.08rem;
+      border-radius: var(--radius-md);
+    }
+
+    /* Main Stage */
+    .tv-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 36px 34px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* LOBBY VIEW */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 32px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .qr-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 268px;
+      height: 268px;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-label {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .join-url-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      color: var(--accent-amber);
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      padding: 10px 14px;
+      border-radius: 10px;
+      word-break: break-all;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .how-to-steps {
+      list-style: none;
+      text-align: left;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-subtle);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .how-to-steps li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      color: var(--accent-amber);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lobby-right {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 34px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lobby-hero h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .lobby-hero p {
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      line-height: 1.5;
+    }
+
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding: 18px 20px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-subtle);
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-deep);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .players-lobby-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .player-lobby-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .player-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #0e1015;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .player-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-card-name {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-card-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .empty-players {
+      padding: 36px 24px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .lobby-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    /* GAME STAGE (TURN / CHALLENGE / REVEAL) */
+    .game-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      flex: 1;
+    }
+
+    .turntable-banner {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 28px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 32px;
+      align-items: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .turntable-box {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-disc {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #14161c 0px,
+          #14161c 3px,
+          #1d212a 4px,
+          #12141a 6px
+        );
+      box-shadow:
+        inset 0 0 0 3px rgba(255, 255, 255, 0.08),
+        0 18px 42px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .vinyl-disc.spinning {
+      animation: spinVinyl 4.5s linear infinite;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      color: #111318;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 4px rgba(17, 19, 24, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vinyl-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vinyl-label .mystery-q {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .spindle-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0b0c0f;
+      position: absolute;
+      z-index: 3;
+    }
+
+    .turn-details {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .turn-status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .turn-player-highlight {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .audio-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .equalizer {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 26px;
+      padding: 0 6px;
+    }
+
+    .eq-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--accent-amber);
+      transition: height 0.12s ease;
+    }
+
+    .equalizer.playing .eq-bar:nth-child(1) { animation: eqBounce 0.65s ease-in-out infinite alternate; }
+    .equalizer.playing .eq-bar:nth-child(2) { animation: eqBounce 0.48s ease-in-out 0.12s infinite alternate; }
+    .equalizer.playing .eq-bar:nth-child(3) { animation: eqBounce 0.58s ease-in-out 0.24s infinite alternate; }
+    .equalizer.playing .eq-bar:nth-child(4) { animation: eqBounce 0.44s ease-in-out 0.08s infinite alternate; }
+    .equalizer.playing .eq-bar:nth-child(5) { animation: eqBounce 0.7s ease-in-out 0.18s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 5px; opacity: 0.55; }
+      100% { height: 26px; opacity: 1; }
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 180px;
+      max-width: 340px;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-amber);
+      transition: width 0.2s linear;
+    }
+
+    .audio-notice {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* CHALLENGE BANNER */
+    .challenge-bar {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .challenge-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-coral);
+    }
+
+    /* REVEAL CARD */
+    .reveal-box {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 22px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-strong);
+    }
+
+    .reveal-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 3.3rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      line-height: 1;
+    }
+
+    .reveal-meta h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .reveal-meta p {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+    }
+
+    .verdict-pill {
+      margin-left: auto;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: right;
+    }
+
+    .verdict-ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .verdict-steal {
+      background: rgba(6, 182, 212, 0.18);
+      color: #22d3ee;
+    }
+
+    .verdict-fail {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    /* TIMELINE STAGE */
+    .timeline-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .timeline-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .timeline-scroll {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 18px 6px;
+      min-height: 210px;
+    }
+
+    .timeline-card {
+      min-width: 158px;
+      max-width: 178px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .timeline-card.newly-won {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .card-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      line-height: 1;
+    }
+
+    .card-song-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-song-artist {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: auto;
+    }
+
+    /* Slot indicator between cards on TV */
+    .tv-slot {
+      width: 34px;
+      height: 136px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+      position: relative;
+    }
+
+    .tv-slot.is-preview {
+      width: 134px;
+      height: 154px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 2px solid var(--accent-amber);
+    }
+
+    .tv-slot.is-challenged {
+      width: 124px;
+      height: 154px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 2px solid var(--accent-coral);
+    }
+
+    .slot-mystery-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 1.45rem;
+      color: var(--accent-amber);
+    }
+
+    .slot-caption {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-primary);
+      padding: 0 6px;
+      margin-top: 4px;
+    }
+
+    /* FINISHED VIEW */
+    .winner-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 46px 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--shadow-lg);
+      margin: auto 0;
+    }
+
+    .winner-crown {
+      font-size: 3.4rem;
+      line-height: 1;
+    }
+
+    .winner-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+
+    .final-standings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      width: 100%;
+      max-width: 920px;
+      margin-top: 8px;
+    }
+
+    .standing-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      min-width: 210px;
+      text-align: left;
+    }
+
+    /* Mini Join Modal for latecomers */
+    .qr-popover {
+      position: fixed;
+      right: 32px;
+      top: 82px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      width: 240px;
+      text-align: center;
+    }
+
+    .qr-popover .mini-qr {
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .qr-popover .mini-qr svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .lobby-grid {
+        grid-template-columns: 1fr;
+      }
+      .turntable-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .turn-status-line, .audio-controls-bar {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="tv-header">
+    <div class="brand-group">
+      <div class="vinyl-logo" aria-hidden="true"></div>
+      <h1 class="brand-title">HITSTER TV</h1>
+      <div class="room-pill" id="room-code-pill">
+        <span>SALA</span>
+        <strong id="header-room-code">----</strong>
+      </div>
+    </div>
+
+    <div class="scoreboard-strip" id="scoreboard-strip" aria-label="Marcador de jugadores"></div>
+
+    <div class="header-actions">
+      <button type="button" class="btn" id="btn-toggle-qr" title="Mostrar código QR para unirse">
+        📱 QR Sala
+      </button>
+      <button type="button" class="btn hidden" id="btn-reset-game">
+        Reiniciar Sala
+      </button>
+    </div>
+  </header>
+
+  <aside class="qr-popover hidden" id="qr-popover">
+    <div class="mini-qr" id="mini-qr-box"></div>
+    <div style="font-size:0.82rem;color:var(--text-secondary);word-break:break-all" id="mini-qr-url"></div>
+  </aside>
+
+  <main class="tv-main">
+    <!-- LOBBY -->
+    <section class="lobby-grid" id="view-lobby">
+      <div class="qr-panel">
+        <div class="qr-frame" id="lobby-qr-box" aria-label="Código QR para unirse desde el móvil"></div>
+        <div class="qr-label">Escanea para jugar con tu móvil</div>
+        <div class="join-url-box" id="lobby-join-url">Cargando dirección...</div>
+
+        <ol class="how-to-steps">
+          <li><span class="step-num">1</span><span>Abre la cámara de tu móvil y escanea el código QR.</span></li>
+          <li><span class="step-num">2</span><span>Elige tu nombre; recibirás tu primera carta y 2 fichas.</span></li>
+          <li><span class="step-num">3</span><span>Escucha la canción en la TV y ubícala en tu línea temporal.</span></li>
+        </ol>
+      </div>
+
+      <div class="lobby-right">
+        <div class="lobby-hero">
+          <h2>Viaja por décadas de música</h2>
+          <p>Escucha grandes éxitos desde los años 50 hasta hoy, ordénalos cronológicamente desde tu teléfono y usa tus fichas Hitster para robar cartas.</p>
+        </div>
+
+        <div class="settings-row">
+          <div class="setting-group">
+            <span class="setting-label">Cartas para ganar</span>
+            <div class="segmented" id="seg-target-cards">
+              <button type="button" class="seg-btn" id="target-5" data-cards="5">5 Rápida</button>
+              <button type="button" class="seg-btn active" id="target-7" data-cards="7">7 Estándar</button>
+              <button type="button" class="seg-btn" id="target-10" data-cards="10">10 Clásica</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-label">Catálogo musical</span>
+            <div class="segmented" id="seg-catalog-mode">
+              <button type="button" class="seg-btn active" id="cat-all" data-mode="all">Todo (50s–20s)</button>
+              <button type="button" class="seg-btn" id="cat-es" data-mode="es">Español / Latino</button>
+              <button type="button" class="seg-btn" id="cat-classic" data-mode="classic">Clásicos &lt;95</button>
+              <button type="button" class="seg-btn" id="cat-modern" data-mode="modern">95 – Hoy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="players-lobby-section">
+          <div class="section-header">
+            <span>Jugadores conectados (<span id="player-count">0</span>)</span>
+            <span id="catalog-count-label">116 éxitos listos</span>
+          </div>
+          <div id="lobby-players-container">
+            <div class="empty-players">
+              Esperando jugadores... Escanea el código QR con tu teléfono para aparecer aquí.
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <span style="font-size:0.9rem;color:var(--text-secondary)">
+            Puedes iniciar desde aquí o desde el móvil del anfitrión.
+          </span>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-game" disabled>
+            Iniciar Partida
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY (TURN / CHALLENGE / REVEAL) -->
+    <section class="game-stage hidden" id="view-game">
+      <div class="turntable-banner">
+        <div class="turntable-box">
+          <div class="vinyl-disc" id="vinyl-disc">
+            <div class="vinyl-label" id="vinyl-label">
+              <span class="mystery-q" id="vinyl-mystery-icon">?</span>
+              <img id="vinyl-artwork" class="hidden" alt="Portada del álbum" />
+            </div>
+            <div class="spindle-hole"></div>
+          </div>
+        </div>
+
+        <div class="turn-details">
+          <div class="turn-status-line">
+            <div>
+              <div class="turn-badge">
+                <span id="round-indicator">Ronda 1</span>
+                <span>·</span>
+                <span id="phase-subtitle">Escuchando pista misteriosa</span>
+              </div>
+              <div class="turn-player-highlight" id="active-player-banner">Turno de Jugador</div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center">
+              <button type="button" class="btn hidden" id="btn-unlock-audio">
+                🔊 Activar Audio en TV
+              </button>
+              <button type="button" class="btn" id="btn-replay-audio">
+                ↺ Repetir 30s
+              </button>
+              <button type="button" class="btn" id="btn-tv-skip-track" title="Cambiar pista si no carga el audio">
+                ⏭ Otra pista
+              </button>
+              <button type="button" class="btn btn-primary btn-lg hidden" id="btn-tv-next-turn">
+                Siguiente Turno →
+              </button>
+            </div>
+          </div>
+
+          <div class="audio-controls-bar" id="audio-bar">
+            <div class="equalizer" id="equalizer" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="audio-progress-fill"></div>
+            </div>
+            <span class="audio-notice" id="audio-status-text">Preparando vinilo...</span>
+          </div>
+
+          <!-- Challenge countdown bar -->
+          <div class="challenge-bar hidden" id="challenge-bar">
+            <div>
+              <strong style="color:#f87171">¡FASE DE ROBO HITSTER!</strong>
+              <div style="font-size:0.9rem;color:var(--text-secondary)" id="challenge-summary">
+                Los demás jugadores pueden gastar 1 ficha en su móvil si creen que el año va en otro sitio.
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <span class="challenge-timer" id="challenge-countdown">10s</span>
+              <button type="button" class="btn" id="btn-reveal-now">Revelar ya</button>
+            </div>
+          </div>
+
+          <!-- Reveal box -->
+          <div class="reveal-box hidden" id="reveal-box">
+            <div class="reveal-year" id="reveal-year">1984</div>
+            <div class="reveal-meta">
+              <h3 id="reveal-title">Título</h3>
+              <p id="reveal-artist">Artista</p>
+              <div id="reveal-bonus-note" style="font-size:0.86rem;color:var(--accent-amber);margin-top:6px"></div>
+            </div>
+            <div class="verdict-pill verdict-ok" id="reveal-verdict">¡ACIERTO!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-panel">
+        <div class="timeline-header">
+          <span class="timeline-title" id="timeline-owner-title">Línea de tiempo</span>
+          <span style="font-size:0.88rem;color:var(--text-muted)" id="timeline-goal-hint">Meta: 7 cartas</span>
+        </div>
+        <div class="timeline-scroll" id="tv-timeline-track"></div>
+      </div>
+    </section>
+
+    <!-- WINNER -->
+    <section class="winner-stage hidden" id="view-winner">
+      <div class="winner-crown" aria-hidden="true">🏆</div>
+      <div>
+        <div style="font-size:1rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-secondary);font-weight:700">
+          ¡Campeón de Hitster TV!
+        </div>
+        <h2 class="winner-name" id="winner-name-display">Jugador</h2>
+      </div>
+      <div class="final-standings" id="final-standings"></div>
+      <button type="button" class="btn btn-primary btn-lg" id="btn-play-again">
+        Nueva Partida
+      </button>
+    </section>
+  </main>
+
+  <audio id="tv-audio" preload="auto" crossorigin="anonymous"></audio>
+  <script src="/qr.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      let roomCode = (params.get('room') || '').toUpperCase();
+      let joinUrl = '';
+      let gameState = null;
+      let ws = null;
+      let currentAudioSongId = null;
+      let audioUnlocked = false;
+      let synthTimer = null;
+      let audioCtx = null;
+      let countdownInterval = null;
+
+      const audioEl = document.getElementById('tv-audio');
+      const vinylDisc = document.getElementById('vinyl-disc');
+      const equalizer = document.getElementById('equalizer');
+      const progressFill = document.getElementById('audio-progress-fill');
+      const audioStatusText = document.getElementById('audio-status-text');
+      const btnUnlockAudio = document.getElementById('btn-unlock-audio');
+
+      function unlockAudioContext() {
+        audioUnlocked = true;
+        btnUnlockAudio.classList.add('hidden');
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (_e) {}
+      }
+
+      function stopSynthFallback() {
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+      }
+
+      function playSynthGrooveFallback(seedStr) {
+        stopSynthFallback();
+        unlockAudioContext();
+        if (!audioCtx) return;
+
+        let step = 0;
+        let hash = 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+        }
+        const scale = [220, 246.94, 261.63, 293.66, 329.63, 392.0, 440.0];
+        vinylDisc.classList.add('spinning');
+        equalizer.classList.add('playing');
+        audioStatusText.textContent = 'Modo sintetizador (sin vista previa externa — puedes cambiar pista)';
+
+        synthTimer = setInterval(() => {
+          if (!audioCtx || audioCtx.state !== 'running') return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const freq = scale[(hash + step * 3) % scale.length];
+          osc.type = step % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.3);
+          step++;
+          progressFill.style.width = `${Math.min(100, (step % 30) * 3.33)}%`;
+        }, 380);
+      }
+
+      async function loadAndPlaySong(songId) {
+        if (!songId) return;
+        currentAudioSongId = songId;
+        stopSynthFallback();
+        audioEl.pause();
+        progressFill.style.width = '0%';
+        audioStatusText.textContent = 'Buscando vinilo de 30s...';
+
+        try {
+          const res = await fetch(`/api/preview?id=${encodeURIComponent(songId)}`);
+          const data = await res.json();
+          if (currentAudioSongId !== songId) return;
+
+          if (data.ok && data.previewUrl) {
+            audioEl.src = data.previewUrl;
+            const playPromise = audioEl.play();
+            if (playPromise !== undefined) {
+              playPromise
+                .then(() => {
+                  audioUnlocked = true;
+                  btnUnlockAudio.classList.add('hidden');
+                  vinylDisc.classList.add('spinning');
+                  equalizer.classList.add('playing');
+                  audioStatusText.textContent = 'Reproduciendo fragmento de 30 segundos';
+                })
+                .catch(() => {
+                  vinylDisc.classList.remove('spinning');
+                  equalizer.classList.remove('playing');
+                  btnUnlockAudio.classList.remove('hidden');
+                  audioStatusText.textContent = 'Haz clic en "Activar Audio en TV" para escuchar';
+                });
+            }
+          } else {
+            playSynthGrooveFallback(songId);
+          }
+        } catch (_err) {
+          playSynthGrooveFallback(songId);
+        }
+      }
+
+      audioEl.addEventListener('timeupdate', () => {
+        if (audioEl.duration) {
+          const pct = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100);
+          progressFill.style.width = `${pct}%`;
+        }
+      });
+
+      audioEl.addEventListener('ended', () => {
+        vinylDisc.classList.remove('spinning');
+        equalizer.classList.remove('playing');
+        audioStatusText.textContent = 'Fragmento terminado · Pulsa "Repetir 30s" para volver a oír';
+      });
+
+      audioEl.addEventListener('pause', () => {
+        vinylDisc.classList.remove('spinning');
+        equalizer.classList.remove('playing');
+      });
+
+      audioEl.addEventListener('play', () => {
+        vinylDisc.classList.add('spinning');
+        equalizer.classList.add('playing');
+      });
+
+      function sendAction(payload) {
+        const msg = { ...payload, room: roomCode };
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(msg));
+          return;
+        }
+        fetch('/api/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(msg)
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data && data.state) renderState(data.state);
+          })
+          .catch(() => {});
+      }
+
+      function renderQR(url) {
+        if (!url || !window.QR) return;
+        const svgBig = window.QR.toSVG(url, { size: 240, margin: 2, dark: '#0e1015', light: '#ffffff' });
+        const svgMini = window.QR.toSVG(url, { size: 180, margin: 2, dark: '#0e1015', light: '#ffffff' });
+        document.getElementById('lobby-qr-box').innerHTML = svgBig;
+        document.getElementById('mini-qr-box').innerHTML = svgMini;
+        document.getElementById('lobby-join-url').textContent = url;
+        document.getElementById('mini-qr-url').textContent = url;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderScoreboard(state) {
+        const strip = document.getElementById('scoreboard-strip');
+        const activeId = state.currentTurn ? state.currentTurn.playerId : null;
+        strip.innerHTML = state.players
+          .map((p) => {
+            const isActive = p.id === activeId && state.phase !== 'LOBBY';
+            return `
+              <div class="score-chip ${isActive ? 'is-active' : ''}">
+                <span class="player-dot" style="background:${escapeHtml(p.color)}"></span>
+                <span class="score-name">${escapeHtml(p.name)}</span>
+                <span class="score-meta">
+                  <span class="score-cards">${p.cardCount}/${state.settings.targetCards}</span>
+                  <span>🪙${p.tokens}</span>
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderLobby(state) {
+        document.getElementById('player-count').textContent = String(state.players.length);
+        document.getElementById('btn-start-game').disabled = state.players.length < 1;
+
+        document.querySelectorAll('#seg-target-cards .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
+        });
+        document.querySelectorAll('#seg-catalog-mode .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === state.settings.catalogMode);
+        });
+
+        const container = document.getElementById('lobby-players-container');
+        if (state.players.length === 0) {
+          container.innerHTML = `
+            <div class="empty-players">
+              Esperando jugadores... Escanea el código QR con tu teléfono para aparecer aquí.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="players-grid">
+            ${state.players
+              .map((p) => {
+                const initial = escapeHtml(p.name.charAt(0).toUpperCase());
+                const isHost = p.id === state.hostPlayerId;
+                return `
+                  <div class="player-lobby-card">
+                    <div class="player-avatar" style="background:${escapeHtml(p.color)}">${initial}</div>
+                    <div class="player-card-info">
+                      <div class="player-card-name">${escapeHtml(p.name)}</div>
+                      <div class="player-card-role">${isHost ? 'Anfitrión · 2 fichas' : 'Listo · 2 fichas'}</div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+
+      function renderTimeline(state, activePlayer) {
+        const track = document.getElementById('tv-timeline-track');
+        if (!activePlayer) {
+          track.innerHTML = '';
+          return;
+        }
+
+        const turn = state.currentTurn;
+        const cards = activePlayer.timeline || [];
+        const showSlots = state.phase === 'TURN' || state.phase === 'CHALLENGE';
+        const targetSlot =
+          turn.lockedSlot !== null && turn.lockedSlot !== undefined
+            ? turn.lockedSlot
+            : turn.previewSlot;
+        const challengeBySlot = new Map();
+        (turn.challenges || []).forEach((ch) => challengeBySlot.set(ch.slot, ch));
+
+        const htmlParts = [];
+        const wonSongId =
+          state.phase === 'REVEAL' &&
+          turn.result &&
+          turn.result.activeCorrect &&
+          turn.song
+            ? turn.song.id
+            : null;
+
+        for (let i = 0; i <= cards.length; i++) {
+          if (showSlots) {
+            const isPreview = targetSlot === i;
+            const challenger = challengeBySlot.get(i);
+            let cls = 'tv-slot';
+            let inner = '';
+            if (isPreview) {
+              cls += ' is-preview';
+              inner = `
+                <span class="slot-mystery-label">?</span>
+                <span class="slot-caption">${
+                  state.phase === 'CHALLENGE' ? 'Apuesta activa' : 'Ubicando aquí'
+                }</span>
+              `;
+            } else if (challenger) {
+              cls += ' is-challenged';
+              inner = `
+                <span class="slot-mystery-label" style="color:var(--accent-coral)">⚡</span>
+                <span class="slot-caption">Robo de ${escapeHtml(challenger.playerName)}</span>
+              `;
+            }
+            htmlParts.push(`<div class="${cls}">${inner}</div>`);
+          }
+
+          if (i < cards.length) {
+            const c = cards[i];
+            const isNew = wonSongId && c.id === wonSongId;
+            htmlParts.push(`
+              <article class="timeline-card ${isNew ? 'newly-won' : ''}">
+                <div class="card-year">${c.year}</div>
+                <div class="card-song-title">${escapeHtml(c.title)}</div>
+                <div class="card-song-artist">${escapeHtml(c.artist)}</div>
+              </article>
+            `);
+          }
+        }
+
+        track.innerHTML = htmlParts.join('');
+      }
+
+      function updateCountdownLoop(deadline) {
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        if (!deadline) return;
+        const el = document.getElementById('challenge-countdown');
+        const tick = () => {
+          const secs = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          el.textContent = `${secs}s`;
+          if (secs <= 0 && countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+          }
+        };
+        tick();
+        countdownInterval = setInterval(tick, 250);
+      }
+
+      function renderGame(state) {
+        const turn = state.currentTurn;
+        if (!turn) return;
+        const activePlayer = state.players.find((p) => p.id === turn.playerId);
+
+        document.getElementById('round-indicator').textContent = `Ronda ${state.roundNumber}`;
+        document.getElementById('active-player-banner').textContent = activePlayer
+          ? `Turno de ${activePlayer.name}`
+          : 'Turno actual';
+        document.getElementById('timeline-owner-title').textContent = activePlayer
+          ? `Línea temporal de ${activePlayer.name} (${activePlayer.cardCount}/${state.settings.targetCards})`
+          : 'Línea temporal';
+        document.getElementById('timeline-goal-hint').textContent = `Meta: ${state.settings.targetCards} cartas`;
+
+        // Play audio if new song
+        if (turn.song && turn.song.id !== currentAudioSongId) {
+          loadAndPlaySong(turn.song.id);
+        }
+
+        const isReveal = state.phase === 'REVEAL';
+        const isChallenge = state.phase === 'CHALLENGE';
+
+        document.getElementById('challenge-bar').classList.toggle('hidden', !isChallenge);
+        document.getElementById('reveal-box').classList.toggle('hidden', !isReveal);
+        document.getElementById('btn-tv-next-turn').classList.toggle('hidden', !isReveal);
+        document.getElementById('btn-tv-skip-track').classList.toggle('hidden', isReveal || isChallenge);
+
+        const artworkImg = document.getElementById('vinyl-artwork');
+        const mysteryIcon = document.getElementById('vinyl-mystery-icon');
+
+        if (isReveal && turn.song) {
+          document.getElementById('phase-subtitle').textContent = '¡Año revelado!';
+          document.getElementById('reveal-year').textContent = String(turn.song.year);
+          document.getElementById('reveal-title').textContent = turn.song.title || '';
+          document.getElementById('reveal-artist').textContent = turn.song.artist || '';
+
+          if (turn.song.artworkUrl) {
+            artworkImg.src = turn.song.artworkUrl;
+            artworkImg.classList.remove('hidden');
+            mysteryIcon.classList.add('hidden');
+          } else {
+            artworkImg.classList.add('hidden');
+            mysteryIcon.classList.remove('hidden');
+            mysteryIcon.textContent = String(turn.song.year);
+            mysteryIcon.style.fontSize = '1.25rem';
+          }
+
+          const res = turn.result || {};
+          const verdictEl = document.getElementById('reveal-verdict');
+          if (res.activeCorrect) {
+            verdictEl.className = 'verdict-pill verdict-ok';
+            verdictEl.textContent = `¡ACIERTO DE ${(activePlayer ? activePlayer.name : '').toUpperCase()}!`;
+          } else if (res.stolenBy) {
+            verdictEl.className = 'verdict-pill verdict-steal';
+            verdictEl.textContent = `¡ROBADA POR ${res.stolenBy.playerName.toUpperCase()}!`;
+          } else {
+            verdictEl.className = 'verdict-pill verdict-fail';
+            verdictEl.textContent = '¡FUERA DE ORDEN! CARTA DESCARTADA';
+          }
+
+          const bonusNote = document.getElementById('reveal-bonus-note');
+          bonusNote.textContent = res.tokenEarned
+            ? '🪙 +1 Ficha Hitster ganada por acertar título y artista'
+            : res.bonusCorrect
+              ? '✓ Título y artista acertados (máximo de 5 fichas alcanzado)'
+              : '';
+        } else {
+          artworkImg.classList.add('hidden');
+          mysteryIcon.classList.remove('hidden');
+          mysteryIcon.textContent = '?';
+          mysteryIcon.style.fontSize = '2rem';
+          document.getElementById('phase-subtitle').textContent = isChallenge
+            ? 'Posición bloqueada · ¿Alguien se atreve a robar?'
+            : 'Elige la década o hueco exacto desde tu móvil';
+        }
+
+        if (isChallenge) {
+          updateCountdownLoop(turn.challengeDeadline);
+          const chList = turn.challenges || [];
+          document.getElementById('challenge-summary').textContent =
+            chList.length > 0
+              ? `Robos activos: ${chList.map((c) => c.playerName).join(', ')}`
+              : 'Los demás jugadores pueden gastar 1 ficha en su móvil para robar esta carta.';
+        }
+
+        renderTimeline(state, activePlayer);
+      }
+
+      function renderWinner(state) {
+        stopSynthFallback();
+        audioEl.pause();
+        const w = state.winner;
+        document.getElementById('winner-name-display').textContent = w ? w.name : 'Ganador';
+
+        const sorted = state.players.slice().sort((a, b) => b.cardCount - a.cardCount);
+        document.getElementById('final-standings').innerHTML = sorted
+          .map(
+            (p, idx) => `
+            <div class="standing-card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                <span class="player-dot" style="background:${escapeHtml(p.color)}"></span>
+                <strong>#${idx + 1} ${escapeHtml(p.name)}</strong>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;color:var(--accent-amber);font-size:1.1rem;font-weight:700">
+                ${p.cardCount} cartas · 🪙 ${p.tokens}
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderState(state) {
+        gameState = state;
+        roomCode = state.code;
+        document.getElementById('header-room-code').textContent = state.code;
+        document.getElementById('btn-reset-game').classList.toggle('hidden', state.phase === 'LOBBY');
+
+        renderScoreboard(state);
+
+        const isLobby = state.phase === 'LOBBY';
+        const isFinished = state.phase === 'FINISHED';
+        const isGame = !isLobby && !isFinished;
+
+        document.getElementById('view-lobby').classList.toggle('hidden', !isLobby);
+        document.getElementById('view-game').classList.toggle('hidden', !isGame);
+        document.getElementById('view-winner').classList.toggle('hidden', !isFinished);
+
+        if (isLobby) {
+          stopSynthFallback();
+          audioEl.pause();
+          currentAudioSongId = null;
+          renderLobby(state);
+        } else if (isFinished) {
+          renderWinner(state);
+        } else {
+          renderGame(state);
+        }
+      }
+
+      function connectWebSocket() {
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${proto}//${window.location.host}/ws?room=${encodeURIComponent(roomCode)}`;
+        ws = new WebSocket(wsUrl);
+
+        ws.addEventListener('message', (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'STATE' && msg.state) {
+              renderState(msg.state);
+            }
+          } catch (_err) {}
+        });
+
+        ws.addEventListener('close', () => {
+          setTimeout(connectWebSocket, 1800);
+        });
+      }
+
+      async function boot() {
+        const res = await fetch(`/api/info${roomCode ? `?room=${encodeURIComponent(roomCode)}` : ''}`);
+        const info = await res.json();
+        roomCode = info.roomCode;
+        joinUrl = info.joinUrl;
+        document.getElementById('header-room-code').textContent = roomCode;
+        document.getElementById('catalog-count-label').textContent = `${info.totalSongs} éxitos listos`;
+
+        if (!params.get('room')) {
+          const newUrl = `${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+          window.history.replaceState({}, '', newUrl);
+        }
+
+        renderQR(joinUrl);
+        connectWebSocket();
+      }
+
+      // Event bindings
+      document.getElementById('btn-toggle-qr').addEventListener('click', () => {
+        document.getElementById('qr-popover').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('#seg-target-cards .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', targetCards: Number(btn.dataset.cards) });
+        });
+      });
+
+      document.querySelectorAll('#seg-catalog-mode .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', catalogMode: btn.dataset.mode });
+        });
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        unlockAudioContext();
+        sendAction({ type: 'START_GAME' });
+      });
+
+      btnUnlockAudio.addEventListener('click', () => {
+        unlockAudioContext();
+        if (audioEl.src) {
+          audioEl.play().catch(() => {});
+        } else if (currentAudioSongId) {
+          loadAndPlaySong(currentAudioSongId);
+        }
+      });
+
+      document.getElementById('btn-replay-audio').addEventListener('click', () => {
+        unlockAudioContext();
+        if (audioEl.src) {
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        } else if (currentAudioSongId) {
+          loadAndPlaySong(currentAudioSongId);
+        }
+      });
+
+      document.getElementById('btn-tv-skip-track').addEventListener('click', () => {
+        unlockAudioContext();
+        sendAction({ type: 'SKIP_SONG', fromTv: true });
+      });
+
+      document.getElementById('btn-reveal-now').addEventListener('click', () => {
+        sendAction({ type: 'REVEAL_NOW' });
+      });
+
+      document.getElementById('btn-tv-next-turn').addEventListener('click', () => {
+        unlockAudioContext();
+        sendAction({ type: 'NEXT_TURN' });
+      });
+
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        unlockAudioContext();
+        sendAction({ type: 'RESET_LOBBY' });
+      });
+
+      document.getElementById('btn-reset-game').addEventListener('click', () => {
+        sendAction({ type: 'RESET_LOBBY' });
+      });
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
