@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hitster TV — Mando Móvil</title>
-  <meta name="description" content="Mando táctil móvil para colocar cartas en tu línea temporal de Hitster TV." />
+  <meta name="description" content="Mando móvil táctil para Hitster TV con 9 expansiones combinables y robo con fichas." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -88,9 +88,9 @@
     .player-hud {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
 
     .hud-pill {
@@ -105,10 +105,10 @@
 
     .mobile-content {
       flex: 1;
-      padding: 20px 18px 104px;
+      padding: 18px 16px 104px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .hidden {
@@ -119,10 +119,10 @@
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-lg);
-      padding: 22px 18px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .field-group {
@@ -132,7 +132,7 @@
     }
 
     .field-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.07em;
@@ -182,7 +182,7 @@
       color: var(--text-primary);
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       padding: 14px 18px;
       border-radius: var(--radius-md);
       cursor: pointer;
@@ -210,16 +210,63 @@
       font-weight: 800;
     }
 
-    .btn-danger {
-      background: var(--accent-coral);
-      color: #ffffff;
-      border-color: transparent;
-      font-weight: 800;
+    /* Mobile Expansions Chips */
+    .mobile-exp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    /* Timeline picker on mobile */
+    .mobile-exp-chip {
+      appearance: none;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-exp-chip.active {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: var(--text-primary);
+    }
+
+    .mobile-target-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .target-pill-btn {
+      appearance: none;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .target-pill-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-amber);
+      color: var(--text-primary);
+    }
+
     .turn-banner {
-      padding: 16px 18px;
+      padding: 16px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--line-strong);
@@ -230,12 +277,12 @@
 
     .turn-banner h2 {
       font-family: 'Syne', sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
     }
 
     .turn-banner p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
       line-height: 1.4;
     }
@@ -285,7 +332,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 13px 15px;
+      padding: 12px 14px;
       background: var(--bg-elevated);
       border: 1px solid var(--line-subtle);
       border-radius: 13px;
@@ -293,10 +340,10 @@
 
     .owned-year {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--accent-amber);
-      min-width: 58px;
+      min-width: 56px;
     }
 
     .owned-info {
@@ -306,21 +353,20 @@
 
     .owned-title {
       font-weight: 700;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .owned-artist {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Bonus Multiple Choice */
     .bonus-options {
       display: flex;
       flex-direction: column;
@@ -359,7 +405,6 @@
       font-size: 0.84rem;
     }
 
-    /* Sticky bottom bar */
     .sticky-footer {
       position: fixed;
       bottom: 0;
@@ -367,7 +412,7 @@
       right: 0;
       max-width: 540px;
       margin: 0 auto;
-      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       background: rgba(11, 12, 15, 0.92);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--line-subtle);
@@ -386,18 +431,18 @@
 
     .reveal-mobile-card {
       text-align: center;
-      padding: 26px 20px;
+      padding: 24px 18px;
       background: var(--bg-surface);
       border: 1px solid var(--line-strong);
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .reveal-mobile-year {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 3.1rem;
+      font-size: 3rem;
       font-weight: 800;
       color: var(--accent-amber);
     }
@@ -422,8 +467,8 @@
     <!-- JOIN SCREEN -->
     <section class="card-panel" id="view-join">
       <div>
-        <h2 style="font-family:'Syne',sans-serif;font-size:1.55rem;margin-bottom:6px">Entrar a la partida</h2>
-        <p style="font-size:0.92rem;color:var(--text-secondary)">Tu teléfono será tu mando para colocar canciones y robar cartas.</p>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;margin-bottom:6px">Entrar a la partida</h2>
+        <p style="font-size:0.9rem;color:var(--text-secondary)">Tu móvil será tu mando para ubicar canciones y robar cartas.</p>
       </div>
 
       <div class="field-group">
@@ -460,28 +505,44 @@
       </button>
     </section>
 
-    <!-- LOBBY WAIT SCREEN -->
+    <!-- LOBBY WAIT & EXPANSIONS -->
     <section class="card-panel hidden" id="view-mobile-lobby">
       <div>
-        <h2 style="font-family:'Syne',sans-serif;font-size:1.45rem;margin-bottom:4px" id="welcome-player-title">¡Estás dentro!</h2>
-        <p style="font-size:0.9rem;color:var(--text-secondary)">Mira la pantalla de la TV. La partida comenzará en cualquier momento.</p>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.4rem;margin-bottom:4px" id="welcome-player-title">¡Estás dentro!</h2>
+        <p style="font-size:0.88rem;color:var(--text-secondary)">Combina cualquiera de las 9 expansiones musicales para armar el mazo.</p>
       </div>
 
       <div id="mobile-lobby-players" style="display:flex;flex-direction:column;gap:8px"></div>
 
-      <div id="host-lobby-controls" class="hidden" style="padding-top:12px;border-top:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:12px">
-        <span class="field-label">Controles de Anfitrión</span>
-        <button type="button" class="btn btn-primary" id="btn-mobile-start">
-          Iniciar Partida Ahora
-        </button>
+      <div style="padding-top:10px;border-top:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="field-label" id="mobile-exp-count-label">9 Expansiones (200 canciones)</span>
+          <button type="button" id="btn-mobile-all-exp" style="background:none;border:none;color:var(--accent-amber);font-size:0.8rem;font-weight:700;cursor:pointer">
+            Activar todas
+          </button>
+        </div>
+        <div class="mobile-exp-grid" id="mobile-exp-grid"></div>
       </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span class="field-label">Cartas para ganar</span>
+        <div class="mobile-target-row" id="mobile-target-row">
+          <button type="button" class="target-pill-btn" data-cards="5">5 Rápida</button>
+          <button type="button" class="target-pill-btn active" data-cards="7">7 Estándar</button>
+          <button type="button" class="target-pill-btn" data-cards="10">10 Clásica</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-mobile-start">
+        Iniciar Partida Ahora
+      </button>
     </section>
 
     <!-- ACTIVE TURN (YOUR TURN) -->
     <section class="hidden" id="view-my-turn" style="display:flex;flex-direction:column;gap:16px">
       <div class="turn-banner">
-        <h2>🎵 ¡Es tu turno!</h2>
-        <p>Escucha la canción en la TV y toca el hueco donde crees que se lanzó.</p>
+        <h2>🎙️ ¡Es tu turno!</h2>
+        <p>En la TV suena la versión <strong>karaoke / instrumental</strong>. Toca el hueco donde crees que se lanzó y voltea la carta para oír la original.</p>
       </div>
 
       <div class="vertical-timeline" id="my-turn-timeline"></div>
@@ -501,11 +562,11 @@
       </div>
     </section>
 
-    <!-- SPECTATOR VIEW (SOMEONE ELSE'S TURN) -->
+    <!-- SPECTATOR VIEW -->
     <section class="hidden" id="view-spectator" style="display:flex;flex-direction:column;gap:16px">
       <div class="turn-banner">
         <h2 id="spectator-title">Turno en curso</h2>
-        <p>Escucha con atención: si se equivoca al colocarla podrás gastar 1 ficha para robarle la carta.</p>
+        <p>Escucha la pista instrumental en la TV: si falla podrás gastar 1 ficha para robarle la carta.</p>
       </div>
 
       <div class="card-panel">
@@ -526,20 +587,20 @@
 
       <div class="vertical-timeline" id="challenge-timeline"></div>
 
-      <div id="challenge-actions-row" style="display:flex;gap:10px">
-        <button type="button" class="btn" id="btn-pass-challenge">
-          Pasar (Guardar fichas)
-        </button>
-      </div>
+      <div id="challenge-actions-row" style="display:flex;gap:10px"></div>
     </section>
 
     <!-- REVEAL SCREEN -->
     <section class="hidden" id="view-mobile-reveal" style="display:flex;flex-direction:column;gap:16px">
       <div class="reveal-mobile-card">
+        <div style="font-size:0.76rem;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:0.08em">
+          🎤 Sonando versión original en TV
+        </div>
         <div class="reveal-mobile-year" id="m-reveal-year">1984</div>
         <h3 style="font-size:1.25rem;font-weight:800" id="m-reveal-title">Título</h3>
         <p style="color:var(--text-secondary);font-size:0.95rem" id="m-reveal-artist">Artista</p>
-        <div id="m-reveal-verdict" style="margin-top:8px;font-weight:800;font-size:1.05rem"></div>
+        <div id="m-reveal-movie" class="hidden" style="font-size:0.82rem;color:var(--accent-amber);font-weight:700"></div>
+        <div id="m-reveal-verdict" style="margin-top:6px;font-weight:800;font-size:1.02rem"></div>
       </div>
 
       <button type="button" class="btn btn-primary" id="btn-mobile-next-turn">
@@ -560,7 +621,7 @@
 
   <footer class="sticky-footer hidden" id="sticky-confirm-bar">
     <button type="button" class="btn btn-primary" id="btn-confirm-placement">
-      ¡Colocar Carta Aquí!
+      ¡Colocar y Voltear Carta!
     </button>
   </footer>
 
@@ -583,7 +644,6 @@
       let gameState = null;
       let selectedSlot = 0;
       let selectedBonusId = null;
-      let selectedChallengeSlot = null;
       let lastTurnRound = -1;
       let timerInterval = null;
 
@@ -604,7 +664,6 @@
           .replace(/"/g, '&quot;');
       }
 
-      // Render color swatches
       const swatchesEl = document.getElementById('color-swatches');
       function renderSwatches() {
         swatchesEl.innerHTML = COLORS.map(
@@ -667,6 +726,55 @@
         return `● Entre ${cards[index - 1].year} y ${cards[index].year}`;
       }
 
+      function renderMobileLobby(state, me) {
+        document.getElementById('welcome-player-title').textContent = `¡Hola, ${me.name}!`;
+        document.getElementById('mobile-lobby-players').innerHTML = state.players
+          .map(
+            (p) => `
+            <div class="owned-card-row">
+              <span style="width:14px;height:14px;border-radius:50%;background:${escapeHtml(p.color)};flex-shrink:0"></span>
+              <strong style="flex:1">${escapeHtml(p.name)}</strong>
+              <span style="font-size:0.78rem;color:var(--text-muted)">${
+                p.id === state.hostPlayerId ? 'Anfitrión' : 'Listo'
+              }</span>
+            </div>
+          `
+          )
+          .join('');
+
+        const selectedExp = new Set((state.settings && state.settings.expansions) || []);
+        const catalog = state.expansionsCatalog || [];
+        document.getElementById('mobile-exp-count-label').textContent =
+          `Expansiones (${selectedExp.size}/9) · ${state.activePoolCount || 0} pistas`;
+
+        const expGrid = document.getElementById('mobile-exp-grid');
+        expGrid.innerHTML = catalog
+          .map((exp) => {
+            const active = selectedExp.has(exp.id);
+            return `
+              <button
+                type="button"
+                class="mobile-exp-chip ${active ? 'active' : ''}"
+                data-exp="${escapeHtml(exp.id)}"
+              >
+                <span>${escapeHtml(exp.icon)}</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(exp.shortName || exp.name)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        expGrid.querySelectorAll('.mobile-exp-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sendAction({ type: 'UPDATE_SETTINGS', toggleExpansion: btn.dataset.exp });
+          });
+        });
+
+        document.querySelectorAll('#mobile-target-row .target-pill-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
+        });
+      }
+
       function renderMyTurn(state, me) {
         const turn = state.currentTurn;
         if (state.roundNumber !== lastTurnRound) {
@@ -676,7 +784,6 @@
               ? turn.previewSlot
               : Math.floor(me.timeline.length / 2);
           selectedBonusId = turn.bonusChoiceId || null;
-          selectedChallengeSlot = null;
         }
 
         const cards = me.timeline || [];
@@ -781,19 +888,19 @@
         if (isActivePlayer) {
           promptEl.textContent = 'Posición confirmada. Esperando si algún rival intenta robarte la carta...';
           actionsRow.innerHTML = `
-            <button type="button" class="btn" id="btn-active-reveal-now">Revelar Resultado Ya</button>
+            <button type="button" class="btn" id="btn-active-reveal-now">Voltear Carta Ya</button>
           `;
           document.getElementById('btn-active-reveal-now').addEventListener('click', () => {
             sendAction({ type: 'REVEAL_NOW' });
           });
         } else if (alreadyChallenged) {
-          promptEl.textContent = '¡Robo enviado! Mira la TV para ver quién tenía razón.';
+          promptEl.textContent = '¡Robo enviado! Mira la TV para descubrir la canción original.';
           actionsRow.innerHTML = '';
         } else if (alreadyPassed || me.tokens < 1) {
           promptEl.textContent =
             me.tokens < 1
               ? 'No te quedan fichas para robar en este turno.'
-              : 'Has pasado. Esperando resolución...';
+              : 'Has pasado. Esperando a que se voltee la carta...';
           actionsRow.innerHTML = '';
         } else {
           promptEl.textContent = `Toca otro hueco en la línea de ${activePlayer ? activePlayer.name : 'juego'} para robar por 1 ficha 🪙:`;
@@ -898,21 +1005,7 @@
 
         if (state.phase === 'LOBBY') {
           viewLobby.classList.remove('hidden');
-          document.getElementById('welcome-player-title').textContent = `¡Hola, ${me.name}!`;
-          document.getElementById('mobile-lobby-players').innerHTML = state.players
-            .map(
-              (p) => `
-              <div class="owned-card-row">
-                <span style="width:14px;height:14px;border-radius:50%;background:${escapeHtml(p.color)};flex-shrink:0"></span>
-                <strong style="flex:1">${escapeHtml(p.name)}</strong>
-                <span style="font-size:0.78rem;color:var(--text-muted)">${
-                  p.id === state.hostPlayerId ? 'Anfitrión' : 'Listo'
-                }</span>
-              </div>
-            `
-            )
-            .join('');
-          document.getElementById('host-lobby-controls').classList.toggle('hidden', state.players.length < 1);
+          renderMobileLobby(state, me);
           return;
         }
 
@@ -956,6 +1049,14 @@
           document.getElementById('m-reveal-year').textContent = song.year || '----';
           document.getElementById('m-reveal-title').textContent = song.title || '';
           document.getElementById('m-reveal-artist').textContent = song.artist || '';
+
+          const mMovie = document.getElementById('m-reveal-movie');
+          if (song.movie) {
+            mMovie.textContent = `🎬 ${song.movie}`;
+            mMovie.classList.remove('hidden');
+          } else {
+            mMovie.classList.add('hidden');
+          }
 
           const vEl = document.getElementById('m-reveal-verdict');
           if (res.activeCorrect) {
@@ -1012,7 +1113,6 @@
 
         connectWebSocket();
 
-        // Auto-rejoin if player already had a session in this room
         if (playerId && playerName && localStorage.getItem('hitster_room') === roomCode) {
           const stateRes = await fetch(`/api/state?room=${encodeURIComponent(roomCode)}`);
           const stateJson = await stateRes.json();
@@ -1047,6 +1147,20 @@
           localStorage.setItem('hitster_room', roomCode);
           connectWebSocket();
         }
+      });
+
+      document.getElementById('btn-mobile-all-exp').addEventListener('click', () => {
+        if (!gameState || !gameState.expansionsCatalog) return;
+        sendAction({
+          type: 'UPDATE_SETTINGS',
+          expansions: gameState.expansionsCatalog.map((e) => e.id)
+        });
+      });
+
+      document.querySelectorAll('#mobile-target-row .target-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', targetCards: Number(btn.dataset.cards) });
+        });
       });
 
       document.getElementById('btn-mobile-start').addEventListener('click', () => {

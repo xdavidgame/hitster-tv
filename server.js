@@ -7,11 +7,12 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const QR = require('./qr');
-const SONGS = require('./songs');
+const { SONGS, EXPANSIONS, filterByExpansions } = require('./songs');
 
 const PORT = Number(process.env.PORT) || 3000;
 const CHALLENGE_SECONDS = 10;
 const MAX_TOKENS = 5;
+const VALID_EXPANSION_IDS = new Set(EXPANSIONS.map((e) => e.id));
 
 const AVATAR_COLORS = [
   '#f59e0b', // Amber
@@ -24,9 +25,10 @@ const AVATAR_COLORS = [
   '#3b82f6'  // Blue
 ];
 
-// In-memory rooms & iTunes preview cache
+// In-memory rooms & dual-track media cache (songId -> Promise / resolved media object)
 const rooms = new Map();
-const previewCache = new Map();
+const mediaCache = new Map();
+const mediaInFlight = new Map();
 
 function getLanIPv4() {
   const nets = os.networkInterfaces();
@@ -84,23 +86,34 @@ function shuffle(arr) {
   return copy;
 }
 
-function filterSongsByMode(mode) {
-  if (mode === 'es') {
-    return SONGS.filter((s) => s.lang === 'es');
-  }
-  if (mode === 'classic') {
-    return SONGS.filter((s) => s.year < 1995);
-  }
-  if (mode === 'modern') {
-    return SONGS.filter((s) => s.year >= 1995);
-  }
-  return SONGS.slice();
+function normalizeText(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function cleanSongTitle(title) {
+  // Strip parenthetical remarks like "(A Deal with God)" or "(I Can't Get No)" only when needed
+  const stripped = String(title || '').replace(/\([^)]*\)/g, ' ').trim();
+  return normalizeText(stripped || title);
+}
+
+function expansionsMetadataWithCounts() {
+  return EXPANSIONS.map((exp) => ({
+    ...exp,
+    count: SONGS.filter((s) => s.expansions.includes(exp.id)).length
+  }));
 }
 
 function createRoom(requestedCode) {
-  const code = (requestedCode && /^[A-Z0-9]{3,6}$/.test(requestedCode))
-    ? requestedCode
-    : generateRoomCode();
+  const code =
+    requestedCode && /^[A-Z0-9]{3,6}$/.test(requestedCode)
+      ? requestedCode
+      : generateRoomCode();
 
   if (rooms.has(code)) return rooms.get(code);
 
@@ -110,23 +123,18 @@ function createRoom(requestedCode) {
     phase: 'LOBBY', // LOBBY | TURN | CHALLENGE | REVEAL | FINISHED
     settings: {
       targetCards: 7,
-      catalogMode: 'all' // all | es | classic | modern
+      expansions: EXPANSIONS.map((e) => e.id) // All 9 combinable expansions active by default
     },
-    players: [], // { id, name, color, tokens, timeline: [song], connected }
+    players: [],
     hostPlayerId: null,
     deck: [],
     usedSongIds: new Set(),
     turnIndex: 0,
     roundNumber: 0,
     currentTurn: null,
-    // currentTurn: {
-    //   song, bonusOptions: [{ id, label }], previewSlot, lockedSlot, bonusChoiceId,
-    //   challenges: [{ playerId, playerName, slot }], passedPlayerIds: [],
-    //   challengeDeadline, result
-    // }
     challengeTimer: null,
     winner: null,
-    clients: new Set() // WebSocket sockets
+    clients: new Set()
   };
 
   rooms.set(code, room);
@@ -140,7 +148,6 @@ function getOrCreateDefaultRoom(codeParam) {
     if (/^[A-Z0-9]{3,6}$/.test(clean)) return createRoom(clean);
   }
   if (rooms.size > 0) {
-    // Return most recently created active room
     let latest = null;
     for (const r of rooms.values()) {
       if (!latest || r.createdAt > latest.createdAt) latest = r;
@@ -150,31 +157,57 @@ function getOrCreateDefaultRoom(codeParam) {
   return createRoom();
 }
 
+function prewarmDeckMedia(room, count) {
+  const n = Math.min(count || 2, room.deck.length);
+  for (let i = 0; i < n; i++) {
+    const upcoming = room.deck[room.deck.length - 1 - i];
+    if (upcoming) {
+      resolveSongMedia(upcoming).catch(() => {});
+    }
+  }
+}
+
 function drawSong(room) {
+  const activePool = filterByExpansions(room.settings.expansions);
   if (room.deck.length === 0) {
-    const pool = filterSongsByMode(room.settings.catalogMode).filter(
-      (s) => !room.usedSongIds.has(s.id)
-    );
-    room.deck = shuffle(pool.length > 0 ? pool : filterSongsByMode(room.settings.catalogMode));
+    const unused = activePool.filter((s) => !room.usedSongIds.has(s.id));
+    if (unused.length === 0) {
+      room.usedSongIds.clear();
+      room.deck = shuffle(activePool);
+    } else {
+      room.deck = shuffle(unused);
+    }
   }
   const song = room.deck.pop();
   if (song) room.usedSongIds.add(song.id);
+  prewarmDeckMedia(room, 2);
   return song;
 }
 
-function buildBonusOptions(targetSong) {
-  const pool = SONGS.filter((s) => s.id !== targetSong.id);
-  // Prefer distractors within +-15 years for fair challenge
-  const nearby = shuffle(pool.filter((s) => Math.abs(s.year - targetSong.year) <= 15));
-  const others = shuffle(pool.filter((s) => Math.abs(s.year - targetSong.year) > 15));
-  const picks = nearby.concat(others).slice(0, 3);
-  const options = shuffle([targetSong, ...picks]).map((s) => ({
+function buildBonusOptions(room, targetSong) {
+  const activePool = filterByExpansions(room.settings.expansions).filter(
+    (s) => s.id !== targetSong.id
+  );
+  const fallbackPool = SONGS.filter((s) => s.id !== targetSong.id);
+  const source = activePool.length >= 3 ? activePool : fallbackPool;
+
+  const sameLangNearby = shuffle(
+    source.filter((s) => s.lang === targetSong.lang && Math.abs(s.year - targetSong.year) <= 15)
+  );
+  const nearby = shuffle(
+    source.filter((s) => !sameLangNearby.includes(s) && Math.abs(s.year - targetSong.year) <= 18)
+  );
+  const rest = shuffle(
+    source.filter((s) => !sameLangNearby.includes(s) && !nearby.includes(s))
+  );
+
+  const picks = sameLangNearby.concat(nearby, rest).slice(0, 3);
+  return shuffle([targetSong, ...picks]).map((s) => ({
     id: s.id,
     title: s.title,
     artist: s.artist,
     label: `${s.title} — ${s.artist}`
   }));
-  return options;
 }
 
 function isValidPlacement(timeline, slotIndex, year) {
@@ -217,9 +250,8 @@ function startTurn(room) {
   const activePlayer = room.players[room.turnIndex];
   const song = drawSong(room);
 
-  // Pre-warm audio preview asynchronously
   if (song) {
-    fetchItunesPreview(song).catch(() => {});
+    resolveSongMedia(song).catch(() => {});
   }
 
   room.phase = 'TURN';
@@ -227,7 +259,7 @@ function startTurn(room) {
   room.currentTurn = {
     playerId: activePlayer.id,
     song,
-    bonusOptions: song ? buildBonusOptions(song) : [],
+    bonusOptions: song ? buildBonusOptions(room, song) : [],
     previewSlot: Math.floor(activePlayer.timeline.length / 2),
     lockedSlot: null,
     bonusChoiceId: null,
@@ -251,7 +283,6 @@ function checkAllChallengersResponded(room) {
     ...room.currentTurn.passedPlayerIds,
     ...room.currentTurn.challenges.map((c) => c.playerId)
   ]);
-  // Note: players who spent their last token challenging might now have 0 tokens, still in challenges
   const allDone = eligible.every((p) => respondedIds.has(p.id));
   if (allDone) {
     resolveTurn(room);
@@ -280,7 +311,6 @@ function resolveTurn(room) {
     cardWinnerId = activePlayer.id;
     cardWinnerName = activePlayer.name;
   } else {
-    // Check challengers in order
     for (const ch of turn.challenges) {
       if (isValidPlacement(snapshotTimeline, ch.slot, song.year)) {
         const challenger = room.players.find((p) => p.id === ch.playerId);
@@ -315,7 +345,6 @@ function resolveTurn(room) {
     correctYear: song.year
   };
 
-  // Check game winner
   const winningPlayer = room.players.find(
     (p) => p.timeline.length >= room.settings.targetCards
   );
@@ -337,7 +366,7 @@ function resolveTurn(room) {
 
 function serializeSongForPhase(song, reveal) {
   if (!song) return null;
-  const cached = previewCache.get(song.id) || {};
+  const cached = mediaCache.get(song.id) || {};
   if (reveal) {
     return {
       id: song.id,
@@ -345,23 +374,31 @@ function serializeSongForPhase(song, reveal) {
       title: song.title,
       artist: song.artist,
       lang: song.lang,
-      previewUrl: cached.previewUrl || null,
+      movie: song.movie || null,
+      expansions: song.expansions,
+      originalUrl: cached.originalUrl || null,
+      youtubeOriginalId: cached.youtubeOriginalId || null,
       artworkUrl: cached.artworkUrl || null
     };
   }
   return {
     id: song.id,
     lang: song.lang,
-    previewUrl: cached.previewUrl || null
+    instrumentalUrl: cached.instrumentalUrl || null,
+    youtubeKaraokeId: cached.youtubeKaraokeId || null
   };
 }
 
 function serializeRoom(room) {
   const reveal = room.phase === 'REVEAL' || room.phase === 'FINISHED';
+  const activePoolCount = filterByExpansions(room.settings.expansions).length;
+
   return {
     code: room.code,
     phase: room.phase,
     settings: room.settings,
+    activePoolCount,
+    expansionsCatalog: expansionsMetadataWithCounts(),
     hostPlayerId: room.hostPlayerId,
     turnIndex: room.turnIndex,
     roundNumber: room.roundNumber,
@@ -378,7 +415,8 @@ function serializeRoom(room) {
         id: c.id,
         year: c.year,
         title: c.title,
-        artist: c.artist
+        artist: c.artist,
+        movie: c.movie || null
       }))
     })),
     currentTurn: room.currentTurn
@@ -457,8 +495,27 @@ function handleAction(room, action) {
     if ([5, 7, 10].includes(Number(action.targetCards))) {
       room.settings.targetCards = Number(action.targetCards);
     }
-    if (['all', 'es', 'classic', 'modern'].includes(action.catalogMode)) {
-      room.settings.catalogMode = action.catalogMode;
+    if (Array.isArray(action.expansions)) {
+      const cleaned = Array.from(
+        new Set(action.expansions.filter((id) => VALID_EXPANSION_IDS.has(id)))
+      );
+      if (cleaned.length === 0) {
+        return { ok: false, error: 'Activa al menos 1 expansión musical' };
+      }
+      room.settings.expansions = cleaned;
+    }
+    if (action.toggleExpansion && VALID_EXPANSION_IDS.has(action.toggleExpansion)) {
+      const id = action.toggleExpansion;
+      const set = new Set(room.settings.expansions);
+      if (set.has(id)) {
+        if (set.size <= 1) {
+          return { ok: false, error: 'Debe quedar al menos 1 expansión activa' };
+        }
+        set.delete(id);
+      } else {
+        set.add(id);
+      }
+      room.settings.expansions = Array.from(set);
     }
     broadcastRoom(room);
     return { ok: true };
@@ -468,9 +525,14 @@ function handleAction(room, action) {
     if (room.players.length < 1) {
       return { ok: false, error: 'Se necesita al menos 1 jugador para empezar' };
     }
+    const pool = filterByExpansions(room.settings.expansions);
+    if (pool.length < room.players.length + 2) {
+      return { ok: false, error: 'Selecciona más expansiones para jugar' };
+    }
+
     clearChallengeTimer(room);
     room.usedSongIds = new Set();
-    room.deck = shuffle(filterSongsByMode(room.settings.catalogMode));
+    room.deck = shuffle(pool);
     room.winner = null;
     room.roundNumber = 0;
     room.turnIndex = 0;
@@ -518,9 +580,9 @@ function handleAction(room, action) {
     }
 
     const nextSong = drawSong(room);
-    if (nextSong) fetchItunesPreview(nextSong).catch(() => {});
+    if (nextSong) resolveSongMedia(nextSong).catch(() => {});
     room.currentTurn.song = nextSong;
-    room.currentTurn.bonusOptions = nextSong ? buildBonusOptions(nextSong) : [];
+    room.currentTurn.bonusOptions = nextSong ? buildBonusOptions(room, nextSong) : [];
     room.currentTurn.bonusChoiceId = null;
     broadcastRoom(room);
     return { ok: true };
@@ -671,20 +733,21 @@ function handleAction(room, action) {
   return { ok: false, error: 'Acción desconocida' };
 }
 
-// iTunes Search API 30-second audio preview resolver with caching
-function fetchItunesPreview(song) {
-  if (previewCache.has(song.id)) {
-    return Promise.resolve(previewCache.get(song.id));
-  }
+// ============================================================================
+// Dual-Track Real Audio Engine (iTunes + YouTube Karaoke/Instrumental & Original)
+// NO synthesizer, NO vocal filter DSP.
+// ============================================================================
 
-  const query = encodeURIComponent(`${song.title} ${song.artist}`);
-  const url = `https://itunes.apple.com/search?term=${query}&media=music&entity=song&limit=5`;
+function searchItunesApi(term, extraParams) {
+  const url =
+    `https://itunes.apple.com/search?term=${encodeURIComponent(term)}` +
+    `&media=music&entity=song&country=MX&limit=25${extraParams || ''}`;
 
   return new Promise((resolve) => {
-    const req = https.get(url, { timeout: 3500 }, (res) => {
+    const req = https.get(url, { timeout: 4000 }, (res) => {
       if (res.statusCode !== 200) {
         res.resume();
-        resolve({ previewUrl: null, artworkUrl: null });
+        resolve([]);
         return;
       }
       let raw = '';
@@ -695,49 +758,228 @@ function fetchItunesPreview(song) {
       res.on('end', () => {
         try {
           const parsed = JSON.parse(raw);
-          const results = Array.isArray(parsed.results) ? parsed.results : [];
-          const artistKey = song.artist.toLowerCase().split(/[&/,]|ft\./)[0].trim();
-          const match =
-            results.find(
-              (r) =>
-                r.previewUrl &&
-                String(r.artistName || '').toLowerCase().includes(artistKey)
-            ) || results.find((r) => r.previewUrl);
-
-          const entry = {
-            previewUrl: match ? match.previewUrl : null,
-            artworkUrl: match && match.artworkUrl100
-              ? match.artworkUrl100.replace('100x100bb', '400x400bb')
-              : null
-          };
-          if (entry.previewUrl) {
-            previewCache.set(song.id, entry);
-          }
-          resolve(entry);
+          resolve(Array.isArray(parsed.results) ? parsed.results : []);
         } catch (_err) {
-          resolve({ previewUrl: null, artworkUrl: null });
+          resolve([]);
         }
       });
     });
 
     req.on('timeout', () => {
       req.destroy();
-      resolve({ previewUrl: null, artworkUrl: null });
+      resolve([]);
     });
-    req.on('error', () => {
-      resolve({ previewUrl: null, artworkUrl: null });
-    });
+    req.on('error', () => resolve([]));
   });
 }
 
-// Minimal RFC 6455 WebSocket implementation (zero dependencies)
+function searchYouTubeVideoId(query) {
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  return new Promise((resolve) => {
+    const req = https.get(
+      url,
+      {
+        timeout: 4000,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+          'Accept-Language': 'es-MX,es;q=0.9,en;q=0.8'
+        }
+      },
+      (res) => {
+        if (res.statusCode !== 200) {
+          res.resume();
+          resolve(null);
+          return;
+        }
+        let html = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          html += chunk;
+          // Early exit once first videoId appears to minimize bandwidth & latency
+          const match = html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
+          if (match) {
+            req.destroy();
+            resolve(match[1]);
+          }
+        });
+        res.on('end', () => {
+          const match = html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
+          resolve(match ? match[1] : null);
+        });
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(null);
+    });
+    req.on('error', () => resolve(null));
+  });
+}
+
+const KARAOKE_KEYWORDS =
+  /\b(karaoke|instrumental|pista|pistas|sin voz|backing|play ?backs?|tribute|originally performed|in the style of|made famous by|piano|orchestra|string quartet|acoustic instrumental|8 ?bit|lullaby)\b/;
+
+const VOCAL_GUIDE_EXCLUDE =
+  /\b(with vocal|with vocals|with background vocal|with lead vocal|vocal version|lead vocal|guide vocal|demo vocal|con voz)\b/;
+
+function pickOriginalTrack(results, song) {
+  const artistPrimary = normalizeText(song.artist.split(/[&/,]|ft\.|feat\./i)[0]);
+  const cleanTitle = cleanSongTitle(song.title);
+
+  const nonKaraoke = results.filter((r) => {
+    if (!r.previewUrl) return false;
+    const meta = normalizeText(
+      [r.trackName, r.artistName, r.collectionName, r.primaryGenreName].join(' ')
+    );
+    return !/\b(karaoke|tribute|in the style of|originally performed|made famous by|play ?backs?)\b/.test(
+      meta
+    );
+  });
+
+  const exactArtistAndTitle = nonKaraoke.find((r) => {
+    const t = normalizeText(r.trackName);
+    const a = normalizeText(r.artistName);
+    return a.includes(artistPrimary) && (t.includes(cleanTitle) || cleanTitle.includes(t));
+  });
+  if (exactArtistAndTitle) return exactArtistAndTitle;
+
+  const exactArtist = nonKaraoke.find((r) =>
+    normalizeText(r.artistName).includes(artistPrimary)
+  );
+  if (exactArtist) return exactArtist;
+
+  return nonKaraoke[0] || results.find((r) => r.previewUrl) || null;
+}
+
+function pickInstrumentalOrKaraokeTrack(results, song, originalPreviewUrl) {
+  const cleanTitle = cleanSongTitle(song.title);
+  const fullNormTitle = normalizeText(song.title);
+  const artistPrimary = normalizeText(song.artist.split(/[&/,]|ft\.|feat\./i)[0]);
+
+  const seenUrls = new Set();
+  const candidates = [];
+
+  for (const r of results) {
+    if (!r.previewUrl || r.previewUrl === originalPreviewUrl) continue;
+    if (seenUrls.has(r.previewUrl)) continue;
+    seenUrls.add(r.previewUrl);
+
+    const trackNorm = normalizeText(r.trackName);
+    const matchesTitle =
+      (cleanTitle.length >= 3 && trackNorm.includes(cleanTitle)) ||
+      trackNorm.includes(fullNormTitle);
+    if (!matchesTitle) continue;
+
+    const meta = normalizeText(
+      [r.trackName, r.artistName, r.collectionName, r.primaryGenreName].join(' ')
+    );
+    if (VOCAL_GUIDE_EXCLUDE.test(meta)) continue;
+
+    const isKaraokeOrInst = KARAOKE_KEYWORDS.test(meta);
+    const artistNorm = normalizeText(r.artistName);
+    const isOriginalArtist =
+      artistPrimary.length > 0 &&
+      (artistNorm === artistPrimary || artistNorm.startsWith(artistPrimary + ' '));
+
+    // If credited to original artist, only allow if track title explicitly says instrumental/karaoke
+    if (isOriginalArtist && !/\b(instrumental|karaoke|backing|pista|sin voz)\b/.test(trackNorm)) {
+      continue;
+    }
+
+    if (!isKaraokeOrInst) continue;
+
+    let score = 0;
+    if (meta.includes(artistPrimary)) score += 12;
+    if (/\b(karaoke|instrumental|pista|sin voz)\b/.test(meta)) score += 6;
+    if (/\b(originally performed|in the style of|made famous by)\b/.test(meta)) score += 5;
+    if (trackNorm.startsWith(cleanTitle)) score += 3;
+    if (!/\b(live|en vivo)\b/.test(trackNorm)) score += 2;
+
+    candidates.push({ r, score });
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates.length > 0 ? candidates[0].r : null;
+}
+
+async function resolveSongMedia(song) {
+  if (mediaCache.has(song.id)) {
+    return mediaCache.get(song.id);
+  }
+  if (mediaInFlight.has(song.id)) {
+    return mediaInFlight.get(song.id);
+  }
+
+  const cleanTitle = cleanSongTitle(song.title);
+
+  const task = (async () => {
+    const [origResults, karResults, instResults, ytKaraokeId, ytOriginalId] =
+      await Promise.all([
+        searchItunesApi(`${song.title} ${song.artist}`),
+        searchItunesApi(`${song.title} karaoke`),
+        searchItunesApi(`${song.title} instrumental`),
+        searchYouTubeVideoId(`${song.title} ${song.artist} karaoke instrumental sin voz`),
+        searchYouTubeVideoId(`${song.title} ${song.artist} official audio`)
+      ]);
+
+    let extraKar = [];
+    if (cleanTitle !== normalizeText(song.title)) {
+      extraKar = await searchItunesApi(`${cleanTitle} karaoke`);
+    }
+
+    const originalTrack = pickOriginalTrack(origResults, song);
+    const originalUrl = originalTrack ? originalTrack.previewUrl : null;
+    const artworkUrl =
+      originalTrack && originalTrack.artworkUrl100
+        ? originalTrack.artworkUrl100.replace('100x100bb', '400x400bb')
+        : null;
+
+    let karaokeTrack = pickInstrumentalOrKaraokeTrack(
+      [...karResults, ...instResults, ...extraKar],
+      song,
+      originalUrl
+    );
+
+    if (!karaokeTrack && cleanTitle) {
+      const asciiKar = await searchItunesApi(`${cleanTitle} instrumental`);
+      karaokeTrack = pickInstrumentalOrKaraokeTrack(asciiKar, song, originalUrl);
+    }
+
+    const entry = {
+      instrumentalUrl: karaokeTrack ? karaokeTrack.previewUrl : null,
+      instrumentalSource: karaokeTrack
+        ? `${karaokeTrack.trackName} · ${karaokeTrack.artistName}`
+        : null,
+      youtubeKaraokeId: ytKaraokeId || null,
+      originalUrl,
+      youtubeOriginalId: ytOriginalId || null,
+      artworkUrl
+    };
+
+    if (entry.instrumentalUrl || entry.youtubeKaraokeId || entry.originalUrl) {
+      mediaCache.set(song.id, entry);
+    }
+    mediaInFlight.delete(song.id);
+    return entry;
+  })();
+
+  mediaInFlight.set(song.id, task);
+  return task;
+}
+
+// ============================================================================
+// Minimal RFC 6455 WebSocket implementation (zero external dependencies)
+// ============================================================================
+
 function encodeWsFrame(payloadStr) {
   const payload = Buffer.from(payloadStr, 'utf8');
   const len = payload.length;
   let header;
   if (len < 126) {
     header = Buffer.alloc(2);
-    header[0] = 0x81; // FIN + text frame
+    header[0] = 0x81;
     header[1] = len;
   } else if (len < 65536) {
     header = Buffer.alloc(4);
@@ -810,7 +1052,6 @@ function attachWebSocket(server) {
       }
     }
 
-    // Send initial state
     socket.write(
       encodeWsFrame(
         JSON.stringify({
@@ -856,12 +1097,10 @@ function attachWebSocket(server) {
         buffer = buffer.slice(offset + maskBytes + payloadLen);
 
         if (opcode === 0x8) {
-          // Close frame
           socket.end();
           return;
         }
         if (opcode === 0x9) {
-          // Ping -> Pong
           const pong = Buffer.concat([Buffer.from([0x8a, payload.length]), payload]);
           socket.write(pong);
           continue;
@@ -882,9 +1121,7 @@ function attachWebSocket(server) {
                 })
               )
             );
-          } catch (_err) {
-            // Ignore malformed JSON frames
-          }
+          } catch (_err) {}
         }
       }
     });
@@ -978,7 +1215,8 @@ const server = http.createServer(async (req, res) => {
         joinUrl,
         lanIp: getLanIPv4(),
         port: PORT,
-        totalSongs: SONGS.length
+        totalSongs: SONGS.length,
+        expansions: expansionsMetadataWithCounts()
       })
     );
     return;
@@ -1006,20 +1244,47 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/preview') {
     const songId = parsedUrl.searchParams.get('id');
+    const mode = parsedUrl.searchParams.get('mode') === 'original' ? 'original' : 'guess';
+    const roomParam = parsedUrl.searchParams.get('room');
+    const room = roomParam ? rooms.get(String(roomParam).toUpperCase()) : null;
+
     const song = SONGS.find((s) => s.id === songId);
     if (!song) {
       res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'Canción no encontrada' }));
       return;
     }
-    const media = await fetchItunesPreview(song);
+
+    // Prevent leaking original vocal track during guessing phase
+    const allowOriginal =
+      mode === 'original' &&
+      (!room || room.phase === 'REVEAL' || room.phase === 'FINISHED');
+
+    const media = await resolveSongMedia(song);
+
+    if (allowOriginal) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(
+        JSON.stringify({
+          ok: Boolean(media.originalUrl || media.youtubeOriginalId),
+          id: song.id,
+          mode: 'original',
+          previewUrl: media.originalUrl,
+          youtubeId: media.youtubeOriginalId,
+          artworkUrl: media.artworkUrl
+        })
+      );
+      return;
+    }
+
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(
       JSON.stringify({
-        ok: Boolean(media.previewUrl),
+        ok: Boolean(media.instrumentalUrl || media.youtubeKaraokeId),
         id: song.id,
-        previewUrl: media.previewUrl,
-        artworkUrl: media.artworkUrl
+        mode: 'guess',
+        previewUrl: media.instrumentalUrl,
+        youtubeId: media.youtubeKaraokeId
       })
     );
     return;
@@ -1054,7 +1319,7 @@ attachWebSocket(server);
 
 server.listen(PORT, '0.0.0.0', () => {
   const lanIp = getLanIPv4();
-  console.log(`\n🎵 Hitster TV listo!`);
+  console.log(`\n🎵 Hitster TV listo! (${SONGS.length} éxitos en ${EXPANSIONS.length} expansiones)`);
   console.log(`   📺 Pantalla TV:    http://localhost:${PORT}/tv`);
   console.log(`   📱 Móviles (LAN):  http://${lanIp}:${PORT}/play\n`);
 });

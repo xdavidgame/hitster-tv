@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hitster TV — Pantalla Principal</title>
-  <meta name="description" content="Juego musical multijugador de línea de tiempo para Smart TV y teléfonos móviles." />
+  <meta name="description" content="Juego musical multijugador con versiones karaoke/instrumentales reales al adivinar, versión original al voltear la carta y 9 expansiones combinables." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -54,14 +54,13 @@
       min-height: 100vh;
     }
 
-    /* Top Header */
     .tv-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      padding: 18px 34px;
-      background: rgba(20, 23, 29, 0.86);
+      padding: 16px 32px;
+      background: rgba(20, 23, 29, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line-subtle);
       z-index: 20;
@@ -74,8 +73,8 @@
     }
 
     .vinyl-logo {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background:
         radial-gradient(circle at center, #111318 0 18%, var(--accent-amber) 19% 38%, #191c22 39% 100%);
@@ -85,7 +84,7 @@
 
     .brand-title {
       font-family: 'Syne', sans-serif;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-primary);
@@ -95,22 +94,21 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 14px;
+      padding: 6px 14px;
       background: var(--bg-elevated);
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-secondary);
     }
 
     .room-pill strong {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--accent-amber);
       letter-spacing: 0.08em;
     }
 
-    /* Scoreboard Strip in Header */
     .scoreboard-strip {
       display: flex;
       align-items: center;
@@ -179,8 +177,8 @@
       color: var(--text-primary);
       font-family: inherit;
       font-weight: 600;
-      font-size: 0.92rem;
-      padding: 10px 16px;
+      font-size: 0.9rem;
+      padding: 9px 15px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       display: inline-flex;
@@ -216,18 +214,17 @@
     }
 
     .btn-lg {
-      padding: 15px 28px;
-      font-size: 1.08rem;
+      padding: 14px 26px;
+      font-size: 1.05rem;
       border-radius: var(--radius-md);
     }
 
-    /* Main Stage */
     .tv-main {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 28px 36px 34px;
-      max-width: 1520px;
+      padding: 24px 32px 30px;
+      max-width: 1560px;
       width: 100%;
       margin: 0 auto;
     }
@@ -239,8 +236,8 @@
     /* LOBBY VIEW */
     .lobby-grid {
       display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 32px;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
       align-items: stretch;
       flex: 1;
     }
@@ -249,7 +246,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-lg);
-      padding: 32px 28px;
+      padding: 28px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -262,12 +259,12 @@
       padding: 14px;
       border-radius: 18px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 268px;
-      height: 268px;
+      width: 248px;
+      height: 248px;
     }
 
     .qr-frame svg {
@@ -277,22 +274,22 @@
     }
 
     .qr-label {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 700;
       margin-bottom: 8px;
     }
 
     .join-url-box {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       color: var(--accent-amber);
       background: var(--bg-elevated);
       border: 1px solid var(--line-subtle);
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
       word-break: break-all;
       width: 100%;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .how-to-steps {
@@ -305,7 +302,7 @@
       margin-top: auto;
       padding-top: 16px;
       border-top: 1px solid var(--line-subtle);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
     }
 
@@ -334,45 +331,44 @@
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-lg);
-      padding: 34px 36px;
+      padding: 28px 32px;
       display: flex;
       flex-direction: column;
-      gap: 26px;
+      gap: 22px;
       box-shadow: var(--shadow-lg);
+    }
+
+    .lobby-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
     }
 
     .lobby-hero h2 {
       font-family: 'Syne', sans-serif;
-      font-size: 2.2rem;
+      font-size: 1.95rem;
       font-weight: 800;
       letter-spacing: -0.025em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .lobby-hero p {
       color: var(--text-secondary);
-      font-size: 1.02rem;
-      line-height: 1.5;
-    }
-
-    .settings-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      padding: 18px 20px;
-      background: var(--bg-elevated);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--line-subtle);
+      font-size: 0.96rem;
+      line-height: 1.45;
+      max-width: 660px;
     }
 
     .setting-group {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .setting-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
@@ -393,9 +389,9 @@
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 7px;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
@@ -406,48 +402,145 @@
       color: var(--text-primary);
     }
 
+    /* 9 Combinable Expansions Grid */
+    .expansions-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .expansions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .expansions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .expansion-card {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: 13px;
+      padding: 12px 14px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .expansion-card:hover {
+      transform: translateY(-1px);
+      background: var(--bg-card);
+    }
+
+    .expansion-card.is-selected {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--text-primary);
+    }
+
+    .exp-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .exp-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .exp-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .exp-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .expansion-card.is-selected .exp-meta {
+      color: var(--accent-amber);
+    }
+
+    .exp-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--line-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .expansion-card.is-selected .exp-check {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #111318;
+    }
+
     .players-lobby-section {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--text-secondary);
       font-weight: 600;
     }
 
     .players-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
     }
 
     .player-lobby-card {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 14px 16px;
+      padding: 12px 14px;
       background: var(--bg-elevated);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-md);
     }
 
     .player-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
       color: #0e1015;
-      font-size: 1.05rem;
+      font-size: 1rem;
       flex-shrink: 0;
     }
 
@@ -458,24 +551,24 @@
 
     .player-card-name {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .player-card-role {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
     .empty-players {
-      padding: 36px 24px;
+      padding: 26px 20px;
       border: 1px dashed var(--line-strong);
       border-radius: var(--radius-md);
       text-align: center;
       color: var(--text-secondary);
-      font-size: 0.98rem;
+      font-size: 0.94rem;
     }
 
     .lobby-footer {
@@ -487,30 +580,30 @@
       border-top: 1px solid var(--line-subtle);
     }
 
-    /* GAME STAGE (TURN / CHALLENGE / REVEAL) */
+    /* GAME STAGE */
     .game-stage {
       display: flex;
       flex-direction: column;
-      gap: 26px;
+      gap: 24px;
       flex: 1;
     }
 
     .turntable-banner {
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 310px 1fr;
       gap: 28px;
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-lg);
-      padding: 26px 32px;
+      padding: 24px 30px;
       align-items: center;
       box-shadow: var(--shadow-lg);
     }
 
     .turntable-box {
       position: relative;
-      width: 240px;
-      height: 240px;
+      width: 230px;
+      height: 230px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -518,8 +611,8 @@
     }
 
     .vinyl-disc {
-      width: 224px;
-      height: 224px;
+      width: 216px;
+      height: 216px;
       border-radius: 50%;
       background:
         repeating-radial-gradient(
@@ -602,16 +695,39 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--text-secondary);
     }
 
+    .audio-mode-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .tag-karaoke {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent-amber);
+    }
+
+    .tag-original {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
     .turn-player-highlight {
       font-family: 'Syne', sans-serif;
-      font-size: 1.95rem;
+      font-size: 1.9rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      margin-top: 2px;
     }
 
     .audio-controls-bar {
@@ -666,11 +782,10 @@
     }
 
     .audio-notice {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
     }
 
-    /* CHALLENGE BANNER */
     .challenge-bar {
       background: rgba(239, 68, 68, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.35);
@@ -689,7 +804,6 @@
       color: var(--accent-coral);
     }
 
-    /* REVEAL CARD */
     .reveal-box {
       display: flex;
       align-items: center;
@@ -698,25 +812,37 @@
       background: var(--bg-elevated);
       border-radius: var(--radius-md);
       border: 1px solid var(--line-strong);
+      flex-wrap: wrap;
     }
 
     .reveal-year {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 3.3rem;
+      font-size: 3.2rem;
       font-weight: 800;
       color: var(--accent-amber);
       line-height: 1;
     }
 
     .reveal-meta h3 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .reveal-meta p {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--text-secondary);
+    }
+
+    .movie-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      font-size: 0.8rem;
+      font-weight: 700;
     }
 
     .verdict-pill {
@@ -724,7 +850,7 @@
       padding: 10px 18px;
       border-radius: 12px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       text-align: right;
     }
 
@@ -743,16 +869,15 @@
       color: #f87171;
     }
 
-    /* TIMELINE STAGE */
     .timeline-panel {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-lg);
-      padding: 26px 30px;
+      padding: 24px 28px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       box-shadow: var(--shadow-lg);
     }
 
@@ -764,7 +889,7 @@
     }
 
     .timeline-title {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--text-secondary);
     }
@@ -774,13 +899,13 @@
       align-items: center;
       gap: 12px;
       overflow-x: auto;
-      padding: 18px 6px;
-      min-height: 210px;
+      padding: 16px 6px;
+      min-height: 205px;
     }
 
     .timeline-card {
       min-width: 158px;
-      max-width: 178px;
+      max-width: 180px;
       background: var(--bg-elevated);
       border: 1px solid var(--line-strong);
       border-radius: 16px;
@@ -824,7 +949,6 @@
       margin-top: auto;
     }
 
-    /* Slot indicator between cards on TV */
     .tv-slot {
       width: 34px;
       height: 136px;
@@ -869,12 +993,11 @@
       margin-top: 4px;
     }
 
-    /* FINISHED VIEW */
     .winner-stage {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-lg);
-      padding: 46px 40px;
+      padding: 44px 38px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -891,7 +1014,7 @@
 
     .winner-name {
       font-family: 'Syne', sans-serif;
-      font-size: 3rem;
+      font-size: 2.9rem;
       font-weight: 800;
       color: var(--accent-amber);
     }
@@ -915,11 +1038,10 @@
       text-align: left;
     }
 
-    /* Mini Join Modal for latecomers */
     .qr-popover {
       position: fixed;
       right: 32px;
-      top: 82px;
+      top: 78px;
       background: var(--bg-surface);
       border: 1px solid var(--line-strong);
       border-radius: var(--radius-md);
@@ -943,9 +1065,24 @@
       display: block;
     }
 
-    @media (max-width: 1024px) {
+    /* Hidden YouTube Audio Player Anchor (1x1 offscreen so IFrame API plays real audio cleanly) */
+    .yt-audio-host {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      bottom: 0;
+      left: 0;
+      opacity: 0.01;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1120px) {
       .lobby-grid {
         grid-template-columns: 1fr;
+      }
+      .expansions-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
       .turntable-banner {
         grid-template-columns: 1fr;
@@ -994,19 +1131,19 @@
         <div class="join-url-box" id="lobby-join-url">Cargando dirección...</div>
 
         <ol class="how-to-steps">
-          <li><span class="step-num">1</span><span>Abre la cámara de tu móvil y escanea el código QR.</span></li>
-          <li><span class="step-num">2</span><span>Elige tu nombre; recibirás tu primera carta y 2 fichas.</span></li>
-          <li><span class="step-num">3</span><span>Escucha la canción en la TV y ubícala en tu línea temporal.</span></li>
+          <li><span class="step-num">1</span><span>Escanea el QR con la cámara de tu móvil y escribe tu nombre.</span></li>
+          <li><span class="step-num">2</span><span>Mientras adivinas sonará una pista <strong>Karaoke / Instrumental real</strong>.</span></li>
+          <li><span class="step-num">3</span><span>Al voltear la carta sonará la <strong>versión original con voz</strong>.</span></li>
         </ol>
       </div>
 
       <div class="lobby-right">
-        <div class="lobby-hero">
-          <h2>Viaja por décadas de música</h2>
-          <p>Escucha grandes éxitos desde los años 50 hasta hoy, ordénalos cronológicamente desde tu teléfono y usa tus fichas Hitster para robar cartas.</p>
-        </div>
+        <div class="lobby-top-bar">
+          <div class="lobby-hero">
+            <h2>Combina tus expansiones musicales</h2>
+            <p>Adivina el año escuchando versiones instrumentales o karaoke reales y celebra cada revelación con la canción original cantada.</p>
+          </div>
 
-        <div class="settings-row">
           <div class="setting-group">
             <span class="setting-label">Cartas para ganar</span>
             <div class="segmented" id="seg-target-cards">
@@ -1015,33 +1152,38 @@
               <button type="button" class="seg-btn" id="target-10" data-cards="10">10 Clásica</button>
             </div>
           </div>
+        </div>
 
-          <div class="setting-group">
-            <span class="setting-label">Catálogo musical</span>
-            <div class="segmented" id="seg-catalog-mode">
-              <button type="button" class="seg-btn active" id="cat-all" data-mode="all">Todo (50s–20s)</button>
-              <button type="button" class="seg-btn" id="cat-es" data-mode="es">Español / Latino</button>
-              <button type="button" class="seg-btn" id="cat-classic" data-mode="classic">Clásicos &lt;95</button>
-              <button type="button" class="seg-btn" id="cat-modern" data-mode="modern">95 – Hoy</button>
+        <div class="expansions-section">
+          <div class="expansions-header">
+            <span class="setting-label" id="expansions-summary-label">
+              9 Expansiones combinables · Mezcla activa: 200 canciones
+            </span>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn" id="btn-select-all-exp" style="padding:6px 12px;font-size:0.8rem">
+                Activar todas (9)
+              </button>
             </div>
           </div>
+
+          <div class="expansions-grid" id="tv-expansions-grid"></div>
         </div>
 
         <div class="players-lobby-section">
           <div class="section-header">
             <span>Jugadores conectados (<span id="player-count">0</span>)</span>
-            <span id="catalog-count-label">116 éxitos listos</span>
+            <span id="active-pool-badge" style="color:var(--accent-amber)">200 éxitos en el mazo</span>
           </div>
           <div id="lobby-players-container">
             <div class="empty-players">
-              Esperando jugadores... Escanea el código QR con tu teléfono para aparecer aquí.
+              Esperando jugadores... Escanea el código QR con tu teléfono para unirte a la sala.
             </div>
           </div>
         </div>
 
         <div class="lobby-footer">
-          <span style="font-size:0.9rem;color:var(--text-secondary)">
-            Puedes iniciar desde aquí o desde el móvil del anfitrión.
+          <span style="font-size:0.88rem;color:var(--text-secondary)">
+            También puedes elegir expansiones e iniciar desde el móvil del anfitrión.
           </span>
           <button type="button" class="btn btn-primary btn-lg" id="btn-start-game" disabled>
             Iniciar Partida
@@ -1069,19 +1211,22 @@
               <div class="turn-badge">
                 <span id="round-indicator">Ronda 1</span>
                 <span>·</span>
-                <span id="phase-subtitle">Escuchando pista misteriosa</span>
+                <span class="audio-mode-tag tag-karaoke" id="audio-mode-pill">🎙️ Karaoke / Instrumental</span>
               </div>
               <div class="turn-player-highlight" id="active-player-banner">Turno de Jugador</div>
             </div>
 
-            <div style="display:flex;gap:10px;align-items:center">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <button type="button" class="btn hidden" id="btn-unlock-audio">
-                🔊 Activar Audio en TV
+                🔊 Activar Sonido
               </button>
               <button type="button" class="btn" id="btn-replay-audio">
-                ↺ Repetir 30s
+                ↺ Repetir
               </button>
-              <button type="button" class="btn" id="btn-tv-skip-track" title="Cambiar pista si no carga el audio">
+              <button type="button" class="btn hidden" id="btn-switch-yt">
+                ▶ Usar YouTube
+              </button>
+              <button type="button" class="btn" id="btn-tv-skip-track" title="Cambiar canción gratis si falla la carga">
                 ⏭ Otra pista
               </button>
               <button type="button" class="btn btn-primary btn-lg hidden" id="btn-tv-next-turn">
@@ -1101,10 +1246,9 @@
             <div class="progress-track">
               <div class="progress-fill" id="audio-progress-fill"></div>
             </div>
-            <span class="audio-notice" id="audio-status-text">Preparando vinilo...</span>
+            <span class="audio-notice" id="audio-status-text">Cargando pista instrumental...</span>
           </div>
 
-          <!-- Challenge countdown bar -->
           <div class="challenge-bar hidden" id="challenge-bar">
             <div>
               <strong style="color:#f87171">¡FASE DE ROBO HITSTER!</strong>
@@ -1114,16 +1258,16 @@
             </div>
             <div style="display:flex;align-items:center;gap:14px">
               <span class="challenge-timer" id="challenge-countdown">10s</span>
-              <button type="button" class="btn" id="btn-reveal-now">Revelar ya</button>
+              <button type="button" class="btn" id="btn-reveal-now">Voltear Carta Ya</button>
             </div>
           </div>
 
-          <!-- Reveal box -->
           <div class="reveal-box hidden" id="reveal-box">
             <div class="reveal-year" id="reveal-year">1984</div>
             <div class="reveal-meta">
               <h3 id="reveal-title">Título</h3>
               <p id="reveal-artist">Artista</p>
+              <div id="reveal-movie-badge" class="movie-tag hidden"></div>
               <div id="reveal-bonus-note" style="font-size:0.86rem;color:var(--accent-amber);margin-top:6px"></div>
             </div>
             <div class="verdict-pill verdict-ok" id="reveal-verdict">¡ACIERTO!</div>
@@ -1157,6 +1301,11 @@
   </main>
 
   <audio id="tv-audio" preload="auto" crossorigin="anonymous"></audio>
+  <div class="yt-audio-host" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <script src="/qr.js"></script>
   <script>
     (function () {
@@ -1167,10 +1316,16 @@
       let joinUrl = '';
       let gameState = null;
       let ws = null;
-      let currentAudioSongId = null;
-      let audioUnlocked = false;
-      let synthTimer = null;
-      let audioCtx = null;
+
+      // Track current playback key ("<songId>:<guess|original>") so we switch cleanly
+      // from Karaoke/Instrumental while guessing -> Original Vocal when flipping card!
+      let currentPlaybackKey = null;
+      let currentMediaInfo = null;
+      let activeEngine = 'none'; // 'itunes' | 'youtube' | 'none'
+      let ytPlayer = null;
+      let ytReady = false;
+      let pendingYtRequest = null;
+      let ytProgressTimer = null;
       let countdownInterval = null;
 
       const audioEl = document.getElementById('tv-audio');
@@ -1179,122 +1334,227 @@
       const progressFill = document.getElementById('audio-progress-fill');
       const audioStatusText = document.getElementById('audio-status-text');
       const btnUnlockAudio = document.getElementById('btn-unlock-audio');
+      const btnSwitchYt = document.getElementById('btn-switch-yt');
+      const audioModePill = document.getElementById('audio-mode-pill');
 
-      function unlockAudioContext() {
-        audioUnlocked = true;
-        btnUnlockAudio.classList.add('hidden');
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
-          }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-        } catch (_e) {}
-      }
-
-      function stopSynthFallback() {
-        if (synthTimer) {
-          clearInterval(synthTimer);
-          synthTimer = null;
-        }
-      }
-
-      function playSynthGrooveFallback(seedStr) {
-        stopSynthFallback();
-        unlockAudioContext();
-        if (!audioCtx) return;
-
-        let step = 0;
-        let hash = 0;
-        for (let i = 0; i < seedStr.length; i++) {
-          hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
-        }
-        const scale = [220, 246.94, 261.63, 293.66, 329.63, 392.0, 440.0];
-        vinylDisc.classList.add('spinning');
-        equalizer.classList.add('playing');
-        audioStatusText.textContent = 'Modo sintetizador (sin vista previa externa — puedes cambiar pista)';
-
-        synthTimer = setInterval(() => {
-          if (!audioCtx || audioCtx.state !== 'running') return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          const freq = scale[(hash + step * 3) % scale.length];
-          osc.type = step % 2 === 0 ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.3);
-          step++;
-          progressFill.style.width = `${Math.min(100, (step % 30) * 3.33)}%`;
-        }, 380);
-      }
-
-      async function loadAndPlaySong(songId) {
-        if (!songId) return;
-        currentAudioSongId = songId;
-        stopSynthFallback();
-        audioEl.pause();
-        progressFill.style.width = '0%';
-        audioStatusText.textContent = 'Buscando vinilo de 30s...';
-
-        try {
-          const res = await fetch(`/api/preview?id=${encodeURIComponent(songId)}`);
-          const data = await res.json();
-          if (currentAudioSongId !== songId) return;
-
-          if (data.ok && data.previewUrl) {
-            audioEl.src = data.previewUrl;
-            const playPromise = audioEl.play();
-            if (playPromise !== undefined) {
-              playPromise
-                .then(() => {
-                  audioUnlocked = true;
-                  btnUnlockAudio.classList.add('hidden');
-                  vinylDisc.classList.add('spinning');
-                  equalizer.classList.add('playing');
-                  audioStatusText.textContent = 'Reproduciendo fragmento de 30 segundos';
-                })
-                .catch(() => {
+      // Official YouTube IFrame API hook (real karaoke / original audio fallback, zero synth!)
+      window.onYouTubeIframeAPIReady = function () {
+        ytPlayer = new window.YT.Player('yt-player', {
+          height: '1',
+          width: '1',
+          playerVars: {
+            autoplay: 1,
+            controls: 0,
+            disablekb: 1,
+            rel: 0,
+            playsinline: 1
+          },
+          events: {
+            onReady: function () {
+              ytReady = true;
+              if (pendingYtRequest) {
+                const req = pendingYtRequest;
+                pendingYtRequest = null;
+                playViaYouTube(req.videoId, req.mode);
+              }
+            },
+            onStateChange: function (ev) {
+              if (!window.YT) return;
+              if (ev.data === window.YT.PlayerState.PLAYING) {
+                vinylDisc.classList.add('spinning');
+                equalizer.classList.add('playing');
+                btnUnlockAudio.classList.add('hidden');
+              } else if (
+                ev.data === window.YT.PlayerState.ENDED ||
+                ev.data === window.YT.PlayerState.PAUSED
+              ) {
+                if (activeEngine === 'youtube') {
                   vinylDisc.classList.remove('spinning');
                   equalizer.classList.remove('playing');
-                  btnUnlockAudio.classList.remove('hidden');
-                  audioStatusText.textContent = 'Haz clic en "Activar Audio en TV" para escuchar';
-                });
+                }
+              }
+            },
+            onError: function () {
+              if (activeEngine === 'youtube') {
+                vinylDisc.classList.remove('spinning');
+                equalizer.classList.remove('playing');
+                audioStatusText.textContent =
+                  'Pista no disponible en esta región · Pulsa "Otra pista" para cambiar gratis';
+              }
             }
+          }
+        });
+      };
+
+      function stopAllAudio() {
+        activeEngine = 'none';
+        pendingYtRequest = null;
+        if (ytProgressTimer) {
+          clearInterval(ytProgressTimer);
+          ytProgressTimer = null;
+        }
+        try {
+          audioEl.pause();
+          audioEl.removeAttribute('src');
+        } catch (_e) {}
+        if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+          try {
+            ytPlayer.stopVideo();
+          } catch (_e) {}
+        }
+        vinylDisc.classList.remove('spinning');
+        equalizer.classList.remove('playing');
+        progressFill.style.width = '0%';
+      }
+
+      function playViaYouTube(videoId, mode) {
+        if (!videoId) return;
+        try {
+          audioEl.pause();
+        } catch (_e) {}
+        activeEngine = 'youtube';
+
+        // Karaoke videos typically have a 12s title splash screen; start right where music plays
+        const startSeconds = mode === 'guess' ? 14 : 0;
+        audioStatusText.textContent =
+          mode === 'original'
+            ? '🎤 Reproduciendo versión ORIGINAL con voz (YouTube)'
+            : '🎙️ Reproduciendo versión Karaoke / Instrumental real (YouTube)';
+
+        if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== 'function') {
+          pendingYtRequest = { videoId, mode };
+          return;
+        }
+
+        try {
+          ytPlayer.loadVideoById({ videoId, startSeconds });
+          ytPlayer.unMute();
+          ytPlayer.setVolume(100);
+          ytPlayer.playVideo();
+
+          if (ytProgressTimer) clearInterval(ytProgressTimer);
+          ytProgressTimer = setInterval(() => {
+            if (activeEngine !== 'youtube' || !ytPlayer || !ytPlayer.getDuration) return;
+            const dur = ytPlayer.getDuration() || 0;
+            const cur = ytPlayer.getCurrentTime() || 0;
+            if (dur > 0) {
+              progressFill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+            }
+          }, 300);
+        } catch (_err) {
+          btnUnlockAudio.classList.remove('hidden');
+        }
+      }
+
+      function playViaItunes(previewUrl, mode, fallbackYoutubeId) {
+        if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+          try { ytPlayer.stopVideo(); } catch (_e) {}
+        }
+        if (ytProgressTimer) {
+          clearInterval(ytProgressTimer);
+          ytProgressTimer = null;
+        }
+
+        activeEngine = 'itunes';
+        audioEl.src = previewUrl;
+        const playPromise = audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              btnUnlockAudio.classList.add('hidden');
+              vinylDisc.classList.add('spinning');
+              equalizer.classList.add('playing');
+              audioStatusText.textContent =
+                mode === 'original'
+                  ? '🎤 Sonando versión ORIGINAL con voz (iTunes 30s)'
+                  : '🎙️ Sonando versión Karaoke / Instrumental real (iTunes 30s)';
+            })
+            .catch(() => {
+              vinylDisc.classList.remove('spinning');
+              equalizer.classList.remove('playing');
+              btnUnlockAudio.classList.remove('hidden');
+              audioStatusText.textContent = 'Haz clic en "Activar Sonido" para escuchar en la TV';
+            });
+        }
+
+        audioEl.onerror = function () {
+          if (fallbackYoutubeId) {
+            playViaYouTube(fallbackYoutubeId, mode);
           } else {
-            playSynthGrooveFallback(songId);
+            audioStatusText.textContent =
+              'No se pudo cargar el fragmento · Pulsa "Otra pista" para cambiar gratis';
+          }
+        };
+      }
+
+      async function syncAudioForPhase(songId, mode) {
+        if (!songId) return;
+        const key = `${songId}:${mode}`;
+        if (currentPlaybackKey === key) return;
+        currentPlaybackKey = key;
+
+        stopAllAudio();
+
+        if (mode === 'original') {
+          audioModePill.className = 'audio-mode-tag tag-original';
+          audioModePill.textContent = '🎤 Versión Original con Voz';
+          audioStatusText.textContent = 'Cargando canción original con voz...';
+        } else {
+          audioModePill.className = 'audio-mode-tag tag-karaoke';
+          audioModePill.textContent = '🎙️ Karaoke / Instrumental Real';
+          audioStatusText.textContent = 'Buscando pista karaoke / instrumental real...';
+        }
+
+        try {
+          const res = await fetch(
+            `/api/preview?id=${encodeURIComponent(songId)}&mode=${encodeURIComponent(mode)}&room=${encodeURIComponent(roomCode)}`
+          );
+          const data = await res.json();
+          if (currentPlaybackKey !== key) return;
+
+          currentMediaInfo = { ...data, mode };
+          btnSwitchYt.classList.toggle('hidden', !(data.previewUrl && data.youtubeId));
+
+          if (data.previewUrl) {
+            playViaItunes(data.previewUrl, mode, data.youtubeId);
+          } else if (data.youtubeId) {
+            playViaYouTube(data.youtubeId, mode);
+          } else {
+            audioStatusText.textContent =
+              'Sin pista disponible para esta canción · Pulsa "Otra pista"';
           }
         } catch (_err) {
-          playSynthGrooveFallback(songId);
+          audioStatusText.textContent = 'Error de red al cargar audio · Pulsa "Repetir"';
         }
       }
 
       audioEl.addEventListener('timeupdate', () => {
-        if (audioEl.duration) {
+        if (activeEngine === 'itunes' && audioEl.duration) {
           const pct = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100);
           progressFill.style.width = `${pct}%`;
         }
       });
 
       audioEl.addEventListener('ended', () => {
-        vinylDisc.classList.remove('spinning');
-        equalizer.classList.remove('playing');
-        audioStatusText.textContent = 'Fragmento terminado · Pulsa "Repetir 30s" para volver a oír';
+        if (activeEngine === 'itunes') {
+          vinylDisc.classList.remove('spinning');
+          equalizer.classList.remove('playing');
+          audioStatusText.textContent = 'Fragmento finalizado · Pulsa "Repetir" para volver a escuchar';
+        }
       });
 
       audioEl.addEventListener('pause', () => {
-        vinylDisc.classList.remove('spinning');
-        equalizer.classList.remove('playing');
+        if (activeEngine === 'itunes') {
+          vinylDisc.classList.remove('spinning');
+          equalizer.classList.remove('playing');
+        }
       });
 
       audioEl.addEventListener('play', () => {
-        vinylDisc.classList.add('spinning');
-        equalizer.classList.add('playing');
+        if (activeEngine === 'itunes') {
+          vinylDisc.classList.add('spinning');
+          equalizer.classList.add('playing');
+        }
       });
 
       function sendAction(payload) {
@@ -1317,7 +1577,7 @@
 
       function renderQR(url) {
         if (!url || !window.QR) return;
-        const svgBig = window.QR.toSVG(url, { size: 240, margin: 2, dark: '#0e1015', light: '#ffffff' });
+        const svgBig = window.QR.toSVG(url, { size: 224, margin: 2, dark: '#0e1015', light: '#ffffff' });
         const svgMini = window.QR.toSVG(url, { size: 180, margin: 2, dark: '#0e1015', light: '#ffffff' });
         document.getElementById('lobby-qr-box').innerHTML = svgBig;
         document.getElementById('mini-qr-box').innerHTML = svgMini;
@@ -1353,6 +1613,44 @@
           .join('');
       }
 
+      function renderExpansions(state) {
+        const catalog = state.expansionsCatalog || [];
+        const selected = new Set((state.settings && state.settings.expansions) || []);
+        const poolCount = state.activePoolCount || 0;
+
+        document.getElementById('expansions-summary-label').textContent =
+          `Expansiones activas (${selected.size}/9) · Mezcla combinada: ${poolCount} canciones únicas`;
+        document.getElementById('active-pool-badge').textContent = `${poolCount} éxitos en el mazo`;
+
+        const grid = document.getElementById('tv-expansions-grid');
+        grid.innerHTML = catalog
+          .map((exp) => {
+            const isSel = selected.has(exp.id);
+            return `
+              <button
+                type="button"
+                id="exp-tv-${escapeHtml(exp.id)}"
+                class="expansion-card ${isSel ? 'is-selected' : ''}"
+                data-exp="${escapeHtml(exp.id)}"
+              >
+                <span class="exp-icon" aria-hidden="true">${escapeHtml(exp.icon)}</span>
+                <div class="exp-body">
+                  <div class="exp-title">${escapeHtml(exp.name)}</div>
+                  <div class="exp-meta">${escapeHtml(exp.category)} · ${exp.count} pistas</div>
+                </div>
+                <span class="exp-check">${isSel ? '✓' : ''}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('.expansion-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sendAction({ type: 'UPDATE_SETTINGS', toggleExpansion: btn.dataset.exp });
+          });
+        });
+      }
+
       function renderLobby(state) {
         document.getElementById('player-count').textContent = String(state.players.length);
         document.getElementById('btn-start-game').disabled = state.players.length < 1;
@@ -1360,9 +1658,8 @@
         document.querySelectorAll('#seg-target-cards .seg-btn').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
         });
-        document.querySelectorAll('#seg-catalog-mode .seg-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.mode === state.settings.catalogMode);
-        });
+
+        renderExpansions(state);
 
         const container = document.getElementById('lobby-players-container');
         if (state.players.length === 0) {
@@ -1485,22 +1782,26 @@
         if (!turn) return;
         const activePlayer = state.players.find((p) => p.id === turn.playerId);
 
+        const isReveal = state.phase === 'REVEAL';
+        const isChallenge = state.phase === 'CHALLENGE';
+
         document.getElementById('round-indicator').textContent = `Ronda ${state.roundNumber}`;
         document.getElementById('active-player-banner').textContent = activePlayer
-          ? `Turno de ${activePlayer.name}`
+          ? isReveal
+            ? `Carta volteada · Turno de ${activePlayer.name}`
+            : `Turno de ${activePlayer.name}`
           : 'Turno actual';
         document.getElementById('timeline-owner-title').textContent = activePlayer
           ? `Línea temporal de ${activePlayer.name} (${activePlayer.cardCount}/${state.settings.targetCards})`
           : 'Línea temporal';
         document.getElementById('timeline-goal-hint').textContent = `Meta: ${state.settings.targetCards} cartas`;
 
-        // Play audio if new song
-        if (turn.song && turn.song.id !== currentAudioSongId) {
-          loadAndPlaySong(turn.song.id);
+        // Dual-track switch:
+        // - TURN / CHALLENGE -> 'guess' (real Karaoke / Instrumental)
+        // - REVEAL           -> 'original' (real Original Vocal version!)
+        if (turn.song) {
+          syncAudioForPhase(turn.song.id, isReveal ? 'original' : 'guess');
         }
-
-        const isReveal = state.phase === 'REVEAL';
-        const isChallenge = state.phase === 'CHALLENGE';
 
         document.getElementById('challenge-bar').classList.toggle('hidden', !isChallenge);
         document.getElementById('reveal-box').classList.toggle('hidden', !isReveal);
@@ -1509,12 +1810,19 @@
 
         const artworkImg = document.getElementById('vinyl-artwork');
         const mysteryIcon = document.getElementById('vinyl-mystery-icon');
+        const movieBadge = document.getElementById('reveal-movie-badge');
 
         if (isReveal && turn.song) {
-          document.getElementById('phase-subtitle').textContent = '¡Año revelado!';
           document.getElementById('reveal-year').textContent = String(turn.song.year);
           document.getElementById('reveal-title').textContent = turn.song.title || '';
           document.getElementById('reveal-artist').textContent = turn.song.artist || '';
+
+          if (turn.song.movie) {
+            movieBadge.textContent = `🎬 Soundtrack: ${turn.song.movie}`;
+            movieBadge.classList.remove('hidden');
+          } else {
+            movieBadge.classList.add('hidden');
+          }
 
           if (turn.song.artworkUrl) {
             artworkImg.src = turn.song.artworkUrl;
@@ -1551,9 +1859,6 @@
           mysteryIcon.classList.remove('hidden');
           mysteryIcon.textContent = '?';
           mysteryIcon.style.fontSize = '2rem';
-          document.getElementById('phase-subtitle').textContent = isChallenge
-            ? 'Posición bloqueada · ¿Alguien se atreve a robar?'
-            : 'Elige la década o hueco exacto desde tu móvil';
         }
 
         if (isChallenge) {
@@ -1569,8 +1874,10 @@
       }
 
       function renderWinner(state) {
-        stopSynthFallback();
-        audioEl.pause();
+        // Play winning song in original vocal version!
+        if (state.currentTurn && state.currentTurn.song) {
+          syncAudioForPhase(state.currentTurn.song.id, 'original');
+        }
         const w = state.winner;
         document.getElementById('winner-name-display').textContent = w ? w.name : 'Ganador';
 
@@ -1609,9 +1916,8 @@
         document.getElementById('view-winner').classList.toggle('hidden', !isFinished);
 
         if (isLobby) {
-          stopSynthFallback();
-          audioEl.pause();
-          currentAudioSongId = null;
+          currentPlaybackKey = null;
+          stopAllAudio();
           renderLobby(state);
         } else if (isFinished) {
           renderWinner(state);
@@ -1645,7 +1951,6 @@
         roomCode = info.roomCode;
         joinUrl = info.joinUrl;
         document.getElementById('header-room-code').textContent = roomCode;
-        document.getElementById('catalog-count-label').textContent = `${info.totalSongs} éxitos listos`;
 
         if (!params.get('room')) {
           const newUrl = `${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
@@ -1667,38 +1972,57 @@
         });
       });
 
-      document.querySelectorAll('#seg-catalog-mode .seg-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          sendAction({ type: 'UPDATE_SETTINGS', catalogMode: btn.dataset.mode });
+      document.getElementById('btn-select-all-exp').addEventListener('click', () => {
+        if (!gameState || !gameState.expansionsCatalog) return;
+        sendAction({
+          type: 'UPDATE_SETTINGS',
+          expansions: gameState.expansionsCatalog.map((e) => e.id)
         });
       });
 
       document.getElementById('btn-start-game').addEventListener('click', () => {
-        unlockAudioContext();
+        btnUnlockAudio.classList.add('hidden');
         sendAction({ type: 'START_GAME' });
       });
 
       btnUnlockAudio.addEventListener('click', () => {
-        unlockAudioContext();
-        if (audioEl.src) {
+        btnUnlockAudio.classList.add('hidden');
+        if (activeEngine === 'itunes' && audioEl.src) {
           audioEl.play().catch(() => {});
-        } else if (currentAudioSongId) {
-          loadAndPlaySong(currentAudioSongId);
+        } else if (activeEngine === 'youtube' && ytPlayer && ytPlayer.playVideo) {
+          ytPlayer.unMute();
+          ytPlayer.playVideo();
+        } else if (currentMediaInfo) {
+          currentPlaybackKey = null;
+          syncAudioForPhase(currentMediaInfo.id, currentMediaInfo.mode);
         }
       });
 
       document.getElementById('btn-replay-audio').addEventListener('click', () => {
-        unlockAudioContext();
-        if (audioEl.src) {
+        if (activeEngine === 'itunes' && audioEl.src) {
           audioEl.currentTime = 0;
           audioEl.play().catch(() => {});
-        } else if (currentAudioSongId) {
-          loadAndPlaySong(currentAudioSongId);
+        } else if (activeEngine === 'youtube' && ytPlayer && ytPlayer.seekTo) {
+          ytPlayer.seekTo(currentMediaInfo && currentMediaInfo.mode === 'guess' ? 14 : 0, true);
+          ytPlayer.playVideo();
+        } else if (currentMediaInfo) {
+          currentPlaybackKey = null;
+          syncAudioForPhase(currentMediaInfo.id, currentMediaInfo.mode);
+        }
+      });
+
+      btnSwitchYt.addEventListener('click', () => {
+        if (!currentMediaInfo) return;
+        if (activeEngine === 'itunes' && currentMediaInfo.youtubeId) {
+          playViaYouTube(currentMediaInfo.youtubeId, currentMediaInfo.mode);
+          btnSwitchYt.textContent = '🎵 Usar iTunes 30s';
+        } else if (currentMediaInfo.previewUrl) {
+          playViaItunes(currentMediaInfo.previewUrl, currentMediaInfo.mode, currentMediaInfo.youtubeId);
+          btnSwitchYt.textContent = '▶ Usar YouTube';
         }
       });
 
       document.getElementById('btn-tv-skip-track').addEventListener('click', () => {
-        unlockAudioContext();
         sendAction({ type: 'SKIP_SONG', fromTv: true });
       });
 
@@ -1707,12 +2031,10 @@
       });
 
       document.getElementById('btn-tv-next-turn').addEventListener('click', () => {
-        unlockAudioContext();
         sendAction({ type: 'NEXT_TURN' });
       });
 
       document.getElementById('btn-play-again').addEventListener('click', () => {
-        unlockAudioContext();
         sendAction({ type: 'RESET_LOBBY' });
       });
 
