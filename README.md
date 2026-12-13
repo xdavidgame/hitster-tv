@@ -18,11 +18,18 @@ Plataforma multijugador local para **Smart TV** y **teléfonos móviles** (sin d
 - **Fase 4 (Podio y Regreso al Lobby)**: podio animado con medallas, premios especiales, efectos de sonido independientes vía Web Audio API y botón para volver al Lobby sin volver a escanear el QR.
 
 ### 3. 🎚️ Desbloquea la Pista — estilo Bandle (2 a 12 jugadores)
-- **Motor de audio híbrido con Web Audio API**:
-  - **Solo Multitracks Reales (Stems)**: reproduce 4 pistas MP3 separadas sincronizadas (`drums`, `bass`, `other`, `vocals`) y desbloquea una capa cada 10s: Batería (1,000 pts) → + Bajo (800 pts) → + Guitarra/Sintes (600 pts) → + Voz al 70% (400 pts) → Master 100% (200 pts).
-  - **Todas las Playlists (Filtro Automático + Stems)**: combina los multitracks reales con todo el catálogo de Hitster aplicando filtros `BiquadFilterNode` + cancelación vocal Mid-Side en tiempo real (`lowpass 130 Hz` → `290 Hz` → `1,400 Hz` sin centro vocal → `bandpass 200–4,500 Hz` → bypass) sin reiniciar `currentTime` (6s por etapa en previews de 30s).
-- **Consola en TV y autocompletado en móvil**: consola de 5 bloques iluminables en TV, avatares con candado verde 🔒 al acertar, buscador con autocompletado sobre todo el catálogo en el móvil y bloqueo solo por etapa si fallas.
-- **Descarga de stems (`scripts/fetch_stems.js`)**: descarga y normaliza con `ffmpeg` a MP3 ligero (96 kbps) **5 canciones famosas de muestra** por defecto desde Chorus Encore (ampliable con `--limit=N` y respaldo MUSDB18) en `public/stems/`, generando el índice `data/multitracks_catalog.json`.
+- **Motor de audio híbrido con Web Audio API (7 etapas progresivas)**:
+  - **Solo Multitracks Reales (Stems)**: reproduce las pistas separadas sincronizadas en 7 capas (~7.5s por capa):
+    1. **Bombo y Pulso (1,200 pts)**: `drums` con filtro `lowpass` 350 Hz.
+    2. **Batería Completa (1,000 pts)**: `drums` al 100% sin filtro.
+    3. **+ Línea de Bajo (800 pts)**: entra `bass` al 100%.
+    4. **+ Acompañamiento / Armonía (600 pts)**: `keys`/`rhythm` o `other` al 50% con `lowpass` 900 Hz.
+    5. **+ Riff / Guitarra / Sinte Líder (400 pts)**: `other` (y `guitar`) al 100% sin filtros (instrumental completa sin voz).
+    6. **+ Voz al 70% (250 pts)**: entra `vocals` al 70%.
+    7. **Master Completo (100 pts)**: mezcla original al 100%.
+  - **Todas las Playlists (Filtro Automático + Stems)**: combina los multitracks reales con todo el catálogo de Hitster aplicando un grafo continuo de 7 buses paralelos con `BiquadFilterNode` y cancelación vocal *Mid-Side* sin reiniciar `currentTime` (~4.5s por etapa en previews de 30s).
+- **Consola en TV y autocompletado en móvil**: consola de 7 bloques iluminables en TV, avatares con candado verde 🔒 al acertar, buscador con autocompletado sobre todo el catálogo en el móvil y bloqueo solo por etapa si fallas.
+- **Descarga de stems (`scripts/fetch_stems.js`)**: descarga y normaliza con `ffmpeg` a MP3 ligero (96 kbps) canciones famosas reales desde Chorus Encore (con respaldo MUSDB18) en `public/stems/`, generando el índice `data/multitracks_catalog.json` (con soporte `--limit=N`).
 
 ## Estructura modular
 

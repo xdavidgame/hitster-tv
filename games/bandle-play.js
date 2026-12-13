@@ -106,6 +106,7 @@
 
   const catalogCache = {};
   let activeRoundKey = null;
+  let activeTotalStages = 7;
 
   function ensureStyles() {
     if (document.getElementById(STYLES_ID)) return;
@@ -210,18 +211,24 @@
       text: text || ''
     });
     if (res && res.ok && res.correct === false && showErrorFn) {
-      showErrorFn(`❌ No es esa. Desbloqueado en Etapa ${Math.min(5, (res.lockedStage || 1) + 1)}.`);
+      const stageNum = res.lockedStage || 1;
+      showErrorFn(
+        stageNum < activeTotalStages
+          ? `❌ No es esa. Desbloqueado en Etapa ${stageNum + 1}.`
+          : '❌ No es esa. Espera la revelación.'
+      );
     }
   }
 
   function getStageMeta(bd) {
     const list = bd.stagesMeta || [];
-    return list.find((s) => s.stage === bd.stage) || { icon: '🎵', label: 'Capa', points: bd.stagePoints || 200 };
+    return list.find((s) => s.stage === bd.stage) || { icon: '🎵', label: 'Capa', points: bd.stagePoints || 100 };
   }
 
   function renderPlaying(state, bd, me) {
     const myProg = bd.myProgress || {};
     const stMeta = getStageMeta(bd);
+    activeTotalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 7;
 
     if (myProg.solved) {
       activeRoundKey = null;
@@ -258,14 +265,14 @@
       const sendBtn = containerEl.querySelector('#bdm-btn-send-text');
       const passBtn = containerEl.querySelector('#bdm-btn-pass');
 
-      if (badgeEl) badgeEl.textContent = `Ronda ${bd.round}/${bd.totalRounds} · Etapa ${bd.stage}/5`;
+      if (badgeEl) badgeEl.textContent = `Ronda ${bd.round}/${bd.totalRounds} · Etapa ${bd.stage}/${activeTotalStages}`;
       if (titleEl) titleEl.textContent = `${stMeta.icon} ${stMeta.label}`;
       if (ptsEl) ptsEl.textContent = `${bd.stagePoints} PTS`;
       if (lockEl) {
         lockEl.classList.toggle('hidden', !locked);
         if (locked) {
           lockEl.textContent =
-            bd.stage < 5
+            bd.stage < activeTotalStages
               ? `❌ Fallaste en Etapa ${bd.stage}. Podrás intentar de nuevo en la Etapa ${bd.stage + 1}.`
               : `❌ Fallaste en la última etapa. Espera la revelación.`;
         }
@@ -289,7 +296,7 @@
       <div class="bdm-root">
         <div class="bdm-stage-banner">
           <div>
-            <div class="bdm-stage-pill" id="bdm-stage-badge">Ronda ${bd.round}/${bd.totalRounds} · Etapa ${bd.stage}/5</div>
+            <div class="bdm-stage-pill" id="bdm-stage-badge">Ronda ${bd.round}/${bd.totalRounds} · Etapa ${bd.stage}/${activeTotalStages}</div>
             <div id="bdm-stage-title" style="font-family:'Syne',sans-serif;font-size:1.22rem;font-weight:800;margin-top:2px">
               ${escapeHtml(stMeta.icon)} ${escapeHtml(stMeta.label)}
             </div>
@@ -298,7 +305,11 @@
         </div>
 
         <div class="bdm-lock-banner ${locked ? '' : 'hidden'}" id="bdm-lock-banner">
-          ❌ Fallaste en Etapa ${bd.stage}. Podrás intentar de nuevo en la Etapa ${Math.min(5, bd.stage + 1)}.
+          ${
+            bd.stage < activeTotalStages
+              ? `❌ Fallaste en Etapa ${bd.stage}. Podrás intentar de nuevo en la Etapa ${bd.stage + 1}.`
+              : `❌ Fallaste en la última etapa. Espera la revelación.`
+          }
         </div>
 
         <div class="card-panel">

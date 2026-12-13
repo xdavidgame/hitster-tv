@@ -1358,10 +1358,10 @@
             <button type="button" class="bandle-cat-btn" data-bd-cat="all_playlists"><strong>Todas las Playlists (Filtro Automático + Stems)</strong><span id="bandle-count-all"></span></button>
           </div>
           <div class="quiplash-rules-grid">
-            <div class="quiplash-rule-pill"><strong>🥁 1000 pts</strong>Solo batería</div>
-            <div class="quiplash-rule-pill"><strong>🎸 800 pts</strong>+ Bajo</div>
-            <div class="quiplash-rule-pill"><strong>🎹 600 pts</strong>+ Guitarra / Sintes</div>
-            <div class="quiplash-rule-pill"><strong>🎤 400 → 🎚️ 200</strong>+ Voz, luego Master</div>
+            <div class="quiplash-rule-pill"><strong>🥁 1200 → 🪘 1000</strong>Bombo 350Hz → Batería completa</div>
+            <div class="quiplash-rule-pill"><strong>🎸 800 → 🎹 600</strong>+ Bajo → + Acompañamiento</div>
+            <div class="quiplash-rule-pill"><strong>⚡ 400 pts</strong>+ Riff / Sinte líder (sin voz)</div>
+            <div class="quiplash-rule-pill"><strong>🎤 250 → 🔥 100</strong>+ Voz al 70% → Master 100%</div>
           </div>
         </div>
 
@@ -1901,10 +1901,10 @@
 
         if (isBandle) {
           heroTitle.textContent = 'Desbloquea la Pista';
-          heroDesc.textContent = 'Una canción se arma capa por capa: batería, bajo, guitarra, voz y master. ¡Adivínala antes que nadie para ganar más puntos!';
+          heroDesc.textContent = 'La canción se arma en 7 capas: bombo, batería, bajo, acompañamiento, riff líder, voz y master. ¡Adivínala antes para sumar más!';
           stepsEl.innerHTML = `
             <li><span class="step-num">1</span><span>Escanea el QR (de <strong>2 a 12 jugadores</strong>).</span></li>
-            <li><span class="step-num">2</span><span>Cada capa nueva baja los puntos: 1000 → 800 → 600 → 400 → 200.</span></li>
+            <li><span class="step-num">2</span><span>Cada capa nueva baja los puntos: 1200 → 1000 → 800 → 600 → 400 → 250 → 100.</span></li>
             <li><span class="step-num">3</span><span>Busca la canción en tu móvil. Si fallas, quedas bloqueado hasta la siguiente capa.</span></li>
           `;
           const b = state.bandle || {};

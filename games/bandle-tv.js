@@ -148,20 +148,20 @@
 
     .bd-channels-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .bd-channel {
       background: var(--bg-elevated);
       border: 1.5px solid var(--line-subtle);
       border-radius: 18px;
-      padding: 18px 14px;
+      padding: 14px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 10px;
+      gap: 8px;
       opacity: 0.55;
       transition: transform 0.22s ease, border-color 0.22s ease, opacity 0.22s ease, background 0.22s ease;
       position: relative;
@@ -210,19 +210,20 @@
     }
 
     .bd-ch-icon {
-      font-size: 2.1rem;
+      font-size: 1.85rem;
       line-height: 1;
     }
 
     .bd-ch-title {
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.86rem;
+      line-height: 1.2;
       color: var(--text-primary);
     }
 
     .bd-ch-pts {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--accent-amber);
     }
@@ -425,7 +426,13 @@
       background: rgba(217, 119, 6, 0.12);
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1220px) {
+      .bd-channels-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
       .bd-channels-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -536,12 +543,13 @@
     }
     if (!bd.audio) return;
 
-    const stage = state.phase === 'BD_REVEAL' ? 5 : bd.stage;
+    const totalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 7;
+    const stage = state.phase === 'BD_REVEAL' ? totalStages : bd.stage;
     root.BandleAudio.loadAndPlay(bd.audio, stage, {
       onLoading: () => {
         audioStatusMsg =
           bd.audio.mode === 'stems'
-            ? 'Cargando las 4 pistas multipista sincronizadas...'
+            ? 'Cargando pistas multipista sincronizadas...'
             : 'Cargando pista con filtro inteligente en vivo...';
         const el = containerEl && containerEl.querySelector('#bd-audio-status');
         if (el) el.textContent = audioStatusMsg;
@@ -575,6 +583,7 @@
     const muted = root.BandleAudio ? root.BandleAudio.isMuted() : false;
     const stages = bd.stagesMeta || [];
     const currentStage = bd.stage || 1;
+    const totalStages = stages.length || bd.totalStages || 7;
 
     const channelsHtml = stages
       .map((st) => {
@@ -643,7 +652,7 @@
               <span class="bd-pill ${isStems ? 'bd-pill-emerald' : 'bd-pill-cyan'}">
                 ${isStems ? '🎚️ Stems Reales' : '🎛️ Filtro Inteligente'}
               </span>
-              <span class="bd-pill">Etapa ${currentStage}/5</span>
+              <span class="bd-pill">Etapa ${currentStage}/${totalStages}</span>
             </div>
             <h2 class="bd-headline">¿Qué canción está sonando?</h2>
           </div>
@@ -661,7 +670,7 @@
               ${muted ? '🔇 Silencio' : '🔊 Sonido'}
             </button>
             <button type="button" class="btn" id="bd-btn-next">
-              ${currentStage < 5 ? '⏭ Siguiente capa' : 'Revelar ya →'}
+              ${currentStage < totalStages ? '⏭ Siguiente capa' : 'Revelar ya →'}
             </button>
 
             <div class="bd-clock" id="bd-clock">--s</div>

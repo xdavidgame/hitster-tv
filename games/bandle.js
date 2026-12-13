@@ -13,21 +13,24 @@ const STEMS_DIR = path.join(ROOT_DIR, 'public', 'stems');
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 12;
 const TOTAL_ROUNDS = 7;
+const TOTAL_STAGES = 7;
 
-const STAGE_POINTS = [0, 1000, 800, 600, 400, 200];
-const STAGE_SEC_FULL = 10;
-const STAGE_SEC_PREVIEW = 6;
+const STAGE_POINTS = [0, 1200, 1000, 800, 600, 400, 250, 100];
+const STAGE_SEC_FULL = 7.5;
+const STAGE_SEC_PREVIEW = 4.5;
 const REVEAL_SECONDS = 8;
 
 const STAGES_META = [
-  { stage: 1, key: 'drums', label: 'Batería', icon: '🥁', points: 1000 },
-  { stage: 2, key: 'bass', label: 'Bajo', icon: '🎸', points: 800 },
-  { stage: 3, key: 'other', label: 'Sintes / Guitarra', icon: '🎹', points: 600 },
-  { stage: 4, key: 'vocals', label: 'Voz (70%)', icon: '🎤', points: 400 },
-  { stage: 5, key: 'master', label: 'Master (100%)', icon: '🔥', points: 200 }
+  { stage: 1, key: 'kick', label: 'Bombo y Pulso', icon: '🥁', points: 1200 },
+  { stage: 2, key: 'drums', label: 'Batería Completa', icon: '🪘', points: 1000 },
+  { stage: 3, key: 'bass', label: '+ Línea de Bajo', icon: '🎸', points: 800 },
+  { stage: 4, key: 'harmony', label: '+ Acompañamiento', icon: '🎹', points: 600 },
+  { stage: 5, key: 'lead', label: '+ Riff / Sinte Líder', icon: '⚡', points: 400 },
+  { stage: 6, key: 'vocals', label: '+ Voz (70%)', icon: '🎤', points: 250 },
+  { stage: 7, key: 'master', label: 'Master Completo', icon: '🔥', points: 100 }
 ];
 
-const VALID_STEMS = new Set(['drums', 'bass', 'other', 'vocals']);
+const VALID_STEMS = new Set(['drums', 'bass', 'other', 'vocals', 'keys', 'rhythm', 'guitar']);
 
 function shuffle(arr) {
   const copy = arr.slice();
@@ -57,20 +60,34 @@ function clearTimer(room) {
   }
 }
 
+let cachedCatalogMtimeMs = -1;
+let cachedCatalogTracks = [];
+
 function loadMultitracksCatalog() {
   try {
-    if (!fs.existsSync(CATALOG_PATH)) return [];
+    if (!fs.existsSync(CATALOG_PATH)) {
+      cachedCatalogMtimeMs = -1;
+      cachedCatalogTracks = [];
+      return [];
+    }
+    const stat = fs.statSync(CATALOG_PATH);
+    if (stat.mtimeMs === cachedCatalogMtimeMs && cachedCatalogTracks.length > 0) {
+      return cachedCatalogTracks;
+    }
     const raw = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
     const tracks = Array.isArray(raw.tracks) ? raw.tracks : [];
-    return tracks.filter((t) => {
+    const valid = tracks.filter((t) => {
       if (!t || !t.folder) return false;
       const dir = path.join(STEMS_DIR, t.folder);
       return ['drums.mp3', 'bass.mp3', 'other.mp3', 'vocals.mp3'].every((f) =>
         fs.existsSync(path.join(dir, f))
       );
     });
+    cachedCatalogMtimeMs = stat.mtimeMs;
+    cachedCatalogTracks = valid;
+    return valid;
   } catch (_err) {
-    return [];
+    return cachedCatalogTracks;
   }
 }
 
@@ -278,7 +295,7 @@ function scheduleStageTimer(room, broadcast) {
 
   const expectedRound = bd.round;
   const expectedStage = bd.stage;
-  const durationMs = bd.stageDurationSec * 1000;
+  const durationMs = Math.round(bd.stageDurationSec * 1000);
   bd.stageDeadline = Date.now() + durationMs;
 
   room.bandleTimer = setTimeout(() => {
@@ -298,7 +315,7 @@ function advanceStage(room, expectedRound, expectedStage, broadcast) {
   }
   clearTimer(room);
 
-  if (bd.stage < 5) {
+  if (bd.stage < TOTAL_STAGES) {
     bd.stage += 1;
     scheduleStageTimer(room, broadcast);
     if (typeof broadcast === 'function') broadcast(room);
@@ -314,7 +331,7 @@ function enterReveal(room, expectedRound, broadcast) {
   }
   clearTimer(room);
 
-  bd.stage = 5;
+  bd.stage = TOTAL_STAGES;
   room.phase = 'BD_REVEAL';
   bd.stageDeadline = Date.now() + REVEAL_SECONDS * 1000;
 
@@ -512,7 +529,7 @@ async function handleAction(room, action, broadcast) {
     if (rs.lockedStage === bd.stage) {
       return {
         ok: false,
-        error: `Bloqueado hasta la Etapa ${Math.min(5, bd.stage + 1)}`
+        error: `Bloqueado hasta la Etapa ${Math.min(TOTAL_STAGES, bd.stage + 1)}`
       };
     }
 
@@ -530,7 +547,7 @@ async function handleAction(room, action, broadcast) {
         (guessNorm === titleNorm || guessNorm === combo1 || guessNorm === combo2));
 
     if (isCorrect) {
-      const pts = STAGE_POINTS[bd.stage] || 200;
+      const pts = STAGE_POINTS[bd.stage] || 100;
       rs.solvedStage = bd.stage;
       rs.solvedAt = Date.now();
       rs.pointsEarned = pts;
@@ -620,7 +637,8 @@ function serialize(room, viewerPlayerId) {
     return {
       catalogMeta: counts,
       stagesMeta: STAGES_META,
-      totalRounds: TOTAL_ROUNDS
+      totalRounds: TOTAL_ROUNDS,
+      totalStages: TOTAL_STAGES
     };
   }
 
@@ -637,16 +655,27 @@ function serialize(room, viewerPlayerId) {
   if (track && (room.phase === 'BD_PLAYING' || room.phase === 'BD_REVEAL')) {
     if (track.audioMode === 'stems') {
       const q = `room=${encodeURIComponent(room.code)}&r=${bd.round}`;
+      const urls = {
+        drums: `/api/bandle/stem?${q}&stem=drums`,
+        bass: `/api/bandle/stem?${q}&stem=bass`,
+        other: `/api/bandle/stem?${q}&stem=other`,
+        vocals: `/api/bandle/stem?${q}&stem=vocals`
+      };
+      if (track.folder) {
+        for (const optStem of ['keys', 'rhythm', 'guitar']) {
+          const optPath = path.join(STEMS_DIR, track.folder, `${optStem}.mp3`);
+          try {
+            if (fs.existsSync(optPath) && fs.statSync(optPath).size > 5000) {
+              urls[optStem] = `/api/bandle/stem?${q}&stem=${optStem}`;
+            }
+          } catch (_err) {}
+        }
+      }
       audioSpec = {
         mode: 'stems',
         trackToken: `${bd.round}:${track.id}`,
         durationSec: track.durationSec || 55,
-        urls: {
-          drums: `/api/bandle/stem?${q}&stem=drums`,
-          bass: `/api/bandle/stem?${q}&stem=bass`,
-          other: `/api/bandle/stem?${q}&stem=other`,
-          vocals: `/api/bandle/stem?${q}&stem=vocals`
-        }
+        urls
       };
     } else {
       audioSpec = {
@@ -680,7 +709,8 @@ function serialize(room, viewerPlayerId) {
     round: bd.round,
     totalRounds: bd.totalRounds,
     stage: bd.stage,
-    stagePoints: STAGE_POINTS[bd.stage] || 200,
+    totalStages: TOTAL_STAGES,
+    stagePoints: STAGE_POINTS[bd.stage] || 100,
     stageDurationSec: bd.stageDurationSec,
     stageDeadline: bd.stageDeadline,
     serverNow: Date.now(),
@@ -873,6 +903,7 @@ module.exports = {
   MIN_PLAYERS,
   MAX_PLAYERS,
   TOTAL_ROUNDS,
+  TOTAL_STAGES,
   STAGES_META,
   STAGE_POINTS,
   initRoom,

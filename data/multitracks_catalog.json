@@ -1,9 +1,26 @@
 {
-  "generatedAt": "2026-12-13T02:33:01.359Z",
-  "totalTracks": 28,
+  "generatedAt": "2026-12-13T03:06:14.110Z",
+  "totalTracks": 128,
   "tracks": [
     {
-      "id": "mt_01",
+      "id": "mt_001",
+      "title": "Take on Me",
+      "artist": "a-ha",
+      "year": 1985,
+      "genre": "New Wave",
+      "folder": "a-ha - Take on Me",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/a-ha%20-%20Take%20on%20Me/cover.jpg",
+      "stems": {
+        "drums": "/stems/a-ha%20-%20Take%20on%20Me/drums.mp3",
+        "bass": "/stems/a-ha%20-%20Take%20on%20Me/bass.mp3",
+        "other": "/stems/a-ha%20-%20Take%20on%20Me/other.mp3",
+        "vocals": "/stems/a-ha%20-%20Take%20on%20Me/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_002",
       "title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
       "artist": "ABBA",
       "year": 1979,
@@ -20,7 +37,95 @@
       }
     },
     {
-      "id": "mt_02",
+      "id": "mt_003",
+      "title": "All the Small Things",
+      "artist": "Blink-182",
+      "year": 1999,
+      "genre": "Punk",
+      "folder": "Blink-182 - All the Small Things",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Blink-182%20-%20All%20the%20Small%20Things/cover.jpg",
+      "stems": {
+        "drums": "/stems/Blink-182%20-%20All%20the%20Small%20Things/drums.mp3",
+        "bass": "/stems/Blink-182%20-%20All%20the%20Small%20Things/bass.mp3",
+        "other": "/stems/Blink-182%20-%20All%20the%20Small%20Things/other.mp3",
+        "vocals": "/stems/Blink-182%20-%20All%20the%20Small%20Things/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_004",
+      "title": "Stay Together for the Kids",
+      "artist": "Blink-182",
+      "year": 2001,
+      "genre": "Punk",
+      "folder": "Blink-182 - Stay Together for the Kids",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Blink-182%20-%20Stay%20Together%20for%20the%20Kids/cover.jpg",
+      "stems": {
+        "drums": "/stems/Blink-182%20-%20Stay%20Together%20for%20the%20Kids/drums.mp3",
+        "bass": "/stems/Blink-182%20-%20Stay%20Together%20for%20the%20Kids/bass.mp3",
+        "other": "/stems/Blink-182%20-%20Stay%20Together%20for%20the%20Kids/other.mp3",
+        "vocals": "/stems/Blink-182%20-%20Stay%20Together%20for%20the%20Kids/vocals.mp3",
+        "keys": "/stems/Blink-182%20-%20Stay%20Together%20for%20the%20Kids/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_005",
+      "title": "Up All Night",
+      "artist": "Blink-182",
+      "year": 2011,
+      "genre": "Punk",
+      "folder": "Blink-182 - Up All Night",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Blink-182%20-%20Up%20All%20Night/cover.jpg",
+      "stems": {
+        "drums": "/stems/Blink-182%20-%20Up%20All%20Night/drums.mp3",
+        "bass": "/stems/Blink-182%20-%20Up%20All%20Night/bass.mp3",
+        "other": "/stems/Blink-182%20-%20Up%20All%20Night/other.mp3",
+        "vocals": "/stems/Blink-182%20-%20Up%20All%20Night/vocals.mp3",
+        "keys": "/stems/Blink-182%20-%20Up%20All%20Night/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_006",
+      "title": "Call Me",
+      "artist": "Blondie",
+      "year": 1980,
+      "genre": "Pop Rock",
+      "folder": "Blondie - Call Me",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Blondie%20-%20Call%20Me/cover.jpg",
+      "stems": {
+        "drums": "/stems/Blondie%20-%20Call%20Me/drums.mp3",
+        "bass": "/stems/Blondie%20-%20Call%20Me/bass.mp3",
+        "other": "/stems/Blondie%20-%20Call%20Me/other.mp3",
+        "vocals": "/stems/Blondie%20-%20Call%20Me/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_007",
+      "title": "Heart of Glass",
+      "artist": "Blondie",
+      "year": 1978,
+      "genre": "New Wave",
+      "folder": "Blondie - Heart of Glass",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Blondie%20-%20Heart%20of%20Glass/cover.jpg",
+      "stems": {
+        "drums": "/stems/Blondie%20-%20Heart%20of%20Glass/drums.mp3",
+        "bass": "/stems/Blondie%20-%20Heart%20of%20Glass/bass.mp3",
+        "other": "/stems/Blondie%20-%20Heart%20of%20Glass/other.mp3",
+        "vocals": "/stems/Blondie%20-%20Heart%20of%20Glass/vocals.mp3",
+        "keys": "/stems/Blondie%20-%20Heart%20of%20Glass/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_008",
       "title": "Livin' on a Prayer",
       "artist": "Bon Jovi",
       "year": 1986,
@@ -37,7 +142,77 @@
       }
     },
     {
-      "id": "mt_03",
+      "id": "mt_009",
+      "title": "We Weren't Born to Follow",
+      "artist": "Bon Jovi",
+      "year": 2009,
+      "genre": "Rock",
+      "folder": "Bon Jovi - We Weren't Born to Follow",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Bon%20Jovi%20-%20We%20Weren't%20Born%20to%20Follow/cover.jpg",
+      "stems": {
+        "drums": "/stems/Bon%20Jovi%20-%20We%20Weren't%20Born%20to%20Follow/drums.mp3",
+        "bass": "/stems/Bon%20Jovi%20-%20We%20Weren't%20Born%20to%20Follow/bass.mp3",
+        "other": "/stems/Bon%20Jovi%20-%20We%20Weren't%20Born%20to%20Follow/other.mp3",
+        "vocals": "/stems/Bon%20Jovi%20-%20We%20Weren't%20Born%20to%20Follow/vocals.mp3",
+        "keys": "/stems/Bon%20Jovi%20-%20We%20Weren't%20Born%20to%20Follow/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_010",
+      "title": "Who Says You Can't Go Home",
+      "artist": "Bon Jovi",
+      "year": 2005,
+      "genre": "Rock",
+      "folder": "Bon Jovi - Who Says You Can't Go Home",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Bon%20Jovi%20-%20Who%20Says%20You%20Can't%20Go%20Home/cover.jpg",
+      "stems": {
+        "drums": "/stems/Bon%20Jovi%20-%20Who%20Says%20You%20Can't%20Go%20Home/drums.mp3",
+        "bass": "/stems/Bon%20Jovi%20-%20Who%20Says%20You%20Can't%20Go%20Home/bass.mp3",
+        "other": "/stems/Bon%20Jovi%20-%20Who%20Says%20You%20Can't%20Go%20Home/other.mp3",
+        "vocals": "/stems/Bon%20Jovi%20-%20Who%20Says%20You%20Can't%20Go%20Home/vocals.mp3",
+        "keys": "/stems/Bon%20Jovi%20-%20Who%20Says%20You%20Can't%20Go%20Home/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_011",
+      "title": "Born to Run",
+      "artist": "Bruce Springsteen",
+      "year": 1975,
+      "genre": "Rock",
+      "folder": "Bruce Springsteen - Born to Run",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Bruce%20Springsteen%20-%20Born%20to%20Run/cover.jpg",
+      "stems": {
+        "drums": "/stems/Bruce%20Springsteen%20-%20Born%20to%20Run/drums.mp3",
+        "bass": "/stems/Bruce%20Springsteen%20-%20Born%20to%20Run/bass.mp3",
+        "other": "/stems/Bruce%20Springsteen%20-%20Born%20to%20Run/other.mp3",
+        "vocals": "/stems/Bruce%20Springsteen%20-%20Born%20to%20Run/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_012",
+      "title": "My Lucky Day",
+      "artist": "Bruce Springsteen",
+      "year": 2008,
+      "genre": "Rock",
+      "folder": "Bruce Springsteen - My Lucky Day",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Bruce%20Springsteen%20-%20My%20Lucky%20Day/cover.jpg",
+      "stems": {
+        "drums": "/stems/Bruce%20Springsteen%20-%20My%20Lucky%20Day/drums.mp3",
+        "bass": "/stems/Bruce%20Springsteen%20-%20My%20Lucky%20Day/bass.mp3",
+        "other": "/stems/Bruce%20Springsteen%20-%20My%20Lucky%20Day/other.mp3",
+        "vocals": "/stems/Bruce%20Springsteen%20-%20My%20Lucky%20Day/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_013",
       "title": "Grenade",
       "artist": "Bruno Mars",
       "year": 2010,
@@ -54,7 +229,25 @@
       }
     },
     {
-      "id": "mt_04",
+      "id": "mt_014",
+      "title": "A Sky Full Of Stars",
+      "artist": "Coldplay",
+      "year": 2014,
+      "genre": "EDM",
+      "folder": "Coldplay - A Sky Full Of Stars",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Coldplay%20-%20A%20Sky%20Full%20Of%20Stars/cover.jpg",
+      "stems": {
+        "drums": "/stems/Coldplay%20-%20A%20Sky%20Full%20Of%20Stars/drums.mp3",
+        "bass": "/stems/Coldplay%20-%20A%20Sky%20Full%20Of%20Stars/bass.mp3",
+        "other": "/stems/Coldplay%20-%20A%20Sky%20Full%20Of%20Stars/other.mp3",
+        "vocals": "/stems/Coldplay%20-%20A%20Sky%20Full%20Of%20Stars/vocals.mp3",
+        "keys": "/stems/Coldplay%20-%20A%20Sky%20Full%20Of%20Stars/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_015",
       "title": "Clocks",
       "artist": "Coldplay",
       "year": 2002,
@@ -71,7 +264,7 @@
       }
     },
     {
-      "id": "mt_05",
+      "id": "mt_016",
       "title": "Viva la Vida",
       "artist": "Coldplay",
       "year": 2008,
@@ -88,7 +281,216 @@
       }
     },
     {
-      "id": "mt_06",
+      "id": "mt_017",
+      "title": "Blue Jean",
+      "artist": "David Bowie",
+      "year": 1984,
+      "genre": "Glam",
+      "folder": "David Bowie - Blue Jean",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/David%20Bowie%20-%20Blue%20Jean/cover.jpg",
+      "stems": {
+        "drums": "/stems/David%20Bowie%20-%20Blue%20Jean/drums.mp3",
+        "bass": "/stems/David%20Bowie%20-%20Blue%20Jean/bass.mp3",
+        "other": "/stems/David%20Bowie%20-%20Blue%20Jean/other.mp3",
+        "vocals": "/stems/David%20Bowie%20-%20Blue%20Jean/vocals.mp3",
+        "keys": "/stems/David%20Bowie%20-%20Blue%20Jean/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_018",
+      "title": "Modern Love",
+      "artist": "David Bowie",
+      "year": 1983,
+      "genre": "Glam",
+      "folder": "David Bowie - Modern Love",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/David%20Bowie%20-%20Modern%20Love/cover.jpg",
+      "stems": {
+        "drums": "/stems/David%20Bowie%20-%20Modern%20Love/drums.mp3",
+        "bass": "/stems/David%20Bowie%20-%20Modern%20Love/bass.mp3",
+        "other": "/stems/David%20Bowie%20-%20Modern%20Love/other.mp3",
+        "vocals": "/stems/David%20Bowie%20-%20Modern%20Love/vocals.mp3",
+        "keys": "/stems/David%20Bowie%20-%20Modern%20Love/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_019",
+      "title": "Space Oddity",
+      "artist": "David Bowie",
+      "year": 1969,
+      "genre": "Glam",
+      "folder": "David Bowie - Space Oddity",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/David%20Bowie%20-%20Space%20Oddity/cover.jpg",
+      "stems": {
+        "drums": "/stems/David%20Bowie%20-%20Space%20Oddity/drums.mp3",
+        "bass": "/stems/David%20Bowie%20-%20Space%20Oddity/bass.mp3",
+        "other": "/stems/David%20Bowie%20-%20Space%20Oddity/other.mp3",
+        "vocals": "/stems/David%20Bowie%20-%20Space%20Oddity/vocals.mp3",
+        "keys": "/stems/David%20Bowie%20-%20Space%20Oddity/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_020",
+      "title": "Young Americans",
+      "artist": "David Bowie",
+      "year": 1975,
+      "genre": "Glam",
+      "folder": "David Bowie - Young Americans",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/David%20Bowie%20-%20Young%20Americans/cover.jpg",
+      "stems": {
+        "drums": "/stems/David%20Bowie%20-%20Young%20Americans/drums.mp3",
+        "bass": "/stems/David%20Bowie%20-%20Young%20Americans/bass.mp3",
+        "other": "/stems/David%20Bowie%20-%20Young%20Americans/other.mp3",
+        "vocals": "/stems/David%20Bowie%20-%20Young%20Americans/vocals.mp3",
+        "keys": "/stems/David%20Bowie%20-%20Young%20Americans/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_021",
+      "title": "Space Truckin'",
+      "artist": "Deep Purple",
+      "year": 1972,
+      "genre": "Classic Rock",
+      "folder": "Deep Purple - Space Truckin'",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Deep%20Purple%20-%20Space%20Truckin'/cover.jpg",
+      "stems": {
+        "drums": "/stems/Deep%20Purple%20-%20Space%20Truckin'/drums.mp3",
+        "bass": "/stems/Deep%20Purple%20-%20Space%20Truckin'/bass.mp3",
+        "other": "/stems/Deep%20Purple%20-%20Space%20Truckin'/other.mp3",
+        "vocals": "/stems/Deep%20Purple%20-%20Space%20Truckin'/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_022",
+      "title": "Woman From Tokyo ('99 Remix)",
+      "artist": "Deep Purple",
+      "year": 1973,
+      "genre": "Hard Rock",
+      "folder": "Deep Purple - Woman From Tokyo '99 Remix",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Deep%20Purple%20-%20Woman%20From%20Tokyo%20'99%20Remix/cover.jpg",
+      "stems": {
+        "drums": "/stems/Deep%20Purple%20-%20Woman%20From%20Tokyo%20'99%20Remix/drums.mp3",
+        "bass": "/stems/Deep%20Purple%20-%20Woman%20From%20Tokyo%20'99%20Remix/bass.mp3",
+        "other": "/stems/Deep%20Purple%20-%20Woman%20From%20Tokyo%20'99%20Remix/other.mp3",
+        "vocals": "/stems/Deep%20Purple%20-%20Woman%20From%20Tokyo%20'99%20Remix/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_023",
+      "title": "Life In The Fast Lane",
+      "artist": "Eagles",
+      "year": 1977,
+      "genre": "Hard Rock",
+      "folder": "Eagles - Life In The Fast Lane",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Eagles%20-%20Life%20In%20The%20Fast%20Lane/cover.jpg",
+      "stems": {
+        "drums": "/stems/Eagles%20-%20Life%20In%20The%20Fast%20Lane/drums.mp3",
+        "bass": "/stems/Eagles%20-%20Life%20In%20The%20Fast%20Lane/bass.mp3",
+        "other": "/stems/Eagles%20-%20Life%20In%20The%20Fast%20Lane/other.mp3",
+        "vocals": "/stems/Eagles%20-%20Life%20In%20The%20Fast%20Lane/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_024",
+      "title": "One of These Nights",
+      "artist": "Eagles",
+      "year": 1975,
+      "genre": "Rock",
+      "folder": "Eagles - One of These Nights",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Eagles%20-%20One%20of%20These%20Nights/cover.jpg",
+      "stems": {
+        "drums": "/stems/Eagles%20-%20One%20of%20These%20Nights/drums.mp3",
+        "bass": "/stems/Eagles%20-%20One%20of%20These%20Nights/bass.mp3",
+        "other": "/stems/Eagles%20-%20One%20of%20These%20Nights/other.mp3",
+        "vocals": "/stems/Eagles%20-%20One%20of%20These%20Nights/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_025",
+      "title": "Shining Star",
+      "artist": "Earth, Wind & Fire",
+      "year": 1975,
+      "genre": "Funk",
+      "folder": "Earth, Wind and Fire - Shining Star",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Earth%2C%20Wind%20and%20Fire%20-%20Shining%20Star/cover.jpg",
+      "stems": {
+        "drums": "/stems/Earth%2C%20Wind%20and%20Fire%20-%20Shining%20Star/drums.mp3",
+        "bass": "/stems/Earth%2C%20Wind%20and%20Fire%20-%20Shining%20Star/bass.mp3",
+        "other": "/stems/Earth%2C%20Wind%20and%20Fire%20-%20Shining%20Star/other.mp3",
+        "vocals": "/stems/Earth%2C%20Wind%20and%20Fire%20-%20Shining%20Star/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_026",
+      "title": "I'm Still Standing",
+      "artist": "Elton John",
+      "year": 1983,
+      "genre": "Classic Rock",
+      "folder": "Elton John - I'm Still Standing",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Elton%20John%20-%20I'm%20Still%20Standing/cover.jpg",
+      "stems": {
+        "drums": "/stems/Elton%20John%20-%20I'm%20Still%20Standing/drums.mp3",
+        "bass": "/stems/Elton%20John%20-%20I'm%20Still%20Standing/bass.mp3",
+        "other": "/stems/Elton%20John%20-%20I'm%20Still%20Standing/other.mp3",
+        "vocals": "/stems/Elton%20John%20-%20I'm%20Still%20Standing/vocals.mp3",
+        "keys": "/stems/Elton%20John%20-%20I'm%20Still%20Standing/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_027",
+      "title": "Call Me When You're Sober",
+      "artist": "Evanescence",
+      "year": 2006,
+      "genre": "Nu Metal",
+      "folder": "Evanescence - Call Me When You're Sober",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Evanescence%20-%20Call%20Me%20When%20You're%20Sober/cover.jpg",
+      "stems": {
+        "drums": "/stems/Evanescence%20-%20Call%20Me%20When%20You're%20Sober/drums.mp3",
+        "bass": "/stems/Evanescence%20-%20Call%20Me%20When%20You're%20Sober/bass.mp3",
+        "other": "/stems/Evanescence%20-%20Call%20Me%20When%20You're%20Sober/other.mp3",
+        "vocals": "/stems/Evanescence%20-%20Call%20Me%20When%20You're%20Sober/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_028",
+      "title": "Weight of the World",
+      "artist": "Evanescence",
+      "year": 2006,
+      "genre": "Nu Metal",
+      "folder": "Evanescence - Weight of the World",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Evanescence%20-%20Weight%20of%20the%20World/cover.jpg",
+      "stems": {
+        "drums": "/stems/Evanescence%20-%20Weight%20of%20the%20World/drums.mp3",
+        "bass": "/stems/Evanescence%20-%20Weight%20of%20the%20World/bass.mp3",
+        "other": "/stems/Evanescence%20-%20Weight%20of%20the%20World/other.mp3",
+        "vocals": "/stems/Evanescence%20-%20Weight%20of%20the%20World/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_029",
       "title": "Dreams",
       "artist": "Fleetwood Mac",
       "year": 1977,
@@ -105,7 +507,7 @@
       }
     },
     {
-      "id": "mt_07",
+      "id": "mt_030",
       "title": "Low (Travis Barker Remix)",
       "artist": "Flo Rida ft. T-Pain",
       "year": 2007,
@@ -122,7 +524,75 @@
       }
     },
     {
-      "id": "mt_08",
+      "id": "mt_031",
+      "title": "Feels Like the First Time",
+      "artist": "Foreigner",
+      "year": 1977,
+      "genre": "Classic Rock",
+      "folder": "Foreigner - Feels Like the First Time",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Foreigner%20-%20Feels%20Like%20the%20First%20Time/cover.jpg",
+      "stems": {
+        "drums": "/stems/Foreigner%20-%20Feels%20Like%20the%20First%20Time/drums.mp3",
+        "bass": "/stems/Foreigner%20-%20Feels%20Like%20the%20First%20Time/bass.mp3",
+        "other": "/stems/Foreigner%20-%20Feels%20Like%20the%20First%20Time/other.mp3",
+        "vocals": "/stems/Foreigner%20-%20Feels%20Like%20the%20First%20Time/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_032",
+      "title": "Headknocker",
+      "artist": "Foreigner",
+      "year": 1977,
+      "genre": "Classic Rock",
+      "folder": "Foreigner - Headknocker",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Foreigner%20-%20Headknocker/cover.jpg",
+      "stems": {
+        "drums": "/stems/Foreigner%20-%20Headknocker/drums.mp3",
+        "bass": "/stems/Foreigner%20-%20Headknocker/bass.mp3",
+        "other": "/stems/Foreigner%20-%20Headknocker/other.mp3",
+        "vocals": "/stems/Foreigner%20-%20Headknocker/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_033",
+      "title": "Do You Want To",
+      "artist": "Franz Ferdinand",
+      "year": 2005,
+      "genre": "Alternative",
+      "folder": "Franz Ferdinand - Do You Want To",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Franz%20Ferdinand%20-%20Do%20You%20Want%20To/cover.jpg",
+      "stems": {
+        "drums": "/stems/Franz%20Ferdinand%20-%20Do%20You%20Want%20To/drums.mp3",
+        "bass": "/stems/Franz%20Ferdinand%20-%20Do%20You%20Want%20To/bass.mp3",
+        "other": "/stems/Franz%20Ferdinand%20-%20Do%20You%20Want%20To/other.mp3",
+        "vocals": "/stems/Franz%20Ferdinand%20-%20Do%20You%20Want%20To/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_034",
+      "title": "Take Me Out",
+      "artist": "Franz Ferdinand",
+      "year": 2004,
+      "genre": "Alternative",
+      "folder": "Franz Ferdinand - Take Me Out",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Franz%20Ferdinand%20-%20Take%20Me%20Out/cover.jpg",
+      "stems": {
+        "drums": "/stems/Franz%20Ferdinand%20-%20Take%20Me%20Out/drums.mp3",
+        "bass": "/stems/Franz%20Ferdinand%20-%20Take%20Me%20Out/bass.mp3",
+        "other": "/stems/Franz%20Ferdinand%20-%20Take%20Me%20Out/other.mp3",
+        "vocals": "/stems/Franz%20Ferdinand%20-%20Take%20Me%20Out/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_035",
       "title": "Feel Good Inc.",
       "artist": "Gorillaz",
       "year": 2005,
@@ -139,7 +609,41 @@
       }
     },
     {
-      "id": "mt_09",
+      "id": "mt_036",
+      "title": "Re-Hash",
+      "artist": "Gorillaz",
+      "year": 2001,
+      "genre": "Alternative",
+      "folder": "Gorillaz - Re-Hash",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Gorillaz%20-%20Re-Hash/cover.jpg",
+      "stems": {
+        "drums": "/stems/Gorillaz%20-%20Re-Hash/drums.mp3",
+        "bass": "/stems/Gorillaz%20-%20Re-Hash/bass.mp3",
+        "other": "/stems/Gorillaz%20-%20Re-Hash/other.mp3",
+        "vocals": "/stems/Gorillaz%20-%20Re-Hash/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_037",
+      "title": "American Idiot",
+      "artist": "Green Day",
+      "year": 2004,
+      "genre": "Punk Rock",
+      "folder": "Green Day - American Idiot",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Green%20Day%20-%20American%20Idiot/cover.jpg",
+      "stems": {
+        "drums": "/stems/Green%20Day%20-%20American%20Idiot/drums.mp3",
+        "bass": "/stems/Green%20Day%20-%20American%20Idiot/bass.mp3",
+        "other": "/stems/Green%20Day%20-%20American%20Idiot/other.mp3",
+        "vocals": "/stems/Green%20Day%20-%20American%20Idiot/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_038",
       "title": "Basket Case",
       "artist": "Green Day",
       "year": 1994,
@@ -156,7 +660,323 @@
       }
     },
     {
-      "id": "mt_10",
+      "id": "mt_039",
+      "title": "Oh Love",
+      "artist": "Green Day",
+      "year": 2012,
+      "genre": "Rock",
+      "folder": "Green Day - Oh Love",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Green%20Day%20-%20Oh%20Love/cover.jpg",
+      "stems": {
+        "drums": "/stems/Green%20Day%20-%20Oh%20Love/drums.mp3",
+        "bass": "/stems/Green%20Day%20-%20Oh%20Love/bass.mp3",
+        "other": "/stems/Green%20Day%20-%20Oh%20Love/other.mp3",
+        "vocals": "/stems/Green%20Day%20-%20Oh%20Love/vocals.mp3",
+        "keys": "/stems/Green%20Day%20-%20Oh%20Love/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_040",
+      "title": "Maneater",
+      "artist": "Hall & Oates",
+      "year": 1982,
+      "genre": "Pop/Rock",
+      "folder": "Hall and Oates - Maneater",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Hall%20and%20Oates%20-%20Maneater/cover.jpg",
+      "stems": {
+        "drums": "/stems/Hall%20and%20Oates%20-%20Maneater/drums.mp3",
+        "bass": "/stems/Hall%20and%20Oates%20-%20Maneater/bass.mp3",
+        "other": "/stems/Hall%20and%20Oates%20-%20Maneater/other.mp3",
+        "vocals": "/stems/Hall%20and%20Oates%20-%20Maneater/vocals.mp3",
+        "keys": "/stems/Hall%20and%20Oates%20-%20Maneater/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_041",
+      "title": "Private Eyes",
+      "artist": "Hall & Oates",
+      "year": 1981,
+      "genre": "Pop/Rock",
+      "folder": "Hall and Oates - Private Eyes",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Hall%20and%20Oates%20-%20Private%20Eyes/cover.jpg",
+      "stems": {
+        "drums": "/stems/Hall%20and%20Oates%20-%20Private%20Eyes/drums.mp3",
+        "bass": "/stems/Hall%20and%20Oates%20-%20Private%20Eyes/bass.mp3",
+        "other": "/stems/Hall%20and%20Oates%20-%20Private%20Eyes/other.mp3",
+        "vocals": "/stems/Hall%20and%20Oates%20-%20Private%20Eyes/vocals.mp3",
+        "keys": "/stems/Hall%20and%20Oates%20-%20Private%20Eyes/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_042",
+      "title": "Alone",
+      "artist": "Heart",
+      "year": 1987,
+      "genre": "Classic Rock",
+      "folder": "Heart - Alone",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Heart%20-%20Alone/cover.jpg",
+      "stems": {
+        "drums": "/stems/Heart%20-%20Alone/drums.mp3",
+        "bass": "/stems/Heart%20-%20Alone/bass.mp3",
+        "other": "/stems/Heart%20-%20Alone/other.mp3",
+        "vocals": "/stems/Heart%20-%20Alone/vocals.mp3",
+        "keys": "/stems/Heart%20-%20Alone/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_043",
+      "title": "Kick It Out",
+      "artist": "Heart",
+      "year": 1977,
+      "genre": "Classic Rock",
+      "folder": "Heart - Kick It Out",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Heart%20-%20Kick%20It%20Out/cover.jpg",
+      "stems": {
+        "drums": "/stems/Heart%20-%20Kick%20It%20Out/drums.mp3",
+        "bass": "/stems/Heart%20-%20Kick%20It%20Out/bass.mp3",
+        "other": "/stems/Heart%20-%20Kick%20It%20Out/other.mp3",
+        "vocals": "/stems/Heart%20-%20Kick%20It%20Out/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_044",
+      "title": "I Want a New Drug",
+      "artist": "Huey Lewis and the News",
+      "year": 1983,
+      "genre": "Rock",
+      "folder": "Huey Lewis and the News - I Want a New Drug",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Huey%20Lewis%20and%20the%20News%20-%20I%20Want%20a%20New%20Drug/cover.jpg",
+      "stems": {
+        "drums": "/stems/Huey%20Lewis%20and%20the%20News%20-%20I%20Want%20a%20New%20Drug/drums.mp3",
+        "bass": "/stems/Huey%20Lewis%20and%20the%20News%20-%20I%20Want%20a%20New%20Drug/bass.mp3",
+        "other": "/stems/Huey%20Lewis%20and%20the%20News%20-%20I%20Want%20a%20New%20Drug/other.mp3",
+        "vocals": "/stems/Huey%20Lewis%20and%20the%20News%20-%20I%20Want%20a%20New%20Drug/vocals.mp3",
+        "keys": "/stems/Huey%20Lewis%20and%20the%20News%20-%20I%20Want%20a%20New%20Drug/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_045",
+      "title": "The Heart of Rock & Roll",
+      "artist": "Huey Lewis and the News",
+      "year": 1983,
+      "genre": "Rock",
+      "folder": "Huey Lewis and the News - The Heart of Rock and Roll",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Huey%20Lewis%20and%20the%20News%20-%20The%20Heart%20of%20Rock%20and%20Roll/cover.jpg",
+      "stems": {
+        "drums": "/stems/Huey%20Lewis%20and%20the%20News%20-%20The%20Heart%20of%20Rock%20and%20Roll/drums.mp3",
+        "bass": "/stems/Huey%20Lewis%20and%20the%20News%20-%20The%20Heart%20of%20Rock%20and%20Roll/bass.mp3",
+        "other": "/stems/Huey%20Lewis%20and%20the%20News%20-%20The%20Heart%20of%20Rock%20and%20Roll/other.mp3",
+        "vocals": "/stems/Huey%20Lewis%20and%20the%20News%20-%20The%20Heart%20of%20Rock%20and%20Roll/vocals.mp3",
+        "keys": "/stems/Huey%20Lewis%20and%20the%20News%20-%20The%20Heart%20of%20Rock%20and%20Roll/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_046",
+      "title": "Adolescents",
+      "artist": "Incubus",
+      "year": 2011,
+      "genre": "Alternative",
+      "folder": "Incubus - Adolescents",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Incubus%20-%20Adolescents/cover.jpg",
+      "stems": {
+        "drums": "/stems/Incubus%20-%20Adolescents/drums.mp3",
+        "bass": "/stems/Incubus%20-%20Adolescents/bass.mp3",
+        "other": "/stems/Incubus%20-%20Adolescents/other.mp3",
+        "vocals": "/stems/Incubus%20-%20Adolescents/vocals.mp3",
+        "keys": "/stems/Incubus%20-%20Adolescents/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_047",
+      "title": "Wish You Were Here",
+      "artist": "Incubus",
+      "year": 2001,
+      "genre": "Alternative",
+      "folder": "Incubus - Wish You Were Here",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Incubus%20-%20Wish%20You%20Were%20Here/cover.jpg",
+      "stems": {
+        "drums": "/stems/Incubus%20-%20Wish%20You%20Were%20Here/drums.mp3",
+        "bass": "/stems/Incubus%20-%20Wish%20You%20Were%20Here/bass.mp3",
+        "other": "/stems/Incubus%20-%20Wish%20You%20Were%20Here/other.mp3",
+        "vocals": "/stems/Incubus%20-%20Wish%20You%20Were%20Here/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_048",
+      "title": "Infinite Dreams",
+      "artist": "Iron Maiden",
+      "year": 1988,
+      "genre": "Metal",
+      "folder": "Iron Maiden - Infinite Dreams",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Iron%20Maiden%20-%20Infinite%20Dreams/cover.jpg",
+      "stems": {
+        "drums": "/stems/Iron%20Maiden%20-%20Infinite%20Dreams/drums.mp3",
+        "bass": "/stems/Iron%20Maiden%20-%20Infinite%20Dreams/bass.mp3",
+        "other": "/stems/Iron%20Maiden%20-%20Infinite%20Dreams/other.mp3",
+        "vocals": "/stems/Iron%20Maiden%20-%20Infinite%20Dreams/vocals.mp3",
+        "keys": "/stems/Iron%20Maiden%20-%20Infinite%20Dreams/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_049",
+      "title": "Seventh Son of a Seventh Son",
+      "artist": "Iron Maiden",
+      "year": 1988,
+      "genre": "Metal",
+      "folder": "Iron Maiden - Seventh Son of a Seventh Son",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Iron%20Maiden%20-%20Seventh%20Son%20of%20a%20Seventh%20Son/cover.jpg",
+      "stems": {
+        "drums": "/stems/Iron%20Maiden%20-%20Seventh%20Son%20of%20a%20Seventh%20Son/drums.mp3",
+        "bass": "/stems/Iron%20Maiden%20-%20Seventh%20Son%20of%20a%20Seventh%20Son/bass.mp3",
+        "other": "/stems/Iron%20Maiden%20-%20Seventh%20Son%20of%20a%20Seventh%20Son/other.mp3",
+        "vocals": "/stems/Iron%20Maiden%20-%20Seventh%20Son%20of%20a%20Seventh%20Son/vocals.mp3",
+        "keys": "/stems/Iron%20Maiden%20-%20Seventh%20Son%20of%20a%20Seventh%20Son/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_050",
+      "title": "Another Way to Die",
+      "artist": "Jack White & Alicia Keys",
+      "year": 2008,
+      "genre": "Alternative Rock",
+      "folder": "Jack White and Alicia Keys - Another Way to Die",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Jack%20White%20and%20Alicia%20Keys%20-%20Another%20Way%20to%20Die/cover.jpg",
+      "stems": {
+        "drums": "/stems/Jack%20White%20and%20Alicia%20Keys%20-%20Another%20Way%20to%20Die/drums.mp3",
+        "bass": "/stems/Jack%20White%20and%20Alicia%20Keys%20-%20Another%20Way%20to%20Die/bass.mp3",
+        "other": "/stems/Jack%20White%20and%20Alicia%20Keys%20-%20Another%20Way%20to%20Die/other.mp3",
+        "vocals": "/stems/Jack%20White%20and%20Alicia%20Keys%20-%20Another%20Way%20to%20Die/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_051",
+      "title": "Don't Stop Believing",
+      "artist": "Journey",
+      "year": 1981,
+      "genre": "Classic Rock",
+      "folder": "Journey - Don't Stop Believing",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Journey%20-%20Don't%20Stop%20Believing/cover.jpg",
+      "stems": {
+        "drums": "/stems/Journey%20-%20Don't%20Stop%20Believing/drums.mp3",
+        "bass": "/stems/Journey%20-%20Don't%20Stop%20Believing/bass.mp3",
+        "other": "/stems/Journey%20-%20Don't%20Stop%20Believing/other.mp3",
+        "vocals": "/stems/Journey%20-%20Don't%20Stop%20Believing/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_052",
+      "title": "Miss Independent",
+      "artist": "Kelly Clarkson",
+      "year": 2003,
+      "genre": "Pop/Rock",
+      "folder": "Kelly Clarkson - Miss Independent",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Kelly%20Clarkson%20-%20Miss%20Independent/cover.jpg",
+      "stems": {
+        "drums": "/stems/Kelly%20Clarkson%20-%20Miss%20Independent/drums.mp3",
+        "bass": "/stems/Kelly%20Clarkson%20-%20Miss%20Independent/bass.mp3",
+        "other": "/stems/Kelly%20Clarkson%20-%20Miss%20Independent/other.mp3",
+        "vocals": "/stems/Kelly%20Clarkson%20-%20Miss%20Independent/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_053",
+      "title": "Footloose",
+      "artist": "Kenny Loggins",
+      "year": 1984,
+      "genre": "Pop/Rock",
+      "folder": "Kenny Loggins - Footloose",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Kenny%20Loggins%20-%20Footloose/cover.jpg",
+      "stems": {
+        "drums": "/stems/Kenny%20Loggins%20-%20Footloose/drums.mp3",
+        "bass": "/stems/Kenny%20Loggins%20-%20Footloose/bass.mp3",
+        "other": "/stems/Kenny%20Loggins%20-%20Footloose/other.mp3",
+        "vocals": "/stems/Kenny%20Loggins%20-%20Footloose/vocals.mp3",
+        "keys": "/stems/Kenny%20Loggins%20-%20Footloose/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_054",
+      "title": "I'm Alright",
+      "artist": "Kenny Loggins",
+      "year": 1980,
+      "genre": "Pop/Rock",
+      "folder": "Kenny Loggins - I'm Alright",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Kenny%20Loggins%20-%20I'm%20Alright/cover.jpg",
+      "stems": {
+        "drums": "/stems/Kenny%20Loggins%20-%20I'm%20Alright/drums.mp3",
+        "bass": "/stems/Kenny%20Loggins%20-%20I'm%20Alright/bass.mp3",
+        "other": "/stems/Kenny%20Loggins%20-%20I'm%20Alright/other.mp3",
+        "vocals": "/stems/Kenny%20Loggins%20-%20I'm%20Alright/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_055",
+      "title": "Crawl",
+      "artist": "Kings of Leon",
+      "year": 2008,
+      "genre": "Rock",
+      "folder": "Kings of Leon - Crawl",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Kings%20of%20Leon%20-%20Crawl/cover.jpg",
+      "stems": {
+        "drums": "/stems/Kings%20of%20Leon%20-%20Crawl/drums.mp3",
+        "bass": "/stems/Kings%20of%20Leon%20-%20Crawl/bass.mp3",
+        "other": "/stems/Kings%20of%20Leon%20-%20Crawl/other.mp3",
+        "vocals": "/stems/Kings%20of%20Leon%20-%20Crawl/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_056",
+      "title": "Sex on Fire",
+      "artist": "Kings of Leon",
+      "year": 2008,
+      "genre": "Rock",
+      "folder": "Kings of Leon - Sex on Fire",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Kings%20of%20Leon%20-%20Sex%20on%20Fire/cover.jpg",
+      "stems": {
+        "drums": "/stems/Kings%20of%20Leon%20-%20Sex%20on%20Fire/drums.mp3",
+        "bass": "/stems/Kings%20of%20Leon%20-%20Sex%20on%20Fire/bass.mp3",
+        "other": "/stems/Kings%20of%20Leon%20-%20Sex%20on%20Fire/other.mp3",
+        "vocals": "/stems/Kings%20of%20Leon%20-%20Sex%20on%20Fire/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_057",
       "title": "Bad Romance",
       "artist": "Lady Gaga",
       "year": 2009,
@@ -173,7 +993,43 @@
       }
     },
     {
-      "id": "mt_11",
+      "id": "mt_058",
+      "title": "Born This Way",
+      "artist": "Lady Gaga",
+      "year": 2011,
+      "genre": "Pop/Dance/Electronic",
+      "folder": "Lady Gaga - Born This Way",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lady%20Gaga%20-%20Born%20This%20Way/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lady%20Gaga%20-%20Born%20This%20Way/drums.mp3",
+        "bass": "/stems/Lady%20Gaga%20-%20Born%20This%20Way/bass.mp3",
+        "other": "/stems/Lady%20Gaga%20-%20Born%20This%20Way/other.mp3",
+        "vocals": "/stems/Lady%20Gaga%20-%20Born%20This%20Way/vocals.mp3",
+        "keys": "/stems/Lady%20Gaga%20-%20Born%20This%20Way/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_059",
+      "title": "Paparazzi",
+      "artist": "Lady Gaga",
+      "year": 2008,
+      "genre": "Pop/Dance/Electronic",
+      "folder": "Lady Gaga - Paparazzi",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lady%20Gaga%20-%20Paparazzi/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lady%20Gaga%20-%20Paparazzi/drums.mp3",
+        "bass": "/stems/Lady%20Gaga%20-%20Paparazzi/bass.mp3",
+        "other": "/stems/Lady%20Gaga%20-%20Paparazzi/other.mp3",
+        "vocals": "/stems/Lady%20Gaga%20-%20Paparazzi/vocals.mp3",
+        "keys": "/stems/Lady%20Gaga%20-%20Paparazzi/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_060",
       "title": "Poker Face",
       "artist": "Lady Gaga",
       "year": 2009,
@@ -190,7 +1046,41 @@
       }
     },
     {
-      "id": "mt_12",
+      "id": "mt_061",
+      "title": "Let Love Rule",
+      "artist": "Lenny Kravitz",
+      "year": 1989,
+      "genre": "Rock",
+      "folder": "Lenny Kravitz - Let Love Rule",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lenny%20Kravitz%20-%20Let%20Love%20Rule/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lenny%20Kravitz%20-%20Let%20Love%20Rule/drums.mp3",
+        "bass": "/stems/Lenny%20Kravitz%20-%20Let%20Love%20Rule/bass.mp3",
+        "other": "/stems/Lenny%20Kravitz%20-%20Let%20Love%20Rule/other.mp3",
+        "vocals": "/stems/Lenny%20Kravitz%20-%20Let%20Love%20Rule/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_062",
+      "title": "Mr. Cab Driver",
+      "artist": "Lenny Kravitz",
+      "year": 1989,
+      "genre": "Rock",
+      "folder": "Lenny Kravitz - Mr. Cab Driver",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lenny%20Kravitz%20-%20Mr.%20Cab%20Driver/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lenny%20Kravitz%20-%20Mr.%20Cab%20Driver/drums.mp3",
+        "bass": "/stems/Lenny%20Kravitz%20-%20Mr.%20Cab%20Driver/bass.mp3",
+        "other": "/stems/Lenny%20Kravitz%20-%20Mr.%20Cab%20Driver/other.mp3",
+        "vocals": "/stems/Lenny%20Kravitz%20-%20Mr.%20Cab%20Driver/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_063",
       "title": "In the End",
       "artist": "Linkin Park",
       "year": 2000,
@@ -207,7 +1097,114 @@
       }
     },
     {
-      "id": "mt_13",
+      "id": "mt_064",
+      "title": "Waiting for the End",
+      "artist": "Linkin Park",
+      "year": 2010,
+      "genre": "Nu-Metal",
+      "folder": "Linkin Park - Waiting for the End",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Linkin%20Park%20-%20Waiting%20for%20the%20End/cover.jpg",
+      "stems": {
+        "drums": "/stems/Linkin%20Park%20-%20Waiting%20for%20the%20End/drums.mp3",
+        "bass": "/stems/Linkin%20Park%20-%20Waiting%20for%20the%20End/bass.mp3",
+        "other": "/stems/Linkin%20Park%20-%20Waiting%20for%20the%20End/other.mp3",
+        "vocals": "/stems/Linkin%20Park%20-%20Waiting%20for%20the%20End/vocals.mp3",
+        "keys": "/stems/Linkin%20Park%20-%20Waiting%20for%20the%20End/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_065",
+      "title": "What I've Done",
+      "artist": "Linkin Park",
+      "year": 2007,
+      "genre": "Nu-Metal",
+      "folder": "Linkin Park - What I've Done",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Linkin%20Park%20-%20What%20I've%20Done/cover.jpg",
+      "stems": {
+        "drums": "/stems/Linkin%20Park%20-%20What%20I've%20Done/drums.mp3",
+        "bass": "/stems/Linkin%20Park%20-%20What%20I've%20Done/bass.mp3",
+        "other": "/stems/Linkin%20Park%20-%20What%20I've%20Done/other.mp3",
+        "vocals": "/stems/Linkin%20Park%20-%20What%20I've%20Done/vocals.mp3",
+        "keys": "/stems/Linkin%20Park%20-%20What%20I've%20Done/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_066",
+      "title": "Saturday Night Special",
+      "artist": "Lynyrd Skynyrd",
+      "year": 1975,
+      "genre": "Southern Rock",
+      "folder": "Lynyrd Skynyrd - Saturday Night Special",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lynyrd%20Skynyrd%20-%20Saturday%20Night%20Special/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lynyrd%20Skynyrd%20-%20Saturday%20Night%20Special/drums.mp3",
+        "bass": "/stems/Lynyrd%20Skynyrd%20-%20Saturday%20Night%20Special/bass.mp3",
+        "other": "/stems/Lynyrd%20Skynyrd%20-%20Saturday%20Night%20Special/other.mp3",
+        "vocals": "/stems/Lynyrd%20Skynyrd%20-%20Saturday%20Night%20Special/vocals.mp3",
+        "keys": "/stems/Lynyrd%20Skynyrd%20-%20Saturday%20Night%20Special/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_067",
+      "title": "That Smell",
+      "artist": "Lynyrd Skynyrd",
+      "year": 1977,
+      "genre": "Southern Rock",
+      "folder": "Lynyrd Skynyrd - That Smell",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lynyrd%20Skynyrd%20-%20That%20Smell/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lynyrd%20Skynyrd%20-%20That%20Smell/drums.mp3",
+        "bass": "/stems/Lynyrd%20Skynyrd%20-%20That%20Smell/bass.mp3",
+        "other": "/stems/Lynyrd%20Skynyrd%20-%20That%20Smell/other.mp3",
+        "vocals": "/stems/Lynyrd%20Skynyrd%20-%20That%20Smell/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_068",
+      "title": "Tuesday's Gone",
+      "artist": "Lynyrd Skynyrd",
+      "year": 1973,
+      "genre": "Southern Rock",
+      "folder": "Lynyrd Skynyrd - Tuesday's Gone",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lynyrd%20Skynyrd%20-%20Tuesday's%20Gone/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lynyrd%20Skynyrd%20-%20Tuesday's%20Gone/drums.mp3",
+        "bass": "/stems/Lynyrd%20Skynyrd%20-%20Tuesday's%20Gone/bass.mp3",
+        "other": "/stems/Lynyrd%20Skynyrd%20-%20Tuesday's%20Gone/other.mp3",
+        "vocals": "/stems/Lynyrd%20Skynyrd%20-%20Tuesday's%20Gone/vocals.mp3",
+        "keys": "/stems/Lynyrd%20Skynyrd%20-%20Tuesday's%20Gone/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_069",
+      "title": "What's Your Name",
+      "artist": "Lynyrd Skynyrd",
+      "year": 1977,
+      "genre": "Southern Rock",
+      "folder": "Lynyrd Skynyrd - What's Your Name",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lynyrd%20Skynyrd%20-%20What's%20Your%20Name/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lynyrd%20Skynyrd%20-%20What's%20Your%20Name/drums.mp3",
+        "bass": "/stems/Lynyrd%20Skynyrd%20-%20What's%20Your%20Name/bass.mp3",
+        "other": "/stems/Lynyrd%20Skynyrd%20-%20What's%20Your%20Name/other.mp3",
+        "vocals": "/stems/Lynyrd%20Skynyrd%20-%20What's%20Your%20Name/vocals.mp3",
+        "keys": "/stems/Lynyrd%20Skynyrd%20-%20What's%20Your%20Name/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_070",
       "title": "Uptown Funk (feat. Bruno Mars)",
       "artist": "Mark Ronson",
       "year": 2015,
@@ -224,7 +1221,60 @@
       }
     },
     {
-      "id": "mt_14",
+      "id": "mt_071",
+      "title": "Makes Me Wonder",
+      "artist": "Maroon 5",
+      "year": 2007,
+      "genre": "Pop/Rock",
+      "folder": "Maroon 5 - Makes Me Wonder",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Maroon%205%20-%20Makes%20Me%20Wonder/cover.jpg",
+      "stems": {
+        "drums": "/stems/Maroon%205%20-%20Makes%20Me%20Wonder/drums.mp3",
+        "bass": "/stems/Maroon%205%20-%20Makes%20Me%20Wonder/bass.mp3",
+        "other": "/stems/Maroon%205%20-%20Makes%20Me%20Wonder/other.mp3",
+        "vocals": "/stems/Maroon%205%20-%20Makes%20Me%20Wonder/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_072",
+      "title": "This Love",
+      "artist": "Maroon 5",
+      "year": 2002,
+      "genre": "Pop-Rock",
+      "folder": "Maroon 5 - This Love",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Maroon%205%20-%20This%20Love/cover.jpg",
+      "stems": {
+        "drums": "/stems/Maroon%205%20-%20This%20Love/drums.mp3",
+        "bass": "/stems/Maroon%205%20-%20This%20Love/bass.mp3",
+        "other": "/stems/Maroon%205%20-%20This%20Love/other.mp3",
+        "vocals": "/stems/Maroon%205%20-%20This%20Love/vocals.mp3",
+        "keys": "/stems/Maroon%205%20-%20This%20Love/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_073",
+      "title": "Moves Like Jagger",
+      "artist": "Maroon 5 ft. Christina Aguilera",
+      "year": 2011,
+      "genre": "Pop/Rock",
+      "folder": "Maroon 5 ft. Christina Aguilera - Moves Like Jagger",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Maroon%205%20ft.%20Christina%20Aguilera%20-%20Moves%20Like%20Jagger/cover.jpg",
+      "stems": {
+        "drums": "/stems/Maroon%205%20ft.%20Christina%20Aguilera%20-%20Moves%20Like%20Jagger/drums.mp3",
+        "bass": "/stems/Maroon%205%20ft.%20Christina%20Aguilera%20-%20Moves%20Like%20Jagger/bass.mp3",
+        "other": "/stems/Maroon%205%20ft.%20Christina%20Aguilera%20-%20Moves%20Like%20Jagger/other.mp3",
+        "vocals": "/stems/Maroon%205%20ft.%20Christina%20Aguilera%20-%20Moves%20Like%20Jagger/vocals.mp3",
+        "keys": "/stems/Maroon%205%20ft.%20Christina%20Aguilera%20-%20Moves%20Like%20Jagger/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_074",
       "title": "Beat It",
       "artist": "Michael Jackson",
       "year": 1983,
@@ -241,7 +1291,143 @@
       }
     },
     {
-      "id": "mt_15",
+      "id": "mt_075",
+      "title": "Flowers",
+      "artist": "Miley Cyrus",
+      "year": 2023,
+      "genre": "Disco Pop",
+      "folder": "Miley Cyrus - Flowers",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Miley%20Cyrus%20-%20Flowers/cover.jpg",
+      "stems": {
+        "drums": "/stems/Miley%20Cyrus%20-%20Flowers/drums.mp3",
+        "bass": "/stems/Miley%20Cyrus%20-%20Flowers/bass.mp3",
+        "other": "/stems/Miley%20Cyrus%20-%20Flowers/other.mp3",
+        "vocals": "/stems/Miley%20Cyrus%20-%20Flowers/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_076",
+      "title": "Party in the U.S.A.",
+      "artist": "Miley Cyrus",
+      "year": 2009,
+      "genre": "Pop Rock",
+      "folder": "Miley Cyrus - Party in the U.S.A.",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Miley%20Cyrus%20-%20Party%20in%20the%20U.S.A./cover.jpg",
+      "stems": {
+        "drums": "/stems/Miley%20Cyrus%20-%20Party%20in%20the%20U.S.A./drums.mp3",
+        "bass": "/stems/Miley%20Cyrus%20-%20Party%20in%20the%20U.S.A./bass.mp3",
+        "other": "/stems/Miley%20Cyrus%20-%20Party%20in%20the%20U.S.A./other.mp3",
+        "vocals": "/stems/Miley%20Cyrus%20-%20Party%20in%20the%20U.S.A./vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_077",
+      "title": "See You Again",
+      "artist": "Miley Cyrus",
+      "year": 2007,
+      "genre": "Pop Rock",
+      "folder": "Miley Cyrus - See You Again",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Miley%20Cyrus%20-%20See%20You%20Again/cover.jpg",
+      "stems": {
+        "drums": "/stems/Miley%20Cyrus%20-%20See%20You%20Again/drums.mp3",
+        "bass": "/stems/Miley%20Cyrus%20-%20See%20You%20Again/bass.mp3",
+        "other": "/stems/Miley%20Cyrus%20-%20See%20You%20Again/other.mp3",
+        "vocals": "/stems/Miley%20Cyrus%20-%20See%20You%20Again/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_078",
+      "title": "Start All Over",
+      "artist": "Miley Cyrus",
+      "year": 2007,
+      "genre": "Pop Rock",
+      "folder": "Miley Cyrus - Start All Over",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Miley%20Cyrus%20-%20Start%20All%20Over/cover.jpg",
+      "stems": {
+        "drums": "/stems/Miley%20Cyrus%20-%20Start%20All%20Over/drums.mp3",
+        "bass": "/stems/Miley%20Cyrus%20-%20Start%20All%20Over/bass.mp3",
+        "other": "/stems/Miley%20Cyrus%20-%20Start%20All%20Over/other.mp3",
+        "vocals": "/stems/Miley%20Cyrus%20-%20Start%20All%20Over/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_079",
+      "title": "I'm Not Okay (I Promise)",
+      "artist": "My Chemical Romance",
+      "year": 2004,
+      "genre": "Emo",
+      "folder": "My Chemical Romance - I'm Not Okay I Promise",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/My%20Chemical%20Romance%20-%20I'm%20Not%20Okay%20I%20Promise/cover.jpg",
+      "stems": {
+        "drums": "/stems/My%20Chemical%20Romance%20-%20I'm%20Not%20Okay%20I%20Promise/drums.mp3",
+        "bass": "/stems/My%20Chemical%20Romance%20-%20I'm%20Not%20Okay%20I%20Promise/bass.mp3",
+        "other": "/stems/My%20Chemical%20Romance%20-%20I'm%20Not%20Okay%20I%20Promise/other.mp3",
+        "vocals": "/stems/My%20Chemical%20Romance%20-%20I'm%20Not%20Okay%20I%20Promise/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_080",
+      "title": "Welcome to the Black Parade",
+      "artist": "My Chemical Romance",
+      "year": 2006,
+      "genre": "Emo",
+      "folder": "My Chemical Romance - Welcome to the Black Parade",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/My%20Chemical%20Romance%20-%20Welcome%20to%20the%20Black%20Parade/cover.jpg",
+      "stems": {
+        "drums": "/stems/My%20Chemical%20Romance%20-%20Welcome%20to%20the%20Black%20Parade/drums.mp3",
+        "bass": "/stems/My%20Chemical%20Romance%20-%20Welcome%20to%20the%20Black%20Parade/bass.mp3",
+        "other": "/stems/My%20Chemical%20Romance%20-%20Welcome%20to%20the%20Black%20Parade/other.mp3",
+        "vocals": "/stems/My%20Chemical%20Romance%20-%20Welcome%20to%20the%20Black%20Parade/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_081",
+      "title": "Photograph",
+      "artist": "Nickelback",
+      "year": 2005,
+      "genre": "Rock",
+      "folder": "Nickelback - Photograph",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Nickelback%20-%20Photograph/cover.jpg",
+      "stems": {
+        "drums": "/stems/Nickelback%20-%20Photograph/drums.mp3",
+        "bass": "/stems/Nickelback%20-%20Photograph/bass.mp3",
+        "other": "/stems/Nickelback%20-%20Photograph/other.mp3",
+        "vocals": "/stems/Nickelback%20-%20Photograph/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_082",
+      "title": "This Afternoon",
+      "artist": "Nickelback",
+      "year": 2008,
+      "genre": "Rock",
+      "folder": "Nickelback - This Afternoon",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Nickelback%20-%20This%20Afternoon/cover.jpg",
+      "stems": {
+        "drums": "/stems/Nickelback%20-%20This%20Afternoon/drums.mp3",
+        "bass": "/stems/Nickelback%20-%20This%20Afternoon/bass.mp3",
+        "other": "/stems/Nickelback%20-%20This%20Afternoon/other.mp3",
+        "vocals": "/stems/Nickelback%20-%20This%20Afternoon/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_083",
       "title": "Smells Like Teen Spirit",
       "artist": "Nirvana",
       "year": 1991,
@@ -258,7 +1444,75 @@
       }
     },
     {
-      "id": "mt_16",
+      "id": "mt_084",
+      "title": "Something in the Way",
+      "artist": "Nirvana",
+      "year": 1991,
+      "genre": "Grunge",
+      "folder": "Nirvana - Something in the Way",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Nirvana%20-%20Something%20in%20the%20Way/cover.jpg",
+      "stems": {
+        "drums": "/stems/Nirvana%20-%20Something%20in%20the%20Way/drums.mp3",
+        "bass": "/stems/Nirvana%20-%20Something%20in%20the%20Way/bass.mp3",
+        "other": "/stems/Nirvana%20-%20Something%20in%20the%20Way/other.mp3",
+        "vocals": "/stems/Nirvana%20-%20Something%20in%20the%20Way/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_085",
+      "title": "Stay Away",
+      "artist": "Nirvana",
+      "year": 1991,
+      "genre": "Grunge",
+      "folder": "Nirvana - Stay Away",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Nirvana%20-%20Stay%20Away/cover.jpg",
+      "stems": {
+        "drums": "/stems/Nirvana%20-%20Stay%20Away/drums.mp3",
+        "bass": "/stems/Nirvana%20-%20Stay%20Away/bass.mp3",
+        "other": "/stems/Nirvana%20-%20Stay%20Away/other.mp3",
+        "vocals": "/stems/Nirvana%20-%20Stay%20Away/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_086",
+      "title": "The Climb",
+      "artist": "No Doubt",
+      "year": 1995,
+      "genre": "Pop/Rock",
+      "folder": "No Doubt - The Climb",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/No%20Doubt%20-%20The%20Climb/cover.jpg",
+      "stems": {
+        "drums": "/stems/No%20Doubt%20-%20The%20Climb/drums.mp3",
+        "bass": "/stems/No%20Doubt%20-%20The%20Climb/bass.mp3",
+        "other": "/stems/No%20Doubt%20-%20The%20Climb/other.mp3",
+        "vocals": "/stems/No%20Doubt%20-%20The%20Climb/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_087",
+      "title": "World Go 'Round",
+      "artist": "No Doubt",
+      "year": 1995,
+      "genre": "Pop/Rock",
+      "folder": "No Doubt - World Go 'Round",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/No%20Doubt%20-%20World%20Go%20'Round/cover.jpg",
+      "stems": {
+        "drums": "/stems/No%20Doubt%20-%20World%20Go%20'Round/drums.mp3",
+        "bass": "/stems/No%20Doubt%20-%20World%20Go%20'Round/bass.mp3",
+        "other": "/stems/No%20Doubt%20-%20World%20Go%20'Round/other.mp3",
+        "vocals": "/stems/No%20Doubt%20-%20World%20Go%20'Round/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_088",
       "title": "Wonderwall",
       "artist": "Oasis",
       "year": 1995,
@@ -275,24 +1529,252 @@
       }
     },
     {
-      "id": "mt_17",
-      "title": "Under Pressure",
-      "artist": "Queen & David Bowie",
-      "year": 2002,
-      "genre": "Rock",
-      "folder": "Queen & David Bowie - Under Pressure",
+      "id": "mt_089",
+      "title": "Mercy",
+      "artist": "OneRepublic",
+      "year": 2007,
+      "genre": "Alternative Rock",
+      "folder": "OneRepublic - Mercy",
       "durationSec": 55,
       "source": "enchor",
-      "coverUrl": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/cover.jpg",
+      "coverUrl": "/stems/OneRepublic%20-%20Mercy/cover.jpg",
       "stems": {
-        "drums": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/drums.mp3",
-        "bass": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/bass.mp3",
-        "other": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/other.mp3",
-        "vocals": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/vocals.mp3"
+        "drums": "/stems/OneRepublic%20-%20Mercy/drums.mp3",
+        "bass": "/stems/OneRepublic%20-%20Mercy/bass.mp3",
+        "other": "/stems/OneRepublic%20-%20Mercy/other.mp3",
+        "vocals": "/stems/OneRepublic%20-%20Mercy/vocals.mp3"
       }
     },
     {
-      "id": "mt_18",
+      "id": "mt_090",
+      "title": "Stop and Stare",
+      "artist": "OneRepublic",
+      "year": 2007,
+      "genre": "Pop-Rock",
+      "folder": "OneRepublic - Stop and Stare",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/OneRepublic%20-%20Stop%20and%20Stare/cover.jpg",
+      "stems": {
+        "drums": "/stems/OneRepublic%20-%20Stop%20and%20Stare/drums.mp3",
+        "bass": "/stems/OneRepublic%20-%20Stop%20and%20Stare/bass.mp3",
+        "other": "/stems/OneRepublic%20-%20Stop%20and%20Stare/other.mp3",
+        "vocals": "/stems/OneRepublic%20-%20Stop%20and%20Stare/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_091",
+      "title": "Diary of a Madman",
+      "artist": "Ozzy Osbourne",
+      "year": 1981,
+      "genre": "Metal",
+      "folder": "Ozzy Osbourne - Diary of a Madman",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Ozzy%20Osbourne%20-%20Diary%20of%20a%20Madman/cover.jpg",
+      "stems": {
+        "drums": "/stems/Ozzy%20Osbourne%20-%20Diary%20of%20a%20Madman/drums.mp3",
+        "bass": "/stems/Ozzy%20Osbourne%20-%20Diary%20of%20a%20Madman/bass.mp3",
+        "other": "/stems/Ozzy%20Osbourne%20-%20Diary%20of%20a%20Madman/other.mp3",
+        "vocals": "/stems/Ozzy%20Osbourne%20-%20Diary%20of%20a%20Madman/vocals.mp3",
+        "keys": "/stems/Ozzy%20Osbourne%20-%20Diary%20of%20a%20Madman/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_092",
+      "title": "Mr. Crowley",
+      "artist": "Ozzy Osbourne",
+      "year": 1980,
+      "genre": "Metal",
+      "folder": "Ozzy Osbourne - Mr. Crowley",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Ozzy%20Osbourne%20-%20Mr.%20Crowley/cover.jpg",
+      "stems": {
+        "drums": "/stems/Ozzy%20Osbourne%20-%20Mr.%20Crowley/drums.mp3",
+        "bass": "/stems/Ozzy%20Osbourne%20-%20Mr.%20Crowley/bass.mp3",
+        "other": "/stems/Ozzy%20Osbourne%20-%20Mr.%20Crowley/other.mp3",
+        "vocals": "/stems/Ozzy%20Osbourne%20-%20Mr.%20Crowley/vocals.mp3",
+        "keys": "/stems/Ozzy%20Osbourne%20-%20Mr.%20Crowley/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_093",
+      "title": "Please Don't Leave Me",
+      "artist": "P!nk",
+      "year": 2008,
+      "genre": "Pop/Rock",
+      "folder": "P nk - Please Don't Leave Me",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/P%20nk%20-%20Please%20Don't%20Leave%20Me/cover.jpg",
+      "stems": {
+        "drums": "/stems/P%20nk%20-%20Please%20Don't%20Leave%20Me/drums.mp3",
+        "bass": "/stems/P%20nk%20-%20Please%20Don't%20Leave%20Me/bass.mp3",
+        "other": "/stems/P%20nk%20-%20Please%20Don't%20Leave%20Me/other.mp3",
+        "vocals": "/stems/P%20nk%20-%20Please%20Don't%20Leave%20Me/vocals.mp3",
+        "keys": "/stems/P%20nk%20-%20Please%20Don't%20Leave%20Me/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_094",
+      "title": "Sober",
+      "artist": "P!nk",
+      "year": 2008,
+      "genre": "Pop/Rock",
+      "folder": "P nk - Sober",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/P%20nk%20-%20Sober/cover.jpg",
+      "stems": {
+        "drums": "/stems/P%20nk%20-%20Sober/drums.mp3",
+        "bass": "/stems/P%20nk%20-%20Sober/bass.mp3",
+        "other": "/stems/P%20nk%20-%20Sober/other.mp3",
+        "vocals": "/stems/P%20nk%20-%20Sober/vocals.mp3",
+        "keys": "/stems/P%20nk%20-%20Sober/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_095",
+      "title": "Who Knew",
+      "artist": "P!nk",
+      "year": 2006,
+      "genre": "Pop/Rock",
+      "folder": "P nk - Who Knew",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/P%20nk%20-%20Who%20Knew/cover.jpg",
+      "stems": {
+        "drums": "/stems/P%20nk%20-%20Who%20Knew/drums.mp3",
+        "bass": "/stems/P%20nk%20-%20Who%20Knew/bass.mp3",
+        "other": "/stems/P%20nk%20-%20Who%20Knew/other.mp3",
+        "vocals": "/stems/P%20nk%20-%20Who%20Knew/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_096",
+      "title": "Brick by Boring Brick",
+      "artist": "Paramore",
+      "year": 2009,
+      "genre": "Pop Rock",
+      "folder": "Paramore - Brick by Boring Brick",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Paramore%20-%20Brick%20by%20Boring%20Brick/cover.jpg",
+      "stems": {
+        "drums": "/stems/Paramore%20-%20Brick%20by%20Boring%20Brick/drums.mp3",
+        "bass": "/stems/Paramore%20-%20Brick%20by%20Boring%20Brick/bass.mp3",
+        "other": "/stems/Paramore%20-%20Brick%20by%20Boring%20Brick/other.mp3",
+        "vocals": "/stems/Paramore%20-%20Brick%20by%20Boring%20Brick/vocals.mp3",
+        "keys": "/stems/Paramore%20-%20Brick%20by%20Boring%20Brick/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_097",
+      "title": "The Only Exception",
+      "artist": "Paramore",
+      "year": 2009,
+      "genre": "Pop Rock",
+      "folder": "Paramore - The Only Exception",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Paramore%20-%20The%20Only%20Exception/cover.jpg",
+      "stems": {
+        "drums": "/stems/Paramore%20-%20The%20Only%20Exception/drums.mp3",
+        "bass": "/stems/Paramore%20-%20The%20Only%20Exception/bass.mp3",
+        "other": "/stems/Paramore%20-%20The%20Only%20Exception/other.mp3",
+        "vocals": "/stems/Paramore%20-%20The%20Only%20Exception/vocals.mp3",
+        "keys": "/stems/Paramore%20-%20The%20Only%20Exception/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_098",
+      "title": "Love Is a Battlefield",
+      "artist": "Pat Benatar",
+      "year": 1983,
+      "genre": "Classic Rock",
+      "folder": "Pat Benatar - Love Is a Battlefield",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Pat%20Benatar%20-%20Love%20Is%20a%20Battlefield/cover.jpg",
+      "stems": {
+        "drums": "/stems/Pat%20Benatar%20-%20Love%20Is%20a%20Battlefield/drums.mp3",
+        "bass": "/stems/Pat%20Benatar%20-%20Love%20Is%20a%20Battlefield/bass.mp3",
+        "other": "/stems/Pat%20Benatar%20-%20Love%20Is%20a%20Battlefield/other.mp3",
+        "vocals": "/stems/Pat%20Benatar%20-%20Love%20Is%20a%20Battlefield/vocals.mp3",
+        "keys": "/stems/Pat%20Benatar%20-%20Love%20Is%20a%20Battlefield/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_099",
+      "title": "Unthought Known",
+      "artist": "Pearl Jam",
+      "year": 2009,
+      "genre": "Grunge",
+      "folder": "Pearl Jam - Unthought Known",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Pearl%20Jam%20-%20Unthought%20Known/cover.jpg",
+      "stems": {
+        "drums": "/stems/Pearl%20Jam%20-%20Unthought%20Known/drums.mp3",
+        "bass": "/stems/Pearl%20Jam%20-%20Unthought%20Known/bass.mp3",
+        "other": "/stems/Pearl%20Jam%20-%20Unthought%20Known/other.mp3",
+        "vocals": "/stems/Pearl%20Jam%20-%20Unthought%20Known/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_100",
+      "title": "Why Go",
+      "artist": "Pearl Jam",
+      "year": 1991,
+      "genre": "Grunge",
+      "folder": "Pearl Jam - Why Go",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Pearl%20Jam%20-%20Why%20Go/cover.jpg",
+      "stems": {
+        "drums": "/stems/Pearl%20Jam%20-%20Why%20Go/drums.mp3",
+        "bass": "/stems/Pearl%20Jam%20-%20Why%20Go/bass.mp3",
+        "other": "/stems/Pearl%20Jam%20-%20Why%20Go/other.mp3",
+        "vocals": "/stems/Pearl%20Jam%20-%20Why%20Go/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_101",
+      "title": "1901",
+      "artist": "Phoenix",
+      "year": 2009,
+      "genre": "Alternative",
+      "folder": "Phoenix - 1901",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Phoenix%20-%201901/cover.jpg",
+      "stems": {
+        "drums": "/stems/Phoenix%20-%201901/drums.mp3",
+        "bass": "/stems/Phoenix%20-%201901/bass.mp3",
+        "other": "/stems/Phoenix%20-%201901/other.mp3",
+        "vocals": "/stems/Phoenix%20-%201901/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_102",
+      "title": "Lisztomania",
+      "artist": "Phoenix",
+      "year": 2009,
+      "genre": "Alternative",
+      "folder": "Phoenix - Lisztomania",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Phoenix%20-%20Lisztomania/cover.jpg",
+      "stems": {
+        "drums": "/stems/Phoenix%20-%20Lisztomania/drums.mp3",
+        "bass": "/stems/Phoenix%20-%20Lisztomania/bass.mp3",
+        "other": "/stems/Phoenix%20-%20Lisztomania/other.mp3",
+        "vocals": "/stems/Phoenix%20-%20Lisztomania/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_103",
       "title": "Another One Bites the Dust",
       "artist": "Queen",
       "year": 1980,
@@ -309,7 +1791,7 @@
       }
     },
     {
-      "id": "mt_19",
+      "id": "mt_104",
       "title": "Bohemian Rhapsody",
       "artist": "Queen",
       "year": 1975,
@@ -326,7 +1808,7 @@
       }
     },
     {
-      "id": "mt_20",
+      "id": "mt_105",
       "title": "Don't Stop Me Now",
       "artist": "Queen",
       "year": 1978,
@@ -343,7 +1825,129 @@
       }
     },
     {
-      "id": "mt_21",
+      "id": "mt_106",
+      "title": "I'm in Love With My Car",
+      "artist": "Queen",
+      "year": 1975,
+      "genre": "Classic Rock",
+      "folder": "Queen - I'm in Love With My Car",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20I'm%20in%20Love%20With%20My%20Car/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20I'm%20in%20Love%20With%20My%20Car/drums.mp3",
+        "bass": "/stems/Queen%20-%20I'm%20in%20Love%20With%20My%20Car/bass.mp3",
+        "other": "/stems/Queen%20-%20I'm%20in%20Love%20With%20My%20Car/other.mp3",
+        "vocals": "/stems/Queen%20-%20I'm%20in%20Love%20With%20My%20Car/vocals.mp3",
+        "keys": "/stems/Queen%20-%20I'm%20in%20Love%20With%20My%20Car/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_107",
+      "title": "Killer Queen",
+      "artist": "Queen",
+      "year": 1974,
+      "genre": "Classic Rock",
+      "folder": "Queen - Killer Queen",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20Killer%20Queen/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20Killer%20Queen/drums.mp3",
+        "bass": "/stems/Queen%20-%20Killer%20Queen/bass.mp3",
+        "other": "/stems/Queen%20-%20Killer%20Queen/other.mp3",
+        "vocals": "/stems/Queen%20-%20Killer%20Queen/vocals.mp3",
+        "keys": "/stems/Queen%20-%20Killer%20Queen/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_108",
+      "title": "One Vision",
+      "artist": "Queen",
+      "year": 1986,
+      "genre": "Classic Rock",
+      "folder": "Queen - One Vision",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20One%20Vision/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20One%20Vision/drums.mp3",
+        "bass": "/stems/Queen%20-%20One%20Vision/bass.mp3",
+        "other": "/stems/Queen%20-%20One%20Vision/other.mp3",
+        "vocals": "/stems/Queen%20-%20One%20Vision/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_109",
+      "title": "Somebody to Love",
+      "artist": "Queen",
+      "year": 1976,
+      "genre": "Classic Rock",
+      "folder": "Queen - Somebody to Love",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20Somebody%20to%20Love/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20Somebody%20to%20Love/drums.mp3",
+        "bass": "/stems/Queen%20-%20Somebody%20to%20Love/bass.mp3",
+        "other": "/stems/Queen%20-%20Somebody%20to%20Love/other.mp3",
+        "vocals": "/stems/Queen%20-%20Somebody%20to%20Love/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_110",
+      "title": "Under Pressure",
+      "artist": "Queen & David Bowie",
+      "year": 2002,
+      "genre": "Rock",
+      "folder": "Queen & David Bowie - Under Pressure",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/drums.mp3",
+        "bass": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/bass.mp3",
+        "other": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/other.mp3",
+        "vocals": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_111",
+      "title": "Man on the Moon",
+      "artist": "R.E.M.",
+      "year": 1992,
+      "genre": "Alternative",
+      "folder": "R.E.M. - Man on the Moon",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/R.E.M.%20-%20Man%20on%20the%20Moon/cover.jpg",
+      "stems": {
+        "drums": "/stems/R.E.M.%20-%20Man%20on%20the%20Moon/drums.mp3",
+        "bass": "/stems/R.E.M.%20-%20Man%20on%20the%20Moon/bass.mp3",
+        "other": "/stems/R.E.M.%20-%20Man%20on%20the%20Moon/other.mp3",
+        "vocals": "/stems/R.E.M.%20-%20Man%20on%20the%20Moon/vocals.mp3",
+        "keys": "/stems/R.E.M.%20-%20Man%20on%20the%20Moon/keys.mp3"
+      }
+    },
+    {
+      "id": "mt_112",
+      "title": "The One I Love",
+      "artist": "R.E.M.",
+      "year": 1987,
+      "genre": "Alternative",
+      "folder": "R.E.M. - The One I Love",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/R.E.M.%20-%20The%20One%20I%20Love/cover.jpg",
+      "stems": {
+        "drums": "/stems/R.E.M.%20-%20The%20One%20I%20Love/drums.mp3",
+        "bass": "/stems/R.E.M.%20-%20The%20One%20I%20Love/bass.mp3",
+        "other": "/stems/R.E.M.%20-%20The%20One%20I%20Love/other.mp3",
+        "vocals": "/stems/R.E.M.%20-%20The%20One%20I%20Love/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_113",
       "title": "Creep",
       "artist": "Radiohead",
       "year": 1993,
@@ -360,7 +1964,24 @@
       }
     },
     {
-      "id": "mt_22",
+      "id": "mt_114",
+      "title": "Guerrilla Radio",
+      "artist": "Rage Against the Machine",
+      "year": 1999,
+      "genre": "Alternative",
+      "folder": "Rage Against the Machine - Guerrilla Radio",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Rage%20Against%20the%20Machine%20-%20Guerrilla%20Radio/cover.jpg",
+      "stems": {
+        "drums": "/stems/Rage%20Against%20the%20Machine%20-%20Guerrilla%20Radio/drums.mp3",
+        "bass": "/stems/Rage%20Against%20the%20Machine%20-%20Guerrilla%20Radio/bass.mp3",
+        "other": "/stems/Rage%20Against%20the%20Machine%20-%20Guerrilla%20Radio/other.mp3",
+        "vocals": "/stems/Rage%20Against%20the%20Machine%20-%20Guerrilla%20Radio/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_115",
       "title": "Californication",
       "artist": "Red Hot Chili Peppers",
       "year": 1999,
@@ -377,7 +1998,109 @@
       }
     },
     {
-      "id": "mt_23",
+      "id": "mt_116",
+      "title": "Re-Education (Through Labor)",
+      "artist": "Rise Against",
+      "year": 2008,
+      "genre": "Punk",
+      "folder": "Rise Against - Re-Education Through Labor",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Rise%20Against%20-%20Re-Education%20Through%20Labor/cover.jpg",
+      "stems": {
+        "drums": "/stems/Rise%20Against%20-%20Re-Education%20Through%20Labor/drums.mp3",
+        "bass": "/stems/Rise%20Against%20-%20Re-Education%20Through%20Labor/bass.mp3",
+        "other": "/stems/Rise%20Against%20-%20Re-Education%20Through%20Labor/other.mp3",
+        "vocals": "/stems/Rise%20Against%20-%20Re-Education%20Through%20Labor/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_117",
+      "title": "Savior",
+      "artist": "Rise Against",
+      "year": 2008,
+      "genre": "Punk",
+      "folder": "Rise Against - Savior",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Rise%20Against%20-%20Savior/cover.jpg",
+      "stems": {
+        "drums": "/stems/Rise%20Against%20-%20Savior/drums.mp3",
+        "bass": "/stems/Rise%20Against%20-%20Savior/bass.mp3",
+        "other": "/stems/Rise%20Against%20-%20Savior/other.mp3",
+        "vocals": "/stems/Rise%20Against%20-%20Savior/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_118",
+      "title": "Jesus Christ Pose",
+      "artist": "Soundgarden",
+      "year": 1991,
+      "genre": "Grunge",
+      "folder": "Soundgarden - Jesus Christ Pose",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Soundgarden%20-%20Jesus%20Christ%20Pose/cover.jpg",
+      "stems": {
+        "drums": "/stems/Soundgarden%20-%20Jesus%20Christ%20Pose/drums.mp3",
+        "bass": "/stems/Soundgarden%20-%20Jesus%20Christ%20Pose/bass.mp3",
+        "other": "/stems/Soundgarden%20-%20Jesus%20Christ%20Pose/other.mp3",
+        "vocals": "/stems/Soundgarden%20-%20Jesus%20Christ%20Pose/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_119",
+      "title": "Superunknown",
+      "artist": "Soundgarden",
+      "year": 1994,
+      "genre": "Grunge",
+      "folder": "Soundgarden - Superunknown",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Soundgarden%20-%20Superunknown/cover.jpg",
+      "stems": {
+        "drums": "/stems/Soundgarden%20-%20Superunknown/drums.mp3",
+        "bass": "/stems/Soundgarden%20-%20Superunknown/bass.mp3",
+        "other": "/stems/Soundgarden%20-%20Superunknown/other.mp3",
+        "vocals": "/stems/Soundgarden%20-%20Superunknown/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_120",
+      "title": "Eye of the Tiger",
+      "artist": "Survivor",
+      "year": 1982,
+      "genre": "Rock",
+      "folder": "Survivor - Eye of the Tiger",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Survivor%20-%20Eye%20of%20the%20Tiger/cover.jpg",
+      "stems": {
+        "drums": "/stems/Survivor%20-%20Eye%20of%20the%20Tiger/drums.mp3",
+        "bass": "/stems/Survivor%20-%20Eye%20of%20the%20Tiger/bass.mp3",
+        "other": "/stems/Survivor%20-%20Eye%20of%20the%20Tiger/other.mp3",
+        "vocals": "/stems/Survivor%20-%20Eye%20of%20the%20Tiger/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_121",
+      "title": "Spiders",
+      "artist": "System of a Down",
+      "year": 1998,
+      "genre": "Nu-Metal",
+      "folder": "System of a Down - Spiders",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/System%20of%20a%20Down%20-%20Spiders/cover.jpg",
+      "stems": {
+        "drums": "/stems/System%20of%20a%20Down%20-%20Spiders/drums.mp3",
+        "bass": "/stems/System%20of%20a%20Down%20-%20Spiders/bass.mp3",
+        "other": "/stems/System%20of%20a%20Down%20-%20Spiders/other.mp3",
+        "vocals": "/stems/System%20of%20a%20Down%20-%20Spiders/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_122",
       "title": "Everybody Wants to Rule the World",
       "artist": "Tears for Fears",
       "year": 1985,
@@ -394,7 +2117,7 @@
       }
     },
     {
-      "id": "mt_24",
+      "id": "mt_123",
       "title": "Stayin' Alive",
       "artist": "The Bee Gees",
       "year": 1977,
@@ -411,7 +2134,24 @@
       }
     },
     {
-      "id": "mt_25",
+      "id": "mt_124",
+      "title": "Love Me Two Times",
+      "artist": "The Doors",
+      "year": 1967,
+      "genre": "Classic Rock",
+      "folder": "The Doors - Love Me Two Times",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/The%20Doors%20-%20Love%20Me%20Two%20Times/cover.jpg",
+      "stems": {
+        "drums": "/stems/The%20Doors%20-%20Love%20Me%20Two%20Times/drums.mp3",
+        "bass": "/stems/The%20Doors%20-%20Love%20Me%20Two%20Times/bass.mp3",
+        "other": "/stems/The%20Doors%20-%20Love%20Me%20Two%20Times/other.mp3",
+        "vocals": "/stems/The%20Doors%20-%20Love%20Me%20Two%20Times/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_125",
       "title": "Mr. Brightside",
       "artist": "The Killers",
       "year": 2004,
@@ -428,7 +2168,7 @@
       }
     },
     {
-      "id": "mt_26",
+      "id": "mt_126",
       "title": "Every Breath You Take",
       "artist": "The Police",
       "year": 1983,
@@ -445,7 +2185,7 @@
       }
     },
     {
-      "id": "mt_27",
+      "id": "mt_127",
       "title": "Seven Nation Army",
       "artist": "The White Stripes",
       "year": 2003,
@@ -462,20 +2202,21 @@
       }
     },
     {
-      "id": "mt_28",
-      "title": "Take on Me",
-      "artist": "a-ha",
-      "year": 1985,
-      "genre": "New Wave",
-      "folder": "a-ha - Take on Me",
+      "id": "mt_128",
+      "title": "Still of the Night",
+      "artist": "Whitesnake",
+      "year": 1987,
+      "genre": "Metal",
+      "folder": "Whitesnake - Still of the Night",
       "durationSec": 55,
       "source": "enchor",
-      "coverUrl": "/stems/a-ha%20-%20Take%20on%20Me/cover.jpg",
+      "coverUrl": "/stems/Whitesnake%20-%20Still%20of%20the%20Night/cover.jpg",
       "stems": {
-        "drums": "/stems/a-ha%20-%20Take%20on%20Me/drums.mp3",
-        "bass": "/stems/a-ha%20-%20Take%20on%20Me/bass.mp3",
-        "other": "/stems/a-ha%20-%20Take%20on%20Me/other.mp3",
-        "vocals": "/stems/a-ha%20-%20Take%20on%20Me/vocals.mp3"
+        "drums": "/stems/Whitesnake%20-%20Still%20of%20the%20Night/drums.mp3",
+        "bass": "/stems/Whitesnake%20-%20Still%20of%20the%20Night/bass.mp3",
+        "other": "/stems/Whitesnake%20-%20Still%20of%20the%20Night/other.mp3",
+        "vocals": "/stems/Whitesnake%20-%20Still%20of%20the%20Night/vocals.mp3",
+        "keys": "/stems/Whitesnake%20-%20Still%20of%20the%20Night/keys.mp3"
       }
     }
   ]
