@@ -158,7 +158,7 @@
 
     .color-swatches {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
     }
 
@@ -208,6 +208,46 @@
       color: #101216;
       border-color: transparent;
       font-weight: 800;
+    }
+
+    /* Mobile Mode Selector */
+    .mobile-mode-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-mode-btn {
+      appearance: none;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mobile-mode-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-amber);
+      color: var(--text-primary);
+    }
+
+    .mobile-mode-btn strong {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .mobile-mode-btn span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     /* Mobile Expansions Chips */
@@ -505,32 +545,68 @@
       </button>
     </section>
 
-    <!-- LOBBY WAIT & EXPANSIONS -->
+    <!-- LOBBY WAIT & MODE / EXPANSIONS -->
     <section class="card-panel hidden" id="view-mobile-lobby">
       <div>
         <h2 style="font-family:'Syne',sans-serif;font-size:1.4rem;margin-bottom:4px" id="welcome-player-title">¡Estás dentro!</h2>
-        <p style="font-size:0.88rem;color:var(--text-secondary)">Combina cualquiera de las 9 expansiones musicales para armar el mazo.</p>
+        <p id="mobile-lobby-subtitle" style="font-size:0.88rem;color:var(--text-secondary)">Elige el modo de juego o espera a que el anfitrión inicie.</p>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Modo de Juego</span>
+        <div class="mobile-mode-grid" id="mobile-mode-selector">
+          <button type="button" class="mobile-mode-btn active" id="m-mode-hitster" data-game-mode="hitster">
+            <strong>🎵 Hitster Musical</strong>
+            <span>Karaoke · 1+ jug.</span>
+          </button>
+          <button type="button" class="mobile-mode-btn" id="m-mode-quiplash" data-game-mode="quiplash">
+            <strong>💬 Completa la Frase</strong>
+            <span>Duelos · 3–12 jug.</span>
+          </button>
+          <button type="button" class="mobile-mode-btn" id="m-mode-bandle" data-game-mode="bandle">
+            <strong>🎚️ Desbloquea la Pista</strong>
+            <span>Stems · 2–12 jug.</span>
+          </button>
+        </div>
       </div>
 
       <div id="mobile-lobby-players" style="display:flex;flex-direction:column;gap:8px"></div>
 
-      <div style="padding-top:10px;border-top:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="field-label" id="mobile-exp-count-label">9 Expansiones (200 canciones)</span>
-          <button type="button" id="btn-mobile-all-exp" style="background:none;border:none;color:var(--accent-amber);font-size:0.8rem;font-weight:700;cursor:pointer">
-            Activar todas
-          </button>
+      <div id="mobile-hitster-lobby-settings" style="display:flex;flex-direction:column;gap:14px">
+        <div style="padding-top:10px;border-top:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="field-label" id="mobile-exp-count-label">9 Expansiones (200 canciones)</span>
+            <button type="button" id="btn-mobile-all-exp" style="background:none;border:none;color:var(--accent-amber);font-size:0.8rem;font-weight:700;cursor:pointer">
+              Activar todas
+            </button>
+          </div>
+          <div class="mobile-exp-grid" id="mobile-exp-grid"></div>
         </div>
-        <div class="mobile-exp-grid" id="mobile-exp-grid"></div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span class="field-label">Cartas para ganar</span>
+          <div class="mobile-target-row" id="mobile-target-row">
+            <button type="button" class="target-pill-btn" data-cards="5">5 Rápida</button>
+            <button type="button" class="target-pill-btn active" data-cards="7">7 Estándar</button>
+            <button type="button" class="target-pill-btn" data-cards="10">10 Clásica</button>
+          </div>
+        </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <span class="field-label">Cartas para ganar</span>
-        <div class="mobile-target-row" id="mobile-target-row">
-          <button type="button" class="target-pill-btn" data-cards="5">5 Rápida</button>
-          <button type="button" class="target-pill-btn active" data-cards="7">7 Estándar</button>
-          <button type="button" class="target-pill-btn" data-cards="10">10 Clásica</button>
+      <div id="mobile-quiplash-lobby-info" class="hidden" style="padding:14px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:6px">
+        <strong style="font-size:0.9rem;color:var(--accent-amber)">💬 Completa la Frase (3 a 12 jugadores)</strong>
+        <p id="mobile-quiplash-req" style="font-size:0.84rem;color:var(--text-secondary);line-height:1.4">
+          Responde 2 frases absurdas en duelos 1 vs 1, vota por las más graciosas y compite en la Gran Final.
+        </p>
+      </div>
+
+      <div id="mobile-bandle-lobby-info" class="hidden" style="padding:14px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--line-subtle);display:flex;flex-direction:column;gap:8px">
+        <strong style="font-size:0.9rem;color:var(--accent-amber)">🎚️ Desbloquea la Pista (2 a 12 jugadores)</strong>
+        <div id="mobile-bandle-cats" style="display:flex;flex-direction:column;gap:6px">
+          <button type="button" class="target-pill-btn" data-bd-cat="stems_only">Solo Multitracks Reales (Stems)</button>
+          <button type="button" class="target-pill-btn" data-bd-cat="all_playlists">Todas las Playlists (Filtro + Stems)</button>
         </div>
+        <p id="mobile-bandle-req" style="font-size:0.84rem;color:var(--text-secondary);line-height:1.4"></p>
       </div>
 
       <button type="button" class="btn btn-primary" id="btn-mobile-start">
@@ -617,6 +693,10 @@
         Volver a la Sala
       </button>
     </section>
+
+    <!-- COMPLETA LA FRASE (QUIPLASH) MOBILE CONTROLLER -->
+    <section class="hidden" id="view-quiplash-play"></section>
+    <section class="hidden" id="view-bandle-play"></section>
   </main>
 
   <footer class="sticky-footer hidden" id="sticky-confirm-bar">
@@ -625,13 +705,16 @@
     </button>
   </footer>
 
+  <script src="/games/quiplash-play.js"></script>
+  <script src="/games/bandle-play.js"></script>
   <script>
     (function () {
       'use strict';
 
       const COLORS = [
         '#f59e0b', '#10b981', '#ef4444', '#06b6d4',
-        '#f97316', '#84cc16', '#ec4899', '#3b82f6'
+        '#f97316', '#84cc16', '#ec4899', '#3b82f6',
+        '#14b8a6', '#eab308', '#fb7185', '#38bdf8'
       ];
 
       const params = new URLSearchParams(window.location.search);
@@ -727,7 +810,50 @@
       }
 
       function renderMobileLobby(state, me) {
+        const isQuiplash = state.gameMode === 'quiplash';
+        const isBandle = state.gameMode === 'bandle';
+        const count = state.players.length;
+
         document.getElementById('welcome-player-title').textContent = `¡Hola, ${me.name}!`;
+        document.getElementById('m-mode-hitster').classList.toggle('active', !isQuiplash && !isBandle);
+        document.getElementById('m-mode-quiplash').classList.toggle('active', isQuiplash);
+        document.getElementById('m-mode-bandle').classList.toggle('active', isBandle);
+        document.getElementById('mobile-bandle-lobby-info').classList.toggle('hidden', !isBandle);
+
+        document.getElementById('mobile-hitster-lobby-settings').classList.toggle('hidden', isQuiplash || isBandle);
+        document.getElementById('mobile-quiplash-lobby-info').classList.toggle('hidden', !isQuiplash);
+
+        const startBtn = document.getElementById('btn-mobile-start');
+        if (isBandle) {
+          const reqEl = document.getElementById('mobile-bandle-req');
+          const mode = (state.settings && state.settings.bandleCatalogMode) || (state.bandle && state.bandle.catalogMode) || 'stems_only';
+          document.querySelectorAll('#mobile-bandle-cats .target-pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.bdCat === mode));
+          if (count < 2) {
+            reqEl.textContent = `Faltan ${2 - count} jugador${2 - count === 1 ? '' : 'es'} más (mínimo 2, máximo 12).`;
+            startBtn.disabled = true;
+          } else if (count > 12) {
+            reqEl.textContent = `Demasiados jugadores (${count}/12 máximo).`;
+            startBtn.disabled = true;
+          } else {
+            reqEl.textContent = `✓ ${count} jugadores listos. Adivina la canción capa por capa.`;
+            startBtn.disabled = false;
+          }
+        } else if (isQuiplash) {
+          const reqEl = document.getElementById('mobile-quiplash-req');
+          if (count < 3) {
+            reqEl.textContent = `Faltan ${3 - count} jugador${3 - count === 1 ? '' : 'es'} más (mínimo 3, máximo 12).`;
+            startBtn.disabled = true;
+          } else if (count > 12) {
+            reqEl.textContent = `Demasiados jugadores (${count}/12 máximo).`;
+            startBtn.disabled = true;
+          } else {
+            reqEl.textContent = `✓ ${count} jugadores listos. Pulsa Iniciar para recibir tus 2 primeras frases.`;
+            startBtn.disabled = false;
+          }
+        } else {
+          startBtn.disabled = count < 1;
+        }
+
         document.getElementById('mobile-lobby-players').innerHTML = state.players
           .map(
             (p) => `
@@ -742,37 +868,39 @@
           )
           .join('');
 
-        const selectedExp = new Set((state.settings && state.settings.expansions) || []);
-        const catalog = state.expansionsCatalog || [];
-        document.getElementById('mobile-exp-count-label').textContent =
-          `Expansiones (${selectedExp.size}/9) · ${state.activePoolCount || 0} pistas`;
+        if (!isQuiplash && !isBandle) {
+          const selectedExp = new Set((state.settings && state.settings.expansions) || []);
+          const catalog = state.expansionsCatalog || [];
+          document.getElementById('mobile-exp-count-label').textContent =
+            `Expansiones (${selectedExp.size}/9) · ${state.activePoolCount || 0} pistas`;
 
-        const expGrid = document.getElementById('mobile-exp-grid');
-        expGrid.innerHTML = catalog
-          .map((exp) => {
-            const active = selectedExp.has(exp.id);
-            return `
-              <button
-                type="button"
-                class="mobile-exp-chip ${active ? 'active' : ''}"
-                data-exp="${escapeHtml(exp.id)}"
-              >
-                <span>${escapeHtml(exp.icon)}</span>
-                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(exp.shortName || exp.name)}</span>
-              </button>
-            `;
-          })
-          .join('');
+          const expGrid = document.getElementById('mobile-exp-grid');
+          expGrid.innerHTML = catalog
+            .map((exp) => {
+              const active = selectedExp.has(exp.id);
+              return `
+                <button
+                  type="button"
+                  class="mobile-exp-chip ${active ? 'active' : ''}"
+                  data-exp="${escapeHtml(exp.id)}"
+                >
+                  <span>${escapeHtml(exp.icon)}</span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(exp.shortName || exp.name)}</span>
+                </button>
+              `;
+            })
+            .join('');
 
-        expGrid.querySelectorAll('.mobile-exp-chip').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            sendAction({ type: 'UPDATE_SETTINGS', toggleExpansion: btn.dataset.exp });
+          expGrid.querySelectorAll('.mobile-exp-chip').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              sendAction({ type: 'UPDATE_SETTINGS', toggleExpansion: btn.dataset.exp });
+            });
           });
-        });
 
-        document.querySelectorAll('#mobile-target-row .target-pill-btn').forEach((btn) => {
-          btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
-        });
+          document.querySelectorAll('#mobile-target-row .target-pill-btn').forEach((btn) => {
+            btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
+          });
+        }
       }
 
       function renderMyTurn(state, me) {
@@ -983,9 +1111,11 @@
         const viewChallenge = document.getElementById('view-challenge');
         const viewReveal = document.getElementById('view-mobile-reveal');
         const viewFinished = document.getElementById('view-mobile-finished');
+        const viewQuiplashPlay = document.getElementById('view-quiplash-play');
+        const viewBandlePlay = document.getElementById('view-bandle-play');
         const stickyBar = document.getElementById('sticky-confirm-bar');
 
-        [viewJoin, viewLobby, viewMyTurn, viewSpectator, viewChallenge, viewReveal, viewFinished, stickyBar].forEach(
+        [viewJoin, viewLobby, viewMyTurn, viewSpectator, viewChallenge, viewReveal, viewFinished, viewQuiplashPlay, viewBandlePlay, stickyBar].forEach(
           (el) => el.classList.add('hidden')
         );
 
@@ -993,21 +1123,53 @@
           document.getElementById('hud-cards').classList.add('hidden');
           document.getElementById('hud-tokens').classList.add('hidden');
           viewJoin.classList.remove('hidden');
+          if (window.QuiplashPlay) window.QuiplashPlay.teardown();
+          if (window.BandlePlay) window.BandlePlay.teardown();
           return;
         }
 
         const hudCards = document.getElementById('hud-cards');
         const hudTokens = document.getElementById('hud-tokens');
+        const isQuiplashMode = state.gameMode === 'quiplash';
+        const isBandleMode = state.gameMode === 'bandle';
+
         hudCards.classList.remove('hidden');
-        hudTokens.classList.remove('hidden');
-        hudCards.textContent = `🃏 ${me.cardCount}/${state.settings.targetCards}`;
-        hudTokens.textContent = `🪙 ${me.tokens}`;
+        if (isBandleMode) {
+          hudCards.textContent = `🎚️ ${me.bandleScore || 0} pts`;
+          hudTokens.classList.add('hidden');
+        } else if (isQuiplashMode) {
+          hudCards.textContent = `⭐ ${me.quiplashScore || 0} pts`;
+          hudTokens.classList.add('hidden');
+        } else {
+          hudCards.textContent = `🃏 ${me.cardCount}/${state.settings.targetCards}`;
+          hudTokens.classList.remove('hidden');
+          hudTokens.textContent = `🪙 ${me.tokens}`;
+        }
 
         if (state.phase === 'LOBBY') {
+          if (window.QuiplashPlay) window.QuiplashPlay.teardown();
+          if (window.BandlePlay) window.BandlePlay.teardown();
           viewLobby.classList.remove('hidden');
           renderMobileLobby(state, me);
           return;
         }
+
+        if (isBandleMode) {
+          if (window.QuiplashPlay) window.QuiplashPlay.teardown();
+          viewBandlePlay.classList.remove('hidden');
+          if (window.BandlePlay) window.BandlePlay.render(state, me);
+          return;
+        }
+
+        if (window.BandlePlay) window.BandlePlay.teardown();
+
+        if (isQuiplashMode) {
+          viewQuiplashPlay.classList.remove('hidden');
+          if (window.QuiplashPlay) window.QuiplashPlay.render(state, me);
+          return;
+        }
+
+        if (window.QuiplashPlay) window.QuiplashPlay.teardown();
 
         if (state.phase === 'FINISHED') {
           viewFinished.classList.remove('hidden');
@@ -1103,6 +1265,21 @@
       }
 
       async function boot() {
+        if (window.BandlePlay) {
+          window.BandlePlay.init({
+            container: document.getElementById('view-bandle-play'),
+            sendAction,
+            showError
+          });
+        }
+        if (window.QuiplashPlay) {
+          window.QuiplashPlay.init({
+            container: document.getElementById('view-quiplash-play'),
+            sendAction,
+            showError
+          });
+        }
+
         const res = await fetch(`/api/info${roomCode ? `?room=${encodeURIComponent(roomCode)}` : ''}`);
         const info = await res.json();
         if (!roomCode) roomCode = info.roomCode;
@@ -1114,7 +1291,9 @@
         connectWebSocket();
 
         if (playerId && playerName && localStorage.getItem('hitster_room') === roomCode) {
-          const stateRes = await fetch(`/api/state?room=${encodeURIComponent(roomCode)}`);
+          const stateRes = await fetch(
+            `/api/state?room=${encodeURIComponent(roomCode)}&playerId=${encodeURIComponent(playerId)}`
+          );
           const stateJson = await stateRes.json();
           if (stateJson.state && stateJson.state.players.some((p) => p.id === playerId)) {
             renderState(stateJson.state);
@@ -1147,6 +1326,18 @@
           localStorage.setItem('hitster_room', roomCode);
           connectWebSocket();
         }
+      });
+
+      document.querySelectorAll('#mobile-mode-selector .mobile-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'SELECT_GAME_MODE', gameMode: btn.dataset.gameMode });
+        });
+      });
+
+      document.querySelectorAll('#mobile-bandle-cats .target-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', bandleCatalogMode: btn.dataset.bdCat });
+        });
       });
 
       document.getElementById('btn-mobile-all-exp').addEventListener('click', () => {

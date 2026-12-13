@@ -1,0 +1,891 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const https = require('https');
+const { SONGS } = require('../songs');
+const hitster = require('./hitster');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+const CATALOG_PATH = path.join(ROOT_DIR, 'data', 'multitracks_catalog.json');
+const STEMS_DIR = path.join(ROOT_DIR, 'public', 'stems');
+
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 12;
+const TOTAL_ROUNDS = 7;
+
+const STAGE_POINTS = [0, 1000, 800, 600, 400, 200];
+const STAGE_SEC_FULL = 10;
+const STAGE_SEC_PREVIEW = 6;
+const REVEAL_SECONDS = 8;
+
+const STAGES_META = [
+  { stage: 1, key: 'drums', label: 'Batería', icon: '🥁', points: 1000 },
+  { stage: 2, key: 'bass', label: 'Bajo', icon: '🎸', points: 800 },
+  { stage: 3, key: 'other', label: 'Sintes / Guitarra', icon: '🎹', points: 600 },
+  { stage: 4, key: 'vocals', label: 'Voz (70%)', icon: '🎤', points: 400 },
+  { stage: 5, key: 'master', label: 'Master (100%)', icon: '🔥', points: 200 }
+];
+
+const VALID_STEMS = new Set(['drums', 'bass', 'other', 'vocals']);
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function normalizeText(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function clearTimer(room) {
+  if (room.bandleTimer) {
+    clearTimeout(room.bandleTimer);
+    room.bandleTimer = null;
+  }
+}
+
+function loadMultitracksCatalog() {
+  try {
+    if (!fs.existsSync(CATALOG_PATH)) return [];
+    const raw = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
+    const tracks = Array.isArray(raw.tracks) ? raw.tracks : [];
+    return tracks.filter((t) => {
+      if (!t || !t.folder) return false;
+      const dir = path.join(STEMS_DIR, t.folder);
+      return ['drums.mp3', 'bass.mp3', 'other.mp3', 'vocals.mp3'].every((f) =>
+        fs.existsSync(path.join(dir, f))
+      );
+    });
+  } catch (_err) {
+    return [];
+  }
+}
+
+function getPoolForMode(catalogMode) {
+  const realStems = loadMultitracksCatalog().map((t) => ({
+    ...t,
+    audioMode: 'stems',
+    isRealStem: true
+  }));
+
+  if (catalogMode === 'stems_only') {
+    return realStems;
+  }
+
+  const seenKeys = new Set(
+    realStems.map((t) => `${normalizeText(t.title)}|${normalizeText(t.artist)}`)
+  );
+  const seenTitles = new Set(realStems.map((t) => normalizeText(t.title)));
+
+  const filterTracks = SONGS.filter((s) => {
+    const key = `${normalizeText(s.title)}|${normalizeText(s.artist)}`;
+    const tn = normalizeText(s.title);
+    return !seenKeys.has(key) && !seenTitles.has(tn);
+  }).map((s) => ({
+    id: s.id,
+    title: s.title,
+    artist: s.artist,
+    year: s.year,
+    lang: s.lang,
+    durationSec: 30,
+    audioMode: 'filter',
+    isRealStem: false
+  }));
+
+  return [...realStems, ...filterTracks];
+}
+
+function getCatalogCounts() {
+  const stemsCount = loadMultitracksCatalog().length;
+  const allCount = getPoolForMode('all_playlists').length;
+  return { stemsCount, allCount };
+}
+
+function getEligiblePlayers(room) {
+  const connected = room.players.filter((p) => p.connected !== false);
+  return connected.length > 0 ? connected : room.players;
+}
+
+function buildLeaderboard(room) {
+  return room.players
+    .slice()
+    .sort((a, b) => {
+      if ((b.bandleScore || 0) !== (a.bandleScore || 0)) {
+        return (b.bandleScore || 0) - (a.bandleScore || 0);
+      }
+      const sa = (a.bandleStats && a.bandleStats.firstSolves) || 0;
+      const sb = (b.bandleStats && b.bandleStats.firstSolves) || 0;
+      return sb - sa;
+    })
+    .map((p, idx) => ({
+      rank: idx + 1,
+      id: p.id,
+      name: p.name,
+      color: p.color,
+      score: p.bandleScore || 0,
+      solved: (p.bandleStats && p.bandleStats.solved) || 0,
+      stage1Solves: (p.bandleStats && p.bandleStats.stage1Solves) || 0,
+      firstSolves: (p.bandleStats && p.bandleStats.firstSolves) || 0
+    }));
+}
+
+function buildAwards(leaderboard) {
+  const awards = [];
+  if (leaderboard.length === 0) return awards;
+
+  const topDrummer = leaderboard
+    .slice()
+    .sort((a, b) => b.stage1Solves - a.stage1Solves)[0];
+  if (topDrummer && topDrummer.stage1Solves > 0) {
+    awards.push({
+      icon: '🥁',
+      title: 'Oído de Baterista',
+      playerName: topDrummer.name,
+      detail: `${topDrummer.stage1Solves} acierto${topDrummer.stage1Solves > 1 ? 's' : ''} en Etapa 1`
+    });
+  }
+
+  const topFastest = leaderboard
+    .slice()
+    .sort((a, b) => b.firstSolves - a.firstSolves)[0];
+  if (topFastest && topFastest.firstSolves > 0) {
+    awards.push({
+      icon: '⚡',
+      title: 'El Más Rápido',
+      playerName: topFastest.name,
+      detail: `${topFastest.firstSolves} vez${topFastest.firstSolves > 1 ? 'ces' : ''} primero`
+    });
+  }
+
+  const topConsistent = leaderboard
+    .slice()
+    .sort((a, b) => b.solved - a.solved)[0];
+  if (topConsistent && topConsistent.solved > 0) {
+    awards.push({
+      icon: '🎧',
+      title: 'Productor del Año',
+      playerName: topConsistent.name,
+      detail: `${topConsistent.solved} pista${topConsistent.solved > 1 ? 's' : ''} desbloqueada${topConsistent.solved > 1 ? 's' : ''}`
+    });
+  }
+
+  return awards;
+}
+
+// ============================================================================
+// Game Flow & Timers
+// ============================================================================
+
+async function pickPlayableTrack(bd) {
+  let attempts = 0;
+  while (bd.deck.length > 0 && attempts < 6) {
+    const candidate = bd.deck.pop();
+    if (candidate.audioMode === 'stems') {
+      return candidate;
+    }
+    attempts++;
+    try {
+      const media = await hitster.resolveSongMedia(candidate);
+      if (media && media.originalUrl) {
+        return {
+          ...candidate,
+          resolvedOriginalUrl: media.originalUrl,
+          resolvedArtworkUrl: media.artworkUrl || null
+        };
+      }
+    } catch (_err) {}
+  }
+
+  // Fallback: look for any remaining stem track in deck or catalog
+  const stemIdx = bd.deck.findIndex((t) => t.audioMode === 'stems');
+  if (stemIdx !== -1) {
+    return bd.deck.splice(stemIdx, 1)[0];
+  }
+  const fallbackStems = shuffle(loadMultitracksCatalog());
+  if (fallbackStems.length > 0) {
+    return { ...fallbackStems[0], audioMode: 'stems', isRealStem: true };
+  }
+  return null;
+}
+
+async function startNextRound(room, broadcast) {
+  clearTimer(room);
+  const bd = room.bandle;
+  if (!bd) return;
+
+  if (bd.round >= bd.totalRounds || bd.deck.length === 0) {
+    enterPodium(room, broadcast);
+    return;
+  }
+
+  const token = (bd.token || 0) + 1;
+  bd.token = token;
+
+  const track = await pickPlayableTrack(bd);
+  if (!room.bandle || room.bandle.token !== token || room.gameMode !== 'bandle') {
+    return;
+  }
+
+  if (!track) {
+    enterPodium(room, broadcast);
+    return;
+  }
+
+  bd.round += 1;
+  bd.currentTrack = track;
+  bd.stage = 1;
+  bd.stageDurationSec = track.audioMode === 'stems' ? STAGE_SEC_FULL : STAGE_SEC_PREVIEW;
+  bd.firstSolver = null;
+  bd.roundState = {};
+  for (const p of room.players) {
+    bd.roundState[p.id] = {
+      solvedStage: null,
+      solvedAt: null,
+      pointsEarned: 0,
+      lockedStage: null,
+      passedStage: null
+    };
+  }
+
+  // Prewarm next filter track in deck asynchronously if applicable
+  const nextUp = bd.deck[bd.deck.length - 1];
+  if (nextUp && nextUp.audioMode === 'filter') {
+    hitster.resolveSongMedia(nextUp).catch(() => {});
+  }
+
+  room.phase = 'BD_PLAYING';
+  scheduleStageTimer(room, broadcast);
+  if (typeof broadcast === 'function') broadcast(room);
+}
+
+function scheduleStageTimer(room, broadcast) {
+  clearTimer(room);
+  const bd = room.bandle;
+  if (!bd) return;
+
+  const expectedRound = bd.round;
+  const expectedStage = bd.stage;
+  const durationMs = bd.stageDurationSec * 1000;
+  bd.stageDeadline = Date.now() + durationMs;
+
+  room.bandleTimer = setTimeout(() => {
+    advanceStage(room, expectedRound, expectedStage, broadcast);
+  }, durationMs);
+}
+
+function advanceStage(room, expectedRound, expectedStage, broadcast) {
+  const bd = room.bandle;
+  if (
+    room.phase !== 'BD_PLAYING' ||
+    !bd ||
+    bd.round !== expectedRound ||
+    bd.stage !== expectedStage
+  ) {
+    return;
+  }
+  clearTimer(room);
+
+  if (bd.stage < 5) {
+    bd.stage += 1;
+    scheduleStageTimer(room, broadcast);
+    if (typeof broadcast === 'function') broadcast(room);
+  } else {
+    enterReveal(room, expectedRound, broadcast);
+  }
+}
+
+function enterReveal(room, expectedRound, broadcast) {
+  const bd = room.bandle;
+  if (room.phase !== 'BD_PLAYING' || !bd || bd.round !== expectedRound) {
+    return;
+  }
+  clearTimer(room);
+
+  bd.stage = 5;
+  room.phase = 'BD_REVEAL';
+  bd.stageDeadline = Date.now() + REVEAL_SECONDS * 1000;
+
+  room.bandleTimer = setTimeout(() => {
+    advanceAfterReveal(room, expectedRound, broadcast);
+  }, REVEAL_SECONDS * 1000);
+
+  if (typeof broadcast === 'function') broadcast(room);
+}
+
+async function advanceAfterReveal(room, expectedRound, broadcast) {
+  const bd = room.bandle;
+  if (room.phase !== 'BD_REVEAL' || !bd || bd.round !== expectedRound) {
+    return;
+  }
+  clearTimer(room);
+
+  if (bd.round < bd.totalRounds && bd.deck.length > 0) {
+    await startNextRound(room, broadcast);
+  } else {
+    enterPodium(room, broadcast);
+  }
+}
+
+function enterPodium(room, broadcast) {
+  clearTimer(room);
+  if (!room.bandle) return;
+  room.phase = 'BD_PODIUM';
+  room.bandle.stageDeadline = null;
+  if (typeof broadcast === 'function') broadcast(room);
+}
+
+function checkStageOrRoundCompletion(room, broadcast) {
+  const bd = room.bandle;
+  if (!bd || room.phase !== 'BD_PLAYING') return;
+  const eligible = getEligiblePlayers(room);
+  if (eligible.length === 0) return;
+
+  const ensureState = (pid) => {
+    if (!bd.roundState[pid]) {
+      bd.roundState[pid] = {
+        solvedStage: null,
+        solvedAt: null,
+        pointsEarned: 0,
+        lockedStage: null,
+        passedStage: null
+      };
+    }
+    return bd.roundState[pid];
+  };
+
+  const allSolved = eligible.every((p) => ensureState(p.id).solvedStage !== null);
+  if (allSolved) {
+    enterReveal(room, bd.round, broadcast);
+    return;
+  }
+
+  const allDoneWithStage = eligible.every((p) => {
+    const rs = ensureState(p.id);
+    return (
+      rs.solvedStage !== null ||
+      rs.passedStage === bd.stage ||
+      rs.lockedStage === bd.stage
+    );
+  });
+
+  if (allDoneWithStage) {
+    advanceStage(room, bd.round, bd.stage, broadcast);
+  }
+}
+
+// ============================================================================
+// Controller Interface
+// ============================================================================
+
+function initRoom(room) {
+  const stemsCount = loadMultitracksCatalog().length;
+  room.settings = {
+    ...(room.settings || {}),
+    bandleCatalogMode: stemsCount >= 1 ? 'stems_only' : 'all_playlists'
+  };
+  room.bandle = null;
+  room.bandleTimer = null;
+}
+
+function initPlayer(room, player) {
+  player.bandleScore = 0;
+  player.bandleStats = {
+    solved: 0,
+    stage1Solves: 0,
+    firstSolves: 0
+  };
+  if (room.gameMode === 'bandle' && room.bandle && room.phase === 'BD_PLAYING') {
+    room.bandle.roundState[player.id] = {
+      solvedStage: null,
+      solvedAt: null,
+      pointsEarned: 0,
+      lockedStage: null,
+      passedStage: null
+    };
+  }
+}
+
+function updateSettings(room, action) {
+  if (
+    action.bandleCatalogMode === 'stems_only' ||
+    action.bandleCatalogMode === 'all_playlists'
+  ) {
+    if (action.bandleCatalogMode === 'stems_only' && loadMultitracksCatalog().length === 0) {
+      return { ok: false, error: 'No hay stems reales descargados aún' };
+    }
+    room.settings.bandleCatalogMode = action.bandleCatalogMode;
+  }
+  return { ok: true };
+}
+
+async function startGame(room, broadcast) {
+  if (room.players.length < MIN_PLAYERS) {
+    return {
+      ok: false,
+      error: `Desbloquea la Pista necesita al menos ${MIN_PLAYERS} jugadores (hay ${room.players.length})`
+    };
+  }
+  if (room.players.length > MAX_PLAYERS) {
+    return {
+      ok: false,
+      error: `Máximo ${MAX_PLAYERS} jugadores en Desbloquea la Pista`
+    };
+  }
+
+  let mode = room.settings.bandleCatalogMode || 'stems_only';
+  let pool = getPoolForMode(mode);
+  if (pool.length === 0 && mode === 'stems_only') {
+    mode = 'all_playlists';
+    pool = getPoolForMode(mode);
+  }
+  if (pool.length === 0) {
+    return { ok: false, error: 'No hay pistas disponibles en el catálogo' };
+  }
+
+  clearTimer(room);
+  for (const p of room.players) {
+    p.bandleScore = 0;
+    p.bandleStats = { solved: 0, stage1Solves: 0, firstSolves: 0 };
+  }
+
+  // Prefer mixing stem tracks early in all_playlists mode while staying randomized
+  const deck = shuffle(pool);
+
+  room.bandle = {
+    round: 0,
+    totalRounds: Math.min(TOTAL_ROUNDS, deck.length),
+    catalogMode: mode,
+    deck,
+    currentTrack: null,
+    stage: 1,
+    stageDurationSec: STAGE_SEC_FULL,
+    stageDeadline: null,
+    roundState: {},
+    firstSolver: null,
+    token: 1
+  };
+
+  await startNextRound(room, broadcast);
+  return { ok: true };
+}
+
+async function handleAction(room, action, broadcast) {
+  const type = action && action.type;
+  const bd = room.bandle;
+  if (!bd) return { ok: false, error: 'Partida de Desbloquea la Pista no iniciada' };
+
+  if (type === 'BD_GUESS') {
+    if (room.phase !== 'BD_PLAYING' || !bd.currentTrack) {
+      return { ok: false, error: 'La ronda no está en curso' };
+    }
+
+    const player = room.players.find((p) => p.id === action.playerId);
+    if (!player) return { ok: false, error: 'Jugador no encontrado' };
+
+    if (!bd.roundState[player.id]) {
+      bd.roundState[player.id] = {
+        solvedStage: null,
+        solvedAt: null,
+        pointsEarned: 0,
+        lockedStage: null,
+        passedStage: null
+      };
+    }
+    const rs = bd.roundState[player.id];
+
+    if (rs.solvedStage !== null) {
+      return { ok: false, error: 'Ya adivinaste esta canción' };
+    }
+    if (rs.lockedStage === bd.stage) {
+      return {
+        ok: false,
+        error: `Bloqueado hasta la Etapa ${Math.min(5, bd.stage + 1)}`
+      };
+    }
+
+    const track = bd.currentTrack;
+    const guessTrackId = action.trackId ? String(action.trackId) : '';
+    const guessNorm = normalizeText(action.text || '');
+
+    const titleNorm = normalizeText(track.title);
+    const combo1 = normalizeText(`${track.title} ${track.artist}`);
+    const combo2 = normalizeText(`${track.artist} ${track.title}`);
+
+    const isCorrect =
+      (guessTrackId && guessTrackId === track.id) ||
+      (guessNorm.length >= 2 &&
+        (guessNorm === titleNorm || guessNorm === combo1 || guessNorm === combo2));
+
+    if (isCorrect) {
+      const pts = STAGE_POINTS[bd.stage] || 200;
+      rs.solvedStage = bd.stage;
+      rs.solvedAt = Date.now();
+      rs.pointsEarned = pts;
+
+      player.bandleScore = (player.bandleScore || 0) + pts;
+      if (!player.bandleStats) player.bandleStats = { solved: 0, stage1Solves: 0, firstSolves: 0 };
+      player.bandleStats.solved += 1;
+      if (bd.stage === 1) player.bandleStats.stage1Solves += 1;
+
+      if (!bd.firstSolver) {
+        bd.firstSolver = {
+          playerId: player.id,
+          playerName: player.name,
+          playerColor: player.color,
+          stage: bd.stage,
+          points: pts
+        };
+        player.bandleStats.firstSolves += 1;
+      }
+
+      if (typeof broadcast === 'function') broadcast(room);
+      checkStageOrRoundCompletion(room, broadcast);
+      return { ok: true, correct: true, points: pts, stage: bd.stage };
+    }
+
+    // Wrong guess: lock only for the current stage
+    rs.lockedStage = bd.stage;
+    if (typeof broadcast === 'function') broadcast(room);
+    checkStageOrRoundCompletion(room, broadcast);
+    return {
+      ok: true,
+      correct: false,
+      lockedStage: bd.stage
+    };
+  }
+
+  if (type === 'BD_PASS') {
+    if (room.phase !== 'BD_PLAYING') return { ok: false };
+    const player = room.players.find((p) => p.id === action.playerId);
+    if (!player) return { ok: false };
+    if (!bd.roundState[player.id]) {
+      bd.roundState[player.id] = {
+        solvedStage: null,
+        solvedAt: null,
+        pointsEarned: 0,
+        lockedStage: null,
+        passedStage: null
+      };
+    }
+    const rs = bd.roundState[player.id];
+    if (rs.solvedStage !== null) return { ok: true };
+
+    rs.passedStage = bd.stage;
+    if (typeof broadcast === 'function') broadcast(room);
+    checkStageOrRoundCompletion(room, broadcast);
+    return { ok: true };
+  }
+
+  if (type === 'BD_NEXT' || type === 'BD_SKIP_STAGE') {
+    if (room.phase === 'BD_PLAYING') {
+      advanceStage(room, bd.round, bd.stage, broadcast);
+      return { ok: true };
+    }
+    if (room.phase === 'BD_REVEAL') {
+      await advanceAfterReveal(room, bd.round, broadcast);
+      return { ok: true };
+    }
+    return { ok: false };
+  }
+
+  return { ok: false, error: 'Acción desconocida de Desbloquea la Pista' };
+}
+
+function resetToLobby(room) {
+  clearTimer(room);
+  room.bandle = null;
+  for (const p of room.players) {
+    initPlayer(room, p);
+  }
+}
+
+function serialize(room, viewerPlayerId) {
+  const counts = getCatalogCounts();
+  const bd = room.bandle;
+
+  if (!bd || room.gameMode !== 'bandle' || room.phase === 'LOBBY') {
+    return {
+      catalogMeta: counts,
+      stagesMeta: STAGES_META,
+      totalRounds: TOTAL_ROUNDS
+    };
+  }
+
+  const leaderboard = buildLeaderboard(room);
+  const track = bd.currentTrack;
+  const isReveal = room.phase === 'BD_REVEAL' || room.phase === 'BD_PODIUM';
+  const eligible = getEligiblePlayers(room);
+  const passedCount = eligible.filter((p) => {
+    const rs = bd.roundState[p.id];
+    return rs && (rs.passedStage === bd.stage || rs.lockedStage === bd.stage || rs.solvedStage !== null);
+  }).length;
+
+  let audioSpec = null;
+  if (track && (room.phase === 'BD_PLAYING' || room.phase === 'BD_REVEAL')) {
+    if (track.audioMode === 'stems') {
+      const q = `room=${encodeURIComponent(room.code)}&r=${bd.round}`;
+      audioSpec = {
+        mode: 'stems',
+        trackToken: `${bd.round}:${track.id}`,
+        durationSec: track.durationSec || 55,
+        urls: {
+          drums: `/api/bandle/stem?${q}&stem=drums`,
+          bass: `/api/bandle/stem?${q}&stem=bass`,
+          other: `/api/bandle/stem?${q}&stem=other`,
+          vocals: `/api/bandle/stem?${q}&stem=vocals`
+        }
+      };
+    } else {
+      audioSpec = {
+        mode: 'filter',
+        trackToken: `${bd.round}:${track.id}`,
+        durationSec: 30,
+        url: `/api/bandle/audio?room=${encodeURIComponent(room.code)}&r=${bd.round}`
+      };
+    }
+  }
+
+  const playerProgress = room.players.map((p) => {
+    const rs = bd.roundState[p.id] || {};
+    return {
+      playerId: p.id,
+      name: p.name,
+      color: p.color,
+      score: p.bandleScore || 0,
+      solved: rs.solvedStage !== null && rs.solvedStage !== undefined,
+      solvedStage: rs.solvedStage || null,
+      pointsEarned: rs.pointsEarned || 0,
+      lockedThisStage: rs.lockedStage === bd.stage,
+      passedThisStage: rs.passedStage === bd.stage
+    };
+  });
+
+  const out = {
+    catalogMeta: counts,
+    catalogMode: bd.catalogMode,
+    stagesMeta: STAGES_META,
+    round: bd.round,
+    totalRounds: bd.totalRounds,
+    stage: bd.stage,
+    stagePoints: STAGE_POINTS[bd.stage] || 200,
+    stageDurationSec: bd.stageDurationSec,
+    stageDeadline: bd.stageDeadline,
+    serverNow: Date.now(),
+    passedCount,
+    eligibleCount: eligible.length,
+    audio: audioSpec,
+    firstSolver: bd.firstSolver,
+    playerProgress,
+    leaderboard
+  };
+
+  if (viewerPlayerId) {
+    const myRs = bd.roundState[viewerPlayerId] || {};
+    out.myProgress = {
+      solved: myRs.solvedStage !== null && myRs.solvedStage !== undefined,
+      solvedStage: myRs.solvedStage || null,
+      pointsEarned: myRs.pointsEarned || 0,
+      lockedThisStage: myRs.lockedStage === bd.stage,
+      passedThisStage: myRs.passedStage === bd.stage
+    };
+  }
+
+  // Track metadata is strictly withheld until BD_REVEAL / BD_PODIUM!
+  if (isReveal && track) {
+    out.track = {
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      year: track.year,
+      genre: track.genre || null,
+      coverUrl: track.coverUrl || track.resolvedArtworkUrl || null,
+      audioMode: track.audioMode
+    };
+  }
+
+  if (room.phase === 'BD_PODIUM') {
+    out.podium = leaderboard.slice(0, 3);
+    out.awards = buildAwards(leaderboard);
+  }
+
+  return out;
+}
+
+// ============================================================================
+// HTTP Route Handlers (/api/bandle/catalog, /api/bandle/stem, /api/bandle/audio)
+// ============================================================================
+
+function handleCatalogRequest(req, res, parsedUrl) {
+  const mode = parsedUrl.searchParams.get('mode') === 'all_playlists' ? 'all_playlists' : 'stems_only';
+  const pool = getPoolForMode('all_playlists')
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      artist: t.artist,
+      year: t.year
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }));
+
+  res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-cache'
+  });
+  res.end(JSON.stringify({ ok: true, mode, tracks: pool }));
+}
+
+function sendBinaryWithRanges(req, res, filePath, contentType) {
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Archivo no encontrado');
+      return;
+    }
+
+    const total = stat.size;
+    const range = req.headers.range;
+    if (range) {
+      const m = range.match(/bytes=(\d*)-(\d*)/);
+      if (m) {
+        const start = m[1] ? parseInt(m[1], 10) : 0;
+        const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+        if (start <= end && start < total) {
+          res.writeHead(206, {
+            'Content-Type': contentType,
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': end - start + 1,
+            'Cache-Control': 'no-store'
+          });
+          fs.createReadStream(filePath, { start, end }).pipe(res);
+          return;
+        }
+      }
+    }
+
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Content-Length': total,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'no-store'
+    });
+    fs.createReadStream(filePath).pipe(res);
+  });
+}
+
+function handleStemRequest(req, res, parsedUrl, rooms) {
+  const roomCode = String(parsedUrl.searchParams.get('room') || '').toUpperCase();
+  const stem = String(parsedUrl.searchParams.get('stem') || '').toLowerCase();
+  if (!VALID_STEMS.has(stem)) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Stem inválido');
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+  const track = room && room.bandle && room.bandle.currentTrack;
+  if (!track || track.audioMode !== 'stems' || !track.folder) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Pista multitrack no activa');
+    return;
+  }
+
+  const filePath = path.resolve(STEMS_DIR, track.folder, `${stem}.mp3`);
+  if (!filePath.startsWith(STEMS_DIR + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Acceso denegado');
+    return;
+  }
+
+  sendBinaryWithRanges(req, res, filePath, 'audio/mpeg');
+}
+
+function proxyHttpsAudio(targetUrl, res, redirectsLeft) {
+  const req = https.get(targetUrl, { timeout: 7000 }, (upstream) => {
+    if (
+      [301, 302, 307, 308].includes(upstream.statusCode) &&
+      upstream.headers.location &&
+      redirectsLeft > 0
+    ) {
+      upstream.resume();
+      proxyHttpsAudio(upstream.headers.location, res, redirectsLeft - 1);
+      return;
+    }
+    if (upstream.statusCode !== 200 && upstream.statusCode !== 206) {
+      upstream.resume();
+      if (!res.headersSent) {
+        res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Error obteniendo audio');
+      }
+      return;
+    }
+
+    res.writeHead(200, {
+      'Content-Type': upstream.headers['content-type'] || 'audio/mp4',
+      'Cache-Control': 'no-store'
+    });
+    upstream.pipe(res);
+  });
+
+  req.on('timeout', () => {
+    req.destroy();
+    if (!res.headersSent) {
+      res.writeHead(504, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Tiempo agotado');
+    }
+  });
+  req.on('error', () => {
+    if (!res.headersSent) {
+      res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Error de red');
+    }
+  });
+}
+
+function handleAudioProxyRequest(req, res, parsedUrl, rooms) {
+  const roomCode = String(parsedUrl.searchParams.get('room') || '').toUpperCase();
+  const room = rooms.get(roomCode);
+  const track = room && room.bandle && room.bandle.currentTrack;
+
+  if (!track || !track.resolvedOriginalUrl) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Audio no disponible');
+    return;
+  }
+
+  proxyHttpsAudio(track.resolvedOriginalUrl, res, 3);
+}
+
+module.exports = {
+  id: 'bandle',
+  MIN_PLAYERS,
+  MAX_PLAYERS,
+  TOTAL_ROUNDS,
+  STAGES_META,
+  STAGE_POINTS,
+  initRoom,
+  initPlayer,
+  updateSettings,
+  startGame,
+  handleAction,
+  resetToLobby,
+  serialize,
+  handleCatalogRequest,
+  handleStemRequest,
+  handleAudioProxyRequest,
+  getCatalogCounts,
+  loadMultitracksCatalog,
+  getPoolForMode
+};

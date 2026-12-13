@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-13T02:12:52.317Z",
+  "totalTracks": 5,
+  "tracks": [
+    {
+      "id": "mt_01",
+      "title": "Viva la Vida",
+      "artist": "Coldplay",
+      "year": 2008,
+      "genre": "Art Rock",
+      "folder": "Coldplay - Viva la Vida",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Coldplay%20-%20Viva%20la%20Vida/cover.jpg",
+      "stems": {
+        "drums": "/stems/Coldplay%20-%20Viva%20la%20Vida/drums.mp3",
+        "bass": "/stems/Coldplay%20-%20Viva%20la%20Vida/bass.mp3",
+        "other": "/stems/Coldplay%20-%20Viva%20la%20Vida/other.mp3",
+        "vocals": "/stems/Coldplay%20-%20Viva%20la%20Vida/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_02",
+      "title": "Beat It",
+      "artist": "Michael Jackson",
+      "year": 1983,
+      "genre": "Pop Rock",
+      "folder": "Michael Jackson - Beat It",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Michael%20Jackson%20-%20Beat%20It/cover.jpg",
+      "stems": {
+        "drums": "/stems/Michael%20Jackson%20-%20Beat%20It/drums.mp3",
+        "bass": "/stems/Michael%20Jackson%20-%20Beat%20It/bass.mp3",
+        "other": "/stems/Michael%20Jackson%20-%20Beat%20It/other.mp3",
+        "vocals": "/stems/Michael%20Jackson%20-%20Beat%20It/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_03",
+      "title": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "year": 1991,
+      "genre": "Grunge",
+      "folder": "Nirvana - Smells Like Teen Spirit",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Nirvana%20-%20Smells%20Like%20Teen%20Spirit/cover.jpg",
+      "stems": {
+        "drums": "/stems/Nirvana%20-%20Smells%20Like%20Teen%20Spirit/drums.mp3",
+        "bass": "/stems/Nirvana%20-%20Smells%20Like%20Teen%20Spirit/bass.mp3",
+        "other": "/stems/Nirvana%20-%20Smells%20Like%20Teen%20Spirit/other.mp3",
+        "vocals": "/stems/Nirvana%20-%20Smells%20Like%20Teen%20Spirit/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_04",
+      "title": "Bohemian Rhapsody",
+      "artist": "Queen",
+      "year": 1975,
+      "genre": "Classic Rock",
+      "folder": "Queen - Bohemian Rhapsody",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20Bohemian%20Rhapsody/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20Bohemian%20Rhapsody/drums.mp3",
+        "bass": "/stems/Queen%20-%20Bohemian%20Rhapsody/bass.mp3",
+        "other": "/stems/Queen%20-%20Bohemian%20Rhapsody/other.mp3",
+        "vocals": "/stems/Queen%20-%20Bohemian%20Rhapsody/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_05",
+      "title": "Take on Me",
+      "artist": "a-ha",
+      "year": 1985,
+      "genre": "New Wave",
+      "folder": "a-ha - Take on Me",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/a-ha%20-%20Take%20on%20Me/cover.jpg",
+      "stems": {
+        "drums": "/stems/a-ha%20-%20Take%20on%20Me/drums.mp3",
+        "bass": "/stems/a-ha%20-%20Take%20on%20Me/bass.mp3",
+        "other": "/stems/a-ha%20-%20Take%20on%20Me/other.mp3",
+        "vocals": "/stems/a-ha%20-%20Take%20on%20Me/vocals.mp3"
+      }
+    }
+  ]
+}

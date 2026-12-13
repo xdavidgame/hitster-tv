@@ -1,18 +1,22 @@
 'use strict';
 
 const http = require('http');
-const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const QR = require('./qr');
-const { SONGS, EXPANSIONS, filterByExpansions } = require('./songs');
+const hitster = require('./games/hitster');
+const quiplash = require('./games/quiplash');
+const bandle = require('./games/bandle');
+
+const GAMES = {
+  hitster,
+  quiplash,
+  bandle
+};
 
 const PORT = Number(process.env.PORT) || 3000;
-const CHALLENGE_SECONDS = 10;
-const MAX_TOKENS = 5;
-const VALID_EXPANSION_IDS = new Set(EXPANSIONS.map((e) => e.id));
 
 const AVATAR_COLORS = [
   '#f59e0b', // Amber
@@ -22,13 +26,14 @@ const AVATAR_COLORS = [
   '#f97316', // Orange
   '#84cc16', // Lime
   '#ec4899', // Rose
-  '#3b82f6'  // Blue
+  '#3b82f6', // Blue
+  '#14b8a6', // Teal
+  '#eab308', // Gold
+  '#fb7185', // Flamingo
+  '#38bdf8'  // Sky
 ];
 
-// In-memory rooms & dual-track media cache (songId -> Promise / resolved media object)
 const rooms = new Map();
-const mediaCache = new Map();
-const mediaInFlight = new Map();
 
 function getLanIPv4() {
   const nets = os.networkInterfaces();
@@ -75,40 +80,6 @@ function generateRoomCode() {
   return 'HITS';
 }
 
-function shuffle(arr) {
-  const copy = arr.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  return copy;
-}
-
-function normalizeText(str) {
-  return String(str || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function cleanSongTitle(title) {
-  // Strip parenthetical remarks like "(A Deal with God)" or "(I Can't Get No)" only when needed
-  const stripped = String(title || '').replace(/\([^)]*\)/g, ' ').trim();
-  return normalizeText(stripped || title);
-}
-
-function expansionsMetadataWithCounts() {
-  return EXPANSIONS.map((exp) => ({
-    ...exp,
-    count: SONGS.filter((s) => s.expansions.includes(exp.id)).length
-  }));
-}
-
 function createRoom(requestedCode) {
   const code =
     requestedCode && /^[A-Z0-9]{3,6}$/.test(requestedCode)
@@ -120,22 +91,17 @@ function createRoom(requestedCode) {
   const room = {
     code,
     createdAt: Date.now(),
-    phase: 'LOBBY', // LOBBY | TURN | CHALLENGE | REVEAL | FINISHED
-    settings: {
-      targetCards: 7,
-      expansions: EXPANSIONS.map((e) => e.id) // All 9 combinable expansions active by default
-    },
+    phase: 'LOBBY',
+    gameMode: 'hitster',
+    settings: {},
     players: [],
     hostPlayerId: null,
-    deck: [],
-    usedSongIds: new Set(),
-    turnIndex: 0,
-    roundNumber: 0,
-    currentTurn: null,
-    challengeTimer: null,
-    winner: null,
     clients: new Set()
   };
+
+  hitster.initRoom(room);
+  quiplash.initRoom(room);
+  bandle.initRoom(room);
 
   rooms.set(code, room);
   return room;
@@ -157,821 +123,44 @@ function getOrCreateDefaultRoom(codeParam) {
   return createRoom();
 }
 
-function prewarmDeckMedia(room, count) {
-  const n = Math.min(count || 2, room.deck.length);
-  for (let i = 0; i < n; i++) {
-    const upcoming = room.deck[room.deck.length - 1 - i];
-    if (upcoming) {
-      resolveSongMedia(upcoming).catch(() => {});
-    }
-  }
-}
-
-function drawSong(room) {
-  const activePool = filterByExpansions(room.settings.expansions);
-  if (room.deck.length === 0) {
-    const unused = activePool.filter((s) => !room.usedSongIds.has(s.id));
-    if (unused.length === 0) {
-      room.usedSongIds.clear();
-      room.deck = shuffle(activePool);
-    } else {
-      room.deck = shuffle(unused);
-    }
-  }
-  const song = room.deck.pop();
-  if (song) room.usedSongIds.add(song.id);
-  prewarmDeckMedia(room, 2);
-  return song;
-}
-
-function buildBonusOptions(room, targetSong) {
-  const activePool = filterByExpansions(room.settings.expansions).filter(
-    (s) => s.id !== targetSong.id
-  );
-  const fallbackPool = SONGS.filter((s) => s.id !== targetSong.id);
-  const source = activePool.length >= 3 ? activePool : fallbackPool;
-
-  const sameLangNearby = shuffle(
-    source.filter((s) => s.lang === targetSong.lang && Math.abs(s.year - targetSong.year) <= 15)
-  );
-  const nearby = shuffle(
-    source.filter((s) => !sameLangNearby.includes(s) && Math.abs(s.year - targetSong.year) <= 18)
-  );
-  const rest = shuffle(
-    source.filter((s) => !sameLangNearby.includes(s) && !nearby.includes(s))
-  );
-
-  const picks = sameLangNearby.concat(nearby, rest).slice(0, 3);
-  return shuffle([targetSong, ...picks]).map((s) => ({
-    id: s.id,
-    title: s.title,
-    artist: s.artist,
-    label: `${s.title} — ${s.artist}`
-  }));
-}
-
-function isValidPlacement(timeline, slotIndex, year) {
-  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex > timeline.length) {
-    return false;
-  }
-  const prevOk = slotIndex === 0 || timeline[slotIndex - 1].year <= year;
-  const nextOk = slotIndex === timeline.length || year <= timeline[slotIndex].year;
-  return prevOk && nextOk;
-}
-
-function insertCardSorted(timeline, card, preferredSlot) {
-  if (
-    typeof preferredSlot === 'number' &&
-    isValidPlacement(timeline, preferredSlot, card.year)
-  ) {
-    timeline.splice(preferredSlot, 0, card);
-    return preferredSlot;
-  }
-  let idx = 0;
-  while (idx < timeline.length && timeline[idx].year <= card.year) {
-    idx++;
-  }
-  timeline.splice(idx, 0, card);
-  return idx;
-}
-
-function clearChallengeTimer(room) {
-  if (room.challengeTimer) {
-    clearTimeout(room.challengeTimer);
-    room.challengeTimer = null;
-  }
-}
-
-function startTurn(room) {
-  clearChallengeTimer(room);
-  if (room.players.length === 0) return;
-
-  room.turnIndex = room.turnIndex % room.players.length;
-  const activePlayer = room.players[room.turnIndex];
-  const song = drawSong(room);
-
-  if (song) {
-    resolveSongMedia(song).catch(() => {});
-  }
-
-  room.phase = 'TURN';
-  room.roundNumber += 1;
-  room.currentTurn = {
-    playerId: activePlayer.id,
-    song,
-    bonusOptions: song ? buildBonusOptions(room, song) : [],
-    previewSlot: Math.floor(activePlayer.timeline.length / 2),
-    lockedSlot: null,
-    bonusChoiceId: null,
-    challenges: [],
-    passedPlayerIds: [],
-    challengeDeadline: null,
-    result: null
-  };
-}
-
-function eligibleChallengers(room) {
-  if (!room.currentTurn) return [];
-  const activeId = room.currentTurn.playerId;
-  return room.players.filter((p) => p.id !== activeId && p.tokens > 0 && p.connected !== false);
-}
-
-function checkAllChallengersResponded(room) {
-  if (room.phase !== 'CHALLENGE' || !room.currentTurn) return;
-  const eligible = eligibleChallengers(room);
-  const respondedIds = new Set([
-    ...room.currentTurn.passedPlayerIds,
-    ...room.currentTurn.challenges.map((c) => c.playerId)
-  ]);
-  const allDone = eligible.every((p) => respondedIds.has(p.id));
-  if (allDone) {
-    resolveTurn(room);
-  }
-}
-
-function resolveTurn(room) {
-  clearChallengeTimer(room);
-  if (!room.currentTurn) return;
-
-  const turn = room.currentTurn;
-  const activePlayer = room.players.find((p) => p.id === turn.playerId);
-  if (!activePlayer || !turn.song) return;
-
-  const song = turn.song;
-  const snapshotTimeline = activePlayer.timeline.slice();
-  const activeCorrect = isValidPlacement(snapshotTimeline, turn.lockedSlot, song.year);
-  const bonusCorrect = Boolean(turn.bonusChoiceId && turn.bonusChoiceId === song.id);
-
-  let cardWinnerId = null;
-  let cardWinnerName = null;
-  let stolenBy = null;
-
-  if (activeCorrect) {
-    insertCardSorted(activePlayer.timeline, song, turn.lockedSlot);
-    cardWinnerId = activePlayer.id;
-    cardWinnerName = activePlayer.name;
-  } else {
-    for (const ch of turn.challenges) {
-      if (isValidPlacement(snapshotTimeline, ch.slot, song.year)) {
-        const challenger = room.players.find((p) => p.id === ch.playerId);
-        if (challenger) {
-          insertCardSorted(challenger.timeline, song);
-          cardWinnerId = challenger.id;
-          cardWinnerName = challenger.name;
-          stolenBy = {
-            playerId: challenger.id,
-            playerName: challenger.name,
-            slot: ch.slot
-          };
-          break;
-        }
-      }
-    }
-  }
-
-  let tokenEarned = false;
-  if (bonusCorrect && activePlayer.tokens < MAX_TOKENS) {
-    activePlayer.tokens += 1;
-    tokenEarned = true;
-  }
-
-  turn.result = {
-    activeCorrect,
-    bonusCorrect,
-    tokenEarned,
-    cardWinnerId,
-    cardWinnerName,
-    stolenBy,
-    correctYear: song.year
-  };
-
-  const winningPlayer = room.players.find(
-    (p) => p.timeline.length >= room.settings.targetCards
-  );
-
-  if (winningPlayer) {
-    room.phase = 'FINISHED';
-    room.winner = {
-      id: winningPlayer.id,
-      name: winningPlayer.name,
-      color: winningPlayer.color,
-      cards: winningPlayer.timeline.length
-    };
-  } else {
-    room.phase = 'REVEAL';
-  }
-
-  broadcastRoom(room);
-}
-
-function serializeSongForPhase(song, reveal) {
-  if (!song) return null;
-  const cached = mediaCache.get(song.id) || {};
-  if (reveal) {
-    return {
-      id: song.id,
-      year: song.year,
-      title: song.title,
-      artist: song.artist,
-      lang: song.lang,
-      movie: song.movie || null,
-      expansions: song.expansions,
-      originalUrl: cached.originalUrl || null,
-      youtubeOriginalId: cached.youtubeOriginalId || null,
-      artworkUrl: cached.artworkUrl || null
-    };
-  }
-  return {
-    id: song.id,
-    lang: song.lang,
-    instrumentalUrl: cached.instrumentalUrl || null,
-    youtubeKaraokeId: cached.youtubeKaraokeId || null
-  };
-}
-
-function serializeRoom(room) {
-  const reveal = room.phase === 'REVEAL' || room.phase === 'FINISHED';
-  const activePoolCount = filterByExpansions(room.settings.expansions).length;
+function serializeRoom(room, viewerPlayerId) {
+  const hitsterData = hitster.serialize(room);
+  const quiplashData = quiplash.serialize(room, viewerPlayerId || null);
+  const bandleData = bandle.serialize(room, viewerPlayerId || null);
 
   return {
     code: room.code,
     phase: room.phase,
+    gameMode: room.gameMode,
     settings: room.settings,
-    activePoolCount,
-    expansionsCatalog: expansionsMetadataWithCounts(),
     hostPlayerId: room.hostPlayerId,
-    turnIndex: room.turnIndex,
-    roundNumber: room.roundNumber,
-    deckRemaining: room.deck.length,
-    winner: room.winner,
     players: room.players.map((p) => ({
       id: p.id,
       name: p.name,
       color: p.color,
-      tokens: p.tokens,
       connected: p.connected,
-      cardCount: p.timeline.length,
-      timeline: p.timeline.map((c) => ({
+      // Hitster player state
+      tokens: p.tokens,
+      cardCount: Array.isArray(p.timeline) ? p.timeline.length : 0,
+      timeline: (p.timeline || []).map((c) => ({
         id: c.id,
         year: c.year,
         title: c.title,
         artist: c.artist,
         movie: c.movie || null
-      }))
+      })),
+      // Quiplash player state
+      quiplashScore: p.quiplashScore || 0,
+      quiplashStats: p.quiplashStats || { quiplashes: 0, duelWins: 0, finalPoints: 0 },
+      // Bandle player state
+      bandleScore: p.bandleScore || 0,
+      bandleStats: p.bandleStats || { solved: 0, stage1Solves: 0, firstSolves: 0 }
     })),
-    currentTurn: room.currentTurn
-      ? {
-          playerId: room.currentTurn.playerId,
-          song: serializeSongForPhase(room.currentTurn.song, reveal),
-          bonusOptions: room.currentTurn.bonusOptions,
-          previewSlot: room.currentTurn.previewSlot,
-          lockedSlot: room.currentTurn.lockedSlot,
-          bonusChoiceId: room.currentTurn.bonusChoiceId,
-          challenges: room.currentTurn.challenges,
-          passedPlayerIds: room.currentTurn.passedPlayerIds,
-          challengeDeadline: room.currentTurn.challengeDeadline,
-          result: room.currentTurn.result
-        }
-      : null
+    ...hitsterData,
+    quiplash: quiplashData,
+    bandle: bandleData
   };
 }
-
-function handleAction(room, action) {
-  const type = action && action.type;
-  if (!type) return { ok: false, error: 'Acción inválida' };
-
-  if (type === 'JOIN_PLAYER') {
-    const rawName = String(action.name || '').trim().slice(0, 18);
-    if (!rawName) return { ok: false, error: 'Escribe tu nombre' };
-
-    let player = action.playerId
-      ? room.players.find((p) => p.id === action.playerId)
-      : null;
-
-    if (player) {
-      player.name = rawName;
-      player.connected = true;
-      if (action.color) player.color = action.color;
-    } else {
-      const id = action.playerId || 'p_' + crypto.randomBytes(6).toString('hex');
-      const color =
-        action.color || AVATAR_COLORS[room.players.length % AVATAR_COLORS.length];
-      const initialTimeline = [];
-      if (room.phase !== 'LOBBY') {
-        const starter = drawSong(room);
-        if (starter) initialTimeline.push(starter);
-      }
-      player = {
-        id,
-        name: rawName,
-        color,
-        tokens: 2,
-        timeline: initialTimeline,
-        connected: true
-      };
-      room.players.push(player);
-    }
-
-    if (!room.hostPlayerId || !room.players.some((p) => p.id === room.hostPlayerId)) {
-      room.hostPlayerId = player.id;
-    }
-
-    broadcastRoom(room);
-    return { ok: true, playerId: player.id, state: serializeRoom(room) };
-  }
-
-  if (type === 'REMOVE_PLAYER') {
-    if (room.phase !== 'LOBBY') return { ok: false, error: 'La partida ya comenzó' };
-    room.players = room.players.filter((p) => p.id !== action.targetPlayerId);
-    if (room.hostPlayerId === action.targetPlayerId) {
-      room.hostPlayerId = room.players[0] ? room.players[0].id : null;
-    }
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  if (type === 'UPDATE_SETTINGS') {
-    if (room.phase !== 'LOBBY') return { ok: false, error: 'Solo configurable en sala' };
-    if ([5, 7, 10].includes(Number(action.targetCards))) {
-      room.settings.targetCards = Number(action.targetCards);
-    }
-    if (Array.isArray(action.expansions)) {
-      const cleaned = Array.from(
-        new Set(action.expansions.filter((id) => VALID_EXPANSION_IDS.has(id)))
-      );
-      if (cleaned.length === 0) {
-        return { ok: false, error: 'Activa al menos 1 expansión musical' };
-      }
-      room.settings.expansions = cleaned;
-    }
-    if (action.toggleExpansion && VALID_EXPANSION_IDS.has(action.toggleExpansion)) {
-      const id = action.toggleExpansion;
-      const set = new Set(room.settings.expansions);
-      if (set.has(id)) {
-        if (set.size <= 1) {
-          return { ok: false, error: 'Debe quedar al menos 1 expansión activa' };
-        }
-        set.delete(id);
-      } else {
-        set.add(id);
-      }
-      room.settings.expansions = Array.from(set);
-    }
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  if (type === 'START_GAME') {
-    if (room.players.length < 1) {
-      return { ok: false, error: 'Se necesita al menos 1 jugador para empezar' };
-    }
-    const pool = filterByExpansions(room.settings.expansions);
-    if (pool.length < room.players.length + 2) {
-      return { ok: false, error: 'Selecciona más expansiones para jugar' };
-    }
-
-    clearChallengeTimer(room);
-    room.usedSongIds = new Set();
-    room.deck = shuffle(pool);
-    room.winner = null;
-    room.roundNumber = 0;
-    room.turnIndex = 0;
-
-    for (const p of room.players) {
-      p.tokens = 2;
-      const starter = drawSong(room);
-      p.timeline = starter ? [starter] : [];
-    }
-
-    startTurn(room);
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  if (type === 'PREVIEW_SLOT') {
-    if (room.phase !== 'TURN' || !room.currentTurn) return { ok: false };
-    if (action.playerId !== room.currentTurn.playerId) return { ok: false };
-    const player = room.players.find((p) => p.id === action.playerId);
-    const slot = Number(action.slot);
-    if (player && Number.isInteger(slot) && slot >= 0 && slot <= player.timeline.length) {
-      room.currentTurn.previewSlot = slot;
-      if (action.bonusChoiceId !== undefined) {
-        room.currentTurn.bonusChoiceId = action.bonusChoiceId;
-      }
-      broadcastRoom(room);
-    }
-    return { ok: true };
-  }
-
-  if (type === 'SKIP_SONG') {
-    if (room.phase !== 'TURN' || !room.currentTurn) return { ok: false };
-    const isTvOverride = Boolean(action.fromTv);
-    if (!isTvOverride && action.playerId !== room.currentTurn.playerId) {
-      return { ok: false, error: 'No es tu turno' };
-    }
-    const player = room.players.find((p) => p.id === room.currentTurn.playerId);
-    if (!player) return { ok: false };
-
-    if (!isTvOverride) {
-      if (player.tokens < 1) {
-        return { ok: false, error: 'Necesitas 1 ficha Hitster para cambiar canción' };
-      }
-      player.tokens -= 1;
-    }
-
-    const nextSong = drawSong(room);
-    if (nextSong) resolveSongMedia(nextSong).catch(() => {});
-    room.currentTurn.song = nextSong;
-    room.currentTurn.bonusOptions = nextSong ? buildBonusOptions(room, nextSong) : [];
-    room.currentTurn.bonusChoiceId = null;
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  if (type === 'BUY_FREE_CARD') {
-    if (room.phase !== 'TURN' || !room.currentTurn) return { ok: false };
-    if (action.playerId !== room.currentTurn.playerId) {
-      return { ok: false, error: 'Solo puedes canjear fichas en tu turno' };
-    }
-    const player = room.players.find((p) => p.id === action.playerId);
-    if (!player || player.tokens < 3) {
-      return { ok: false, error: 'Necesitas 3 fichas para comprar una carta' };
-    }
-    player.tokens -= 3;
-    const freeCard = drawSong(room);
-    if (freeCard) {
-      insertCardSorted(player.timeline, freeCard);
-    }
-    if (player.timeline.length >= room.settings.targetCards) {
-      room.phase = 'FINISHED';
-      room.winner = {
-        id: player.id,
-        name: player.name,
-        color: player.color,
-        cards: player.timeline.length
-      };
-    }
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  if (type === 'LOCK_PLACEMENT') {
-    if (room.phase !== 'TURN' || !room.currentTurn) return { ok: false };
-    if (action.playerId !== room.currentTurn.playerId) {
-      return { ok: false, error: 'No es tu turno' };
-    }
-    const player = room.players.find((p) => p.id === action.playerId);
-    const slot = Number(action.slot);
-    if (!player || !Number.isInteger(slot) || slot < 0 || slot > player.timeline.length) {
-      return { ok: false, error: 'Elige una posición válida' };
-    }
-
-    room.currentTurn.previewSlot = slot;
-    room.currentTurn.lockedSlot = slot;
-    if (action.bonusChoiceId) {
-      room.currentTurn.bonusChoiceId = action.bonusChoiceId;
-    }
-
-    const challengers = eligibleChallengers(room);
-    if (challengers.length > 0) {
-      room.phase = 'CHALLENGE';
-      room.currentTurn.challengeDeadline = Date.now() + CHALLENGE_SECONDS * 1000;
-      clearChallengeTimer(room);
-      room.challengeTimer = setTimeout(() => {
-        resolveTurn(room);
-      }, CHALLENGE_SECONDS * 1000);
-      broadcastRoom(room);
-    } else {
-      resolveTurn(room);
-    }
-    return { ok: true };
-  }
-
-  if (type === 'SUBMIT_CHALLENGE') {
-    if (room.phase !== 'CHALLENGE' || !room.currentTurn) return { ok: false };
-    const turn = room.currentTurn;
-    if (action.playerId === turn.playerId) return { ok: false };
-
-    const challenger = room.players.find((p) => p.id === action.playerId);
-    const activePlayer = room.players.find((p) => p.id === turn.playerId);
-    if (!challenger || !activePlayer) return { ok: false };
-    if (challenger.tokens < 1) {
-      return { ok: false, error: 'No tienes fichas para robar' };
-    }
-    if (turn.challenges.some((c) => c.playerId === challenger.id)) {
-      return { ok: false, error: 'Ya enviaste tu robo' };
-    }
-
-    const slot = Number(action.slot);
-    if (
-      !Number.isInteger(slot) ||
-      slot < 0 ||
-      slot > activePlayer.timeline.length ||
-      slot === turn.lockedSlot
-    ) {
-      return { ok: false, error: 'Elige una posición distinta a la del jugador activo' };
-    }
-    if (turn.challenges.some((c) => c.slot === slot)) {
-      return { ok: false, error: 'Otro jugador ya reclamó esa posición' };
-    }
-
-    challenger.tokens -= 1;
-    turn.challenges.push({
-      playerId: challenger.id,
-      playerName: challenger.name,
-      playerColor: challenger.color,
-      slot
-    });
-    broadcastRoom(room);
-    checkAllChallengersResponded(room);
-    return { ok: true };
-  }
-
-  if (type === 'PASS_CHALLENGE') {
-    if (room.phase !== 'CHALLENGE' || !room.currentTurn) return { ok: false };
-    if (
-      action.playerId &&
-      !room.currentTurn.passedPlayerIds.includes(action.playerId)
-    ) {
-      room.currentTurn.passedPlayerIds.push(action.playerId);
-    }
-    broadcastRoom(room);
-    checkAllChallengersResponded(room);
-    return { ok: true };
-  }
-
-  if (type === 'REVEAL_NOW') {
-    if (room.phase === 'CHALLENGE') {
-      resolveTurn(room);
-      return { ok: true };
-    }
-    return { ok: false };
-  }
-
-  if (type === 'NEXT_TURN') {
-    if (room.phase !== 'REVEAL') return { ok: false };
-    room.turnIndex = (room.turnIndex + 1) % Math.max(1, room.players.length);
-    startTurn(room);
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  if (type === 'RESET_LOBBY') {
-    clearChallengeTimer(room);
-    room.phase = 'LOBBY';
-    room.currentTurn = null;
-    room.winner = null;
-    room.roundNumber = 0;
-    for (const p of room.players) {
-      p.timeline = [];
-      p.tokens = 2;
-    }
-    broadcastRoom(room);
-    return { ok: true };
-  }
-
-  return { ok: false, error: 'Acción desconocida' };
-}
-
-// ============================================================================
-// Dual-Track Real Audio Engine (iTunes + YouTube Karaoke/Instrumental & Original)
-// NO synthesizer, NO vocal filter DSP.
-// ============================================================================
-
-function searchItunesApi(term, extraParams) {
-  const url =
-    `https://itunes.apple.com/search?term=${encodeURIComponent(term)}` +
-    `&media=music&entity=song&country=MX&limit=25${extraParams || ''}`;
-
-  return new Promise((resolve) => {
-    const req = https.get(url, { timeout: 4000 }, (res) => {
-      if (res.statusCode !== 200) {
-        res.resume();
-        resolve([]);
-        return;
-      }
-      let raw = '';
-      res.setEncoding('utf8');
-      res.on('data', (chunk) => {
-        raw += chunk;
-      });
-      res.on('end', () => {
-        try {
-          const parsed = JSON.parse(raw);
-          resolve(Array.isArray(parsed.results) ? parsed.results : []);
-        } catch (_err) {
-          resolve([]);
-        }
-      });
-    });
-
-    req.on('timeout', () => {
-      req.destroy();
-      resolve([]);
-    });
-    req.on('error', () => resolve([]));
-  });
-}
-
-function searchYouTubeVideoId(query) {
-  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-  return new Promise((resolve) => {
-    const req = https.get(
-      url,
-      {
-        timeout: 4000,
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-          'Accept-Language': 'es-MX,es;q=0.9,en;q=0.8'
-        }
-      },
-      (res) => {
-        if (res.statusCode !== 200) {
-          res.resume();
-          resolve(null);
-          return;
-        }
-        let html = '';
-        res.setEncoding('utf8');
-        res.on('data', (chunk) => {
-          html += chunk;
-          // Early exit once first videoId appears to minimize bandwidth & latency
-          const match = html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
-          if (match) {
-            req.destroy();
-            resolve(match[1]);
-          }
-        });
-        res.on('end', () => {
-          const match = html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
-          resolve(match ? match[1] : null);
-        });
-      }
-    );
-
-    req.on('timeout', () => {
-      req.destroy();
-      resolve(null);
-    });
-    req.on('error', () => resolve(null));
-  });
-}
-
-const KARAOKE_KEYWORDS =
-  /\b(karaoke|instrumental|pista|pistas|sin voz|backing|play ?backs?|tribute|originally performed|in the style of|made famous by|piano|orchestra|string quartet|acoustic instrumental|8 ?bit|lullaby)\b/;
-
-const VOCAL_GUIDE_EXCLUDE =
-  /\b(with vocal|with vocals|with background vocal|with lead vocal|vocal version|lead vocal|guide vocal|demo vocal|con voz)\b/;
-
-function pickOriginalTrack(results, song) {
-  const artistPrimary = normalizeText(song.artist.split(/[&/,]|ft\.|feat\./i)[0]);
-  const cleanTitle = cleanSongTitle(song.title);
-
-  const nonKaraoke = results.filter((r) => {
-    if (!r.previewUrl) return false;
-    const meta = normalizeText(
-      [r.trackName, r.artistName, r.collectionName, r.primaryGenreName].join(' ')
-    );
-    return !/\b(karaoke|tribute|in the style of|originally performed|made famous by|play ?backs?)\b/.test(
-      meta
-    );
-  });
-
-  const exactArtistAndTitle = nonKaraoke.find((r) => {
-    const t = normalizeText(r.trackName);
-    const a = normalizeText(r.artistName);
-    return a.includes(artistPrimary) && (t.includes(cleanTitle) || cleanTitle.includes(t));
-  });
-  if (exactArtistAndTitle) return exactArtistAndTitle;
-
-  const exactArtist = nonKaraoke.find((r) =>
-    normalizeText(r.artistName).includes(artistPrimary)
-  );
-  if (exactArtist) return exactArtist;
-
-  return nonKaraoke[0] || results.find((r) => r.previewUrl) || null;
-}
-
-function pickInstrumentalOrKaraokeTrack(results, song, originalPreviewUrl) {
-  const cleanTitle = cleanSongTitle(song.title);
-  const fullNormTitle = normalizeText(song.title);
-  const artistPrimary = normalizeText(song.artist.split(/[&/,]|ft\.|feat\./i)[0]);
-
-  const seenUrls = new Set();
-  const candidates = [];
-
-  for (const r of results) {
-    if (!r.previewUrl || r.previewUrl === originalPreviewUrl) continue;
-    if (seenUrls.has(r.previewUrl)) continue;
-    seenUrls.add(r.previewUrl);
-
-    const trackNorm = normalizeText(r.trackName);
-    const matchesTitle =
-      (cleanTitle.length >= 3 && trackNorm.includes(cleanTitle)) ||
-      trackNorm.includes(fullNormTitle);
-    if (!matchesTitle) continue;
-
-    const meta = normalizeText(
-      [r.trackName, r.artistName, r.collectionName, r.primaryGenreName].join(' ')
-    );
-    if (VOCAL_GUIDE_EXCLUDE.test(meta)) continue;
-
-    const isKaraokeOrInst = KARAOKE_KEYWORDS.test(meta);
-    const artistNorm = normalizeText(r.artistName);
-    const isOriginalArtist =
-      artistPrimary.length > 0 &&
-      (artistNorm === artistPrimary || artistNorm.startsWith(artistPrimary + ' '));
-
-    // If credited to original artist, only allow if track title explicitly says instrumental/karaoke
-    if (isOriginalArtist && !/\b(instrumental|karaoke|backing|pista|sin voz)\b/.test(trackNorm)) {
-      continue;
-    }
-
-    if (!isKaraokeOrInst) continue;
-
-    let score = 0;
-    if (meta.includes(artistPrimary)) score += 12;
-    if (/\b(karaoke|instrumental|pista|sin voz)\b/.test(meta)) score += 6;
-    if (/\b(originally performed|in the style of|made famous by)\b/.test(meta)) score += 5;
-    if (trackNorm.startsWith(cleanTitle)) score += 3;
-    if (!/\b(live|en vivo)\b/.test(trackNorm)) score += 2;
-
-    candidates.push({ r, score });
-  }
-
-  candidates.sort((a, b) => b.score - a.score);
-  return candidates.length > 0 ? candidates[0].r : null;
-}
-
-async function resolveSongMedia(song) {
-  if (mediaCache.has(song.id)) {
-    return mediaCache.get(song.id);
-  }
-  if (mediaInFlight.has(song.id)) {
-    return mediaInFlight.get(song.id);
-  }
-
-  const cleanTitle = cleanSongTitle(song.title);
-
-  const task = (async () => {
-    const [origResults, karResults, instResults, ytKaraokeId, ytOriginalId] =
-      await Promise.all([
-        searchItunesApi(`${song.title} ${song.artist}`),
-        searchItunesApi(`${song.title} karaoke`),
-        searchItunesApi(`${song.title} instrumental`),
-        searchYouTubeVideoId(`${song.title} ${song.artist} karaoke instrumental sin voz`),
-        searchYouTubeVideoId(`${song.title} ${song.artist} official audio`)
-      ]);
-
-    let extraKar = [];
-    if (cleanTitle !== normalizeText(song.title)) {
-      extraKar = await searchItunesApi(`${cleanTitle} karaoke`);
-    }
-
-    const originalTrack = pickOriginalTrack(origResults, song);
-    const originalUrl = originalTrack ? originalTrack.previewUrl : null;
-    const artworkUrl =
-      originalTrack && originalTrack.artworkUrl100
-        ? originalTrack.artworkUrl100.replace('100x100bb', '400x400bb')
-        : null;
-
-    let karaokeTrack = pickInstrumentalOrKaraokeTrack(
-      [...karResults, ...instResults, ...extraKar],
-      song,
-      originalUrl
-    );
-
-    if (!karaokeTrack && cleanTitle) {
-      const asciiKar = await searchItunesApi(`${cleanTitle} instrumental`);
-      karaokeTrack = pickInstrumentalOrKaraokeTrack(asciiKar, song, originalUrl);
-    }
-
-    const entry = {
-      instrumentalUrl: karaokeTrack ? karaokeTrack.previewUrl : null,
-      instrumentalSource: karaokeTrack
-        ? `${karaokeTrack.trackName} · ${karaokeTrack.artistName}`
-        : null,
-      youtubeKaraokeId: ytKaraokeId || null,
-      originalUrl,
-      youtubeOriginalId: ytOriginalId || null,
-      artworkUrl
-    };
-
-    if (entry.instrumentalUrl || entry.youtubeKaraokeId || entry.originalUrl) {
-      mediaCache.set(song.id, entry);
-    }
-    mediaInFlight.delete(song.id);
-    return entry;
-  })();
-
-  mediaInFlight.set(song.id, task);
-  return task;
-}
-
-// ============================================================================
-// Minimal RFC 6455 WebSocket implementation (zero external dependencies)
-// ============================================================================
 
 function encodeWsFrame(payloadStr) {
   const payload = Buffer.from(payloadStr, 'utf8');
@@ -996,13 +185,23 @@ function encodeWsFrame(payloadStr) {
 }
 
 function broadcastRoom(room) {
-  const frame = encodeWsFrame(
-    JSON.stringify({ type: 'STATE', state: serializeRoom(room) })
-  );
+  let tvFrame = null;
   for (const client of room.clients) {
     if (!client.destroyed && client.writable) {
       try {
-        client.write(frame);
+        if (client._playerId) {
+          const frame = encodeWsFrame(
+            JSON.stringify({ type: 'STATE', state: serializeRoom(room, client._playerId) })
+          );
+          client.write(frame);
+        } else {
+          if (!tvFrame) {
+            tvFrame = encodeWsFrame(
+              JSON.stringify({ type: 'STATE', state: serializeRoom(room, null) })
+            );
+          }
+          client.write(tvFrame);
+        }
       } catch (_e) {
         room.clients.delete(client);
       }
@@ -1011,6 +210,106 @@ function broadcastRoom(room) {
     }
   }
 }
+
+async function handleAction(room, action) {
+  const type = action && action.type;
+  if (!type) return { ok: false, error: 'Acción inválida' };
+
+  if (type === 'JOIN_PLAYER') {
+    const rawName = String(action.name || '').trim().slice(0, 18);
+    if (!rawName) return { ok: false, error: 'Escribe tu nombre' };
+
+    let player = action.playerId
+      ? room.players.find((p) => p.id === action.playerId)
+      : null;
+
+    if (player) {
+      player.name = rawName;
+      player.connected = true;
+      if (action.color) player.color = action.color;
+    } else {
+      const id = action.playerId || 'p_' + crypto.randomBytes(6).toString('hex');
+      const color =
+        action.color || AVATAR_COLORS[room.players.length % AVATAR_COLORS.length];
+      player = {
+        id,
+        name: rawName,
+        color,
+        connected: true
+      };
+      hitster.initPlayer(room, player);
+      quiplash.initPlayer(room, player);
+      bandle.initPlayer(room, player);
+      room.players.push(player);
+    }
+
+    if (!room.hostPlayerId || !room.players.some((p) => p.id === room.hostPlayerId)) {
+      room.hostPlayerId = player.id;
+    }
+
+    broadcastRoom(room);
+    return { ok: true, playerId: player.id, state: serializeRoom(room, player.id) };
+  }
+
+  if (type === 'REMOVE_PLAYER') {
+    if (room.phase !== 'LOBBY') return { ok: false, error: 'La partida ya comenzó' };
+    room.players = room.players.filter((p) => p.id !== action.targetPlayerId);
+    if (room.hostPlayerId === action.targetPlayerId) {
+      room.hostPlayerId = room.players[0] ? room.players[0].id : null;
+    }
+    broadcastRoom(room);
+    return { ok: true };
+  }
+
+  if (type === 'UPDATE_SETTINGS' || type === 'SELECT_GAME_MODE') {
+    if (room.phase !== 'LOBBY') return { ok: false, error: 'Solo configurable en sala' };
+
+    if (
+      action.gameMode === 'hitster' ||
+      action.gameMode === 'quiplash' ||
+      action.gameMode === 'bandle'
+    ) {
+      room.gameMode = action.gameMode;
+    }
+
+    const hitsterRes = hitster.updateSettings(room, action);
+    if (!hitsterRes.ok) return hitsterRes;
+
+    const bandleRes = bandle.updateSettings(room, action);
+    if (!bandleRes.ok) return bandleRes;
+
+    broadcastRoom(room);
+    return { ok: true };
+  }
+
+  if (type === 'START_GAME') {
+    const controller = GAMES[room.gameMode] || hitster;
+    return await controller.startGame(room, broadcastRoom);
+  }
+
+  if (type === 'RESET_LOBBY') {
+    hitster.resetToLobby(room);
+    quiplash.resetToLobby(room);
+    bandle.resetToLobby(room);
+    room.phase = 'LOBBY';
+    broadcastRoom(room);
+    return { ok: true };
+  }
+
+  if (type.startsWith('QP_')) {
+    return quiplash.handleAction(room, action, broadcastRoom);
+  }
+
+  if (type.startsWith('BD_')) {
+    return await bandle.handleAction(room, action, broadcastRoom);
+  }
+
+  return hitster.handleAction(room, action, broadcastRoom);
+}
+
+// ============================================================================
+// Minimal RFC 6455 WebSocket implementation (zero external dependencies)
+// ============================================================================
 
 function attachWebSocket(server) {
   server.on('upgrade', (req, socket) => {
@@ -1056,7 +355,7 @@ function attachWebSocket(server) {
       encodeWsFrame(
         JSON.stringify({
           type: 'STATE',
-          state: serializeRoom(room)
+          state: serializeRoom(room, socket._playerId)
         })
       )
     );
@@ -1111,16 +410,24 @@ function attachWebSocket(server) {
             if (msg.playerId && !socket._playerId) {
               socket._playerId = msg.playerId;
             }
-            const res = handleAction(room, msg);
-            socket.write(
-              encodeWsFrame(
-                JSON.stringify({
-                  type: 'ACK',
-                  reqId: msg.reqId || null,
-                  ...res
-                })
-              )
-            );
+            Promise.resolve(handleAction(room, msg))
+              .then((res) => {
+                if (res && res.playerId && !socket._playerId) {
+                  socket._playerId = res.playerId;
+                }
+                if (!socket.destroyed && socket.writable) {
+                  socket.write(
+                    encodeWsFrame(
+                      JSON.stringify({
+                        type: 'ACK',
+                        reqId: msg.reqId || null,
+                        ...res
+                      })
+                    )
+                  );
+                }
+              })
+              .catch(() => {});
           } catch (_err) {}
         }
       }
@@ -1155,6 +462,73 @@ function sendFile(res, filename, contentType) {
       'Cache-Control': 'no-cache'
     });
     res.end(content);
+  });
+}
+
+function sendPublicStemFile(req, res, pathname) {
+  const stemsRoot = path.resolve(__dirname, 'public', 'stems');
+  let relPath = '';
+  try {
+    relPath = decodeURIComponent(pathname.slice('/stems/'.length));
+  } catch (_e) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Ruta inválida');
+    return;
+  }
+  const resolved = path.resolve(stemsRoot, relPath);
+  if (!resolved.startsWith(stemsRoot + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Acceso denegado');
+    return;
+  }
+
+  const ext = path.extname(resolved).toLowerCase();
+  const mime =
+    ext === '.mp3'
+      ? 'audio/mpeg'
+      : ext === '.jpg' || ext === '.jpeg'
+        ? 'image/jpeg'
+        : ext === '.png'
+          ? 'image/png'
+          : ext === '.json'
+            ? 'application/json; charset=utf-8'
+            : 'application/octet-stream';
+
+  fs.stat(resolved, (err, stat) => {
+    if (err || !stat.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Archivo no encontrado');
+      return;
+    }
+
+    const total = stat.size;
+    const range = req.headers.range;
+    if (range) {
+      const m = range.match(/bytes=(\d*)-(\d*)/);
+      if (m) {
+        const start = m[1] ? parseInt(m[1], 10) : 0;
+        const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+        if (start <= end && start < total) {
+          res.writeHead(206, {
+            'Content-Type': mime,
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': end - start + 1,
+            'Cache-Control': 'public, max-age=3600'
+          });
+          fs.createReadStream(resolved, { start, end }).pipe(res);
+          return;
+        }
+      }
+    }
+
+    res.writeHead(200, {
+      'Content-Type': mime,
+      'Content-Length': total,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=3600'
+    });
+    fs.createReadStream(resolved).pipe(res);
   });
 }
 
@@ -1203,10 +577,46 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/games/sfx.js') {
+    sendFile(res, 'games/sfx.js', 'application/javascript; charset=utf-8');
+    return;
+  }
+
+  if (pathname === '/games/quiplash-tv.js') {
+    sendFile(res, 'games/quiplash-tv.js', 'application/javascript; charset=utf-8');
+    return;
+  }
+
+  if (pathname === '/games/quiplash-play.js') {
+    sendFile(res, 'games/quiplash-play.js', 'application/javascript; charset=utf-8');
+    return;
+  }
+
+  if (pathname === '/games/bandle-audio.js') {
+    sendFile(res, 'games/bandle-audio.js', 'application/javascript; charset=utf-8');
+    return;
+  }
+
+  if (pathname === '/games/bandle-tv.js') {
+    sendFile(res, 'games/bandle-tv.js', 'application/javascript; charset=utf-8');
+    return;
+  }
+
+  if (pathname === '/games/bandle-play.js') {
+    sendFile(res, 'games/bandle-play.js', 'application/javascript; charset=utf-8');
+    return;
+  }
+
+  if (pathname.startsWith('/stems/')) {
+    sendPublicStemFile(req, res, pathname);
+    return;
+  }
+
   if (pathname === '/api/info') {
     const room = getOrCreateDefaultRoom(parsedUrl.searchParams.get('room'));
     const origin = resolveBaseOrigin(req);
     const joinUrl = `${origin}/play?room=${encodeURIComponent(room.code)}`;
+    const hitsterMeta = hitster.getInfoMetadata();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(
       JSON.stringify({
@@ -1215,8 +625,8 @@ const server = http.createServer(async (req, res) => {
         joinUrl,
         lanIp: getLanIPv4(),
         port: PORT,
-        totalSongs: SONGS.length,
-        expansions: expansionsMetadataWithCounts()
+        totalSongs: hitsterMeta.totalSongs,
+        expansions: hitsterMeta.expansions
       })
     );
     return;
@@ -1243,57 +653,30 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/preview') {
-    const songId = parsedUrl.searchParams.get('id');
-    const mode = parsedUrl.searchParams.get('mode') === 'original' ? 'original' : 'guess';
-    const roomParam = parsedUrl.searchParams.get('room');
-    const room = roomParam ? rooms.get(String(roomParam).toUpperCase()) : null;
+    await hitster.handlePreviewRequest(req, res, parsedUrl, rooms);
+    return;
+  }
 
-    const song = SONGS.find((s) => s.id === songId);
-    if (!song) {
-      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, error: 'Canción no encontrada' }));
-      return;
-    }
+  if (pathname === '/api/bandle/catalog') {
+    bandle.handleCatalogRequest(req, res, parsedUrl, rooms);
+    return;
+  }
 
-    // Prevent leaking original vocal track during guessing phase
-    const allowOriginal =
-      mode === 'original' &&
-      (!room || room.phase === 'REVEAL' || room.phase === 'FINISHED');
+  if (pathname === '/api/bandle/stem') {
+    bandle.handleStemRequest(req, res, parsedUrl, rooms);
+    return;
+  }
 
-    const media = await resolveSongMedia(song);
-
-    if (allowOriginal) {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(
-        JSON.stringify({
-          ok: Boolean(media.originalUrl || media.youtubeOriginalId),
-          id: song.id,
-          mode: 'original',
-          previewUrl: media.originalUrl,
-          youtubeId: media.youtubeOriginalId,
-          artworkUrl: media.artworkUrl
-        })
-      );
-      return;
-    }
-
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(
-      JSON.stringify({
-        ok: Boolean(media.instrumentalUrl || media.youtubeKaraokeId),
-        id: song.id,
-        mode: 'guess',
-        previewUrl: media.instrumentalUrl,
-        youtubeId: media.youtubeKaraokeId
-      })
-    );
+  if (pathname === '/api/bandle/audio') {
+    bandle.handleAudioProxyRequest(req, res, parsedUrl, rooms);
     return;
   }
 
   if (pathname === '/api/state') {
     const room = getOrCreateDefaultRoom(parsedUrl.searchParams.get('room'));
+    const viewerPlayerId = parsedUrl.searchParams.get('playerId') || null;
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: true, state: serializeRoom(room) }));
+    res.end(JSON.stringify({ ok: true, state: serializeRoom(room, viewerPlayerId) }));
     return;
   }
 
@@ -1301,9 +684,10 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req);
       const room = getOrCreateDefaultRoom(body.room || parsedUrl.searchParams.get('room'));
-      const result = handleAction(room, body);
+      const result = await handleAction(room, body);
+      const viewerPlayerId = result.playerId || body.playerId || null;
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ...result, state: serializeRoom(room) }));
+      res.end(JSON.stringify({ ...result, state: serializeRoom(room, viewerPlayerId) }));
     } catch (_err) {
       res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'Solicitud inválida' }));
@@ -1319,7 +703,9 @@ attachWebSocket(server);
 
 server.listen(PORT, '0.0.0.0', () => {
   const lanIp = getLanIPv4();
-  console.log(`\n🎵 Hitster TV listo! (${SONGS.length} éxitos en ${EXPANSIONS.length} expansiones)`);
+  const meta = hitster.getInfoMetadata();
+  const bdCounts = bandle.getCatalogCounts();
+  console.log(`\n🎉 Party TV Pack listo! (Hitster ${meta.totalSongs} éxitos + Completa la Frase + Desbloquea la Pista ${bdCounts.stemsCount} stems)`);
   console.log(`   📺 Pantalla TV:    http://localhost:${PORT}/tv`);
   console.log(`   📱 Móviles (LAN):  http://${lanIp}:${PORT}/play\n`);
 });

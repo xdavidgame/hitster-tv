@@ -1077,12 +1077,139 @@
       overflow: hidden;
     }
 
+    /* Game Mode Selector in Lobby */
+    .mode-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mode-card {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: 15px;
+      padding: 13px 14px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .mode-card:hover {
+      background: var(--bg-card);
+      transform: translateY(-1px);
+    }
+
+    .mode-card.active {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: var(--accent-amber);
+      color: var(--text-primary);
+    }
+
+    .mode-icon {
+      font-size: 1.65rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .mode-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .mode-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .quiplash-lobby-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiplash-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .quiplash-rule-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .quiplash-rule-pill strong {
+      display: block;
+      color: var(--accent-amber);
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .bandle-cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .bandle-cat-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bandle-cat-btn.active {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: var(--text-primary);
+    }
+
+    .bandle-cat-btn strong {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .bandle-cat-btn span {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
     @media (max-width: 1120px) {
       .lobby-grid {
         grid-template-columns: 1fr;
       }
-      .expansions-grid {
-        grid-template-columns: repeat(2, 1fr);
+      .expansions-grid,
+      .mode-selector-grid,
+      .quiplash-rules-grid,
+      .bandle-cat-grid {
+        grid-template-columns: 1fr;
       }
       .turntable-banner {
         grid-template-columns: 1fr;
@@ -1130,7 +1257,7 @@
         <div class="qr-label">Escanea para jugar con tu móvil</div>
         <div class="join-url-box" id="lobby-join-url">Cargando dirección...</div>
 
-        <ol class="how-to-steps">
+        <ol class="how-to-steps" id="lobby-how-to-steps">
           <li><span class="step-num">1</span><span>Escanea el QR con la cámara de tu móvil y escribe tu nombre.</span></li>
           <li><span class="step-num">2</span><span>Mientras adivinas sonará una pista <strong>Karaoke / Instrumental real</strong>.</span></li>
           <li><span class="step-num">3</span><span>Al voltear la carta sonará la <strong>versión original con voz</strong>.</span></li>
@@ -1138,13 +1265,40 @@
       </div>
 
       <div class="lobby-right">
+        <div class="setting-group">
+          <span class="setting-label">Selector de Modo de Juego</span>
+          <div class="mode-selector-grid" id="tv-mode-selector">
+            <button type="button" class="mode-card active" id="mode-card-hitster" data-game-mode="hitster">
+              <span class="mode-icon" aria-hidden="true">🎵</span>
+              <div>
+                <div class="mode-title">Hitster Musical</div>
+                <div class="mode-desc">Adivina el año con karaoke real · 1+ jugadores</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" id="mode-card-quiplash" data-game-mode="quiplash">
+              <span class="mode-icon" aria-hidden="true">💬</span>
+              <div>
+                <div class="mode-title">Completa la Frase</div>
+                <div class="mode-desc">Duelos de ingenio estilo Quiplash · 3 a 12 jugadores</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" id="mode-card-bandle" data-game-mode="bandle">
+              <span class="mode-icon" aria-hidden="true">🎚️</span>
+              <div>
+                <div class="mode-title">Desbloquea la Pista</div>
+                <div class="mode-desc">Stems reales capa por capa · 2 a 12 jugadores</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
         <div class="lobby-top-bar">
           <div class="lobby-hero">
-            <h2>Combina tus expansiones musicales</h2>
-            <p>Adivina el año escuchando versiones instrumentales o karaoke reales y celebra cada revelación con la canción original cantada.</p>
+            <h2 id="lobby-hero-title">Combina tus expansiones musicales</h2>
+            <p id="lobby-hero-desc">Adivina el año escuchando versiones instrumentales o karaoke reales y celebra cada revelación con la canción original cantada.</p>
           </div>
 
-          <div class="setting-group">
+          <div class="setting-group" id="hitster-target-wrap">
             <span class="setting-label">Cartas para ganar</span>
             <div class="segmented" id="seg-target-cards">
               <button type="button" class="seg-btn" id="target-5" data-cards="5">5 Rápida</button>
@@ -1154,7 +1308,7 @@
           </div>
         </div>
 
-        <div class="expansions-section">
+        <div class="expansions-section" id="hitster-expansions-wrap">
           <div class="expansions-header">
             <span class="setting-label" id="expansions-summary-label">
               9 Expansiones combinables · Mezcla activa: 200 canciones
@@ -1167,6 +1321,48 @@
           </div>
 
           <div class="expansions-grid" id="tv-expansions-grid"></div>
+        </div>
+
+        <div class="quiplash-lobby-box hidden" id="quiplash-lobby-info">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="setting-label" style="color:var(--accent-amber)">Reglas de Completa la Frase (3 a 12 jugadores)</span>
+            <span id="quiplash-player-req" style="font-size:0.84rem;font-weight:700;color:var(--text-secondary)">Faltan 3 jugadores</span>
+          </div>
+          <div class="quiplash-rules-grid">
+            <div class="quiplash-rule-pill">
+              <strong>1. Escritura (60s)</strong>
+              Recibes 2 frases absurdas. ¡Usa "Ayúdame" si te bloqueas!
+            </div>
+            <div class="quiplash-rule-pill">
+              <strong>2. Duelos 1 vs 1</strong>
+              Los demás votan la mejor. Unanimidad = +250 pts Quiplash.
+            </div>
+            <div class="quiplash-rule-pill">
+              <strong>3. Ronda Final</strong>
+              Todos responden la misma frase y reparten 🥇🥈🥉 medallas.
+            </div>
+            <div class="quiplash-rule-pill">
+              <strong>4. Podio</strong>
+              Corona al ganador y vuelve al lobby sin re-escanear el QR.
+            </div>
+          </div>
+        </div>
+
+        <div class="quiplash-lobby-box hidden" id="bandle-lobby-info">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="setting-label" style="color:var(--accent-amber)">Desbloquea la Pista (2 a 12 jugadores · hasta 7 rondas)</span>
+            <span id="bandle-player-req" style="font-size:0.84rem;font-weight:700;color:var(--text-secondary)">Faltan 2 jugadores</span>
+          </div>
+          <div class="bandle-cat-grid" id="bandle-cat-switch">
+            <button type="button" class="bandle-cat-btn" data-bd-cat="stems_only"><strong>Solo Multitracks Reales (Stems)</strong><span id="bandle-count-stems"></span></button>
+            <button type="button" class="bandle-cat-btn" data-bd-cat="all_playlists"><strong>Todas las Playlists (Filtro Automático + Stems)</strong><span id="bandle-count-all"></span></button>
+          </div>
+          <div class="quiplash-rules-grid">
+            <div class="quiplash-rule-pill"><strong>🥁 1000 pts</strong>Solo batería</div>
+            <div class="quiplash-rule-pill"><strong>🎸 800 pts</strong>+ Bajo</div>
+            <div class="quiplash-rule-pill"><strong>🎹 600 pts</strong>+ Guitarra / Sintes</div>
+            <div class="quiplash-rule-pill"><strong>🎤 400 → 🎚️ 200</strong>+ Voz, luego Master</div>
+          </div>
         </div>
 
         <div class="players-lobby-section">
@@ -1182,8 +1378,8 @@
         </div>
 
         <div class="lobby-footer">
-          <span style="font-size:0.88rem;color:var(--text-secondary)">
-            También puedes elegir expansiones e iniciar desde el móvil del anfitrión.
+          <span id="lobby-start-hint" style="font-size:0.88rem;color:var(--text-secondary)">
+            También puedes configurar e iniciar desde el móvil del anfitrión.
           </span>
           <button type="button" class="btn btn-primary btn-lg" id="btn-start-game" disabled>
             Iniciar Partida
@@ -1298,6 +1494,10 @@
         Nueva Partida
       </button>
     </section>
+
+    <!-- COMPLETA LA FRASE (QUIPLASH) STAGE -->
+    <section class="hidden" id="view-quiplash-tv" style="flex:1;display:flex;flex-direction:column"></section>
+    <section class="hidden" id="view-bandle-tv" style="flex:1;display:flex;flex-direction:column"></section>
   </main>
 
   <audio id="tv-audio" preload="auto" crossorigin="anonymous"></audio>
@@ -1306,6 +1506,10 @@
   </div>
 
   <script src="https://www.youtube.com/iframe_api" async></script>
+  <script src="/games/sfx.js"></script>
+  <script src="/games/quiplash-tv.js"></script>
+  <script src="/games/bandle-audio.js"></script>
+  <script src="/games/bandle-tv.js"></script>
   <script src="/qr.js"></script>
   <script>
     (function () {
@@ -1595,17 +1799,39 @@
 
       function renderScoreboard(state) {
         const strip = document.getElementById('scoreboard-strip');
+        const isQuiplash = state.gameMode === 'quiplash';
+        const isBandle = state.gameMode === 'bandle';
         const activeId = state.currentTurn ? state.currentTurn.playerId : null;
+        const duelParticipants =
+          isQuiplash &&
+          state.quiplash &&
+          state.quiplash.currentDuel &&
+          state.quiplash.currentDuel.participantIds
+            ? new Set(state.quiplash.currentDuel.participantIds)
+            : null;
+        const bandleSolvedSet =
+          isBandle && state.bandle && Array.isArray(state.bandle.playerProgress)
+            ? new Set(state.bandle.playerProgress.filter((bp) => bp && bp.solved).map((bp) => bp.playerId))
+            : null;
+
         strip.innerHTML = state.players
           .map((p) => {
-            const isActive = p.id === activeId && state.phase !== 'LOBBY';
+            const isActive = isBandle ? false : isQuiplash
+              ? Boolean(duelParticipants && duelParticipants.has(p.id))
+              : p.id === activeId && state.phase !== 'LOBBY';
+            const bandleLockedBadge = bandleSolvedSet && bandleSolvedSet.has(p.id) ? ' 🔒' : '';
             return `
               <div class="score-chip ${isActive ? 'is-active' : ''}">
                 <span class="player-dot" style="background:${escapeHtml(p.color)}"></span>
                 <span class="score-name">${escapeHtml(p.name)}</span>
                 <span class="score-meta">
-                  <span class="score-cards">${p.cardCount}/${state.settings.targetCards}</span>
-                  <span>🪙${p.tokens}</span>
+                  ${
+                    isBandle
+                      ? `<span class="score-cards">🎚️ ${p.bandleScore || 0}${bandleLockedBadge}</span>`
+                      : isQuiplash
+                      ? `<span class="score-cards">⭐ ${p.quiplashScore || 0}</span>`
+                      : `<span class="score-cards">${p.cardCount}/${state.settings.targetCards}</span><span>🪙${p.tokens}</span>`
+                  }
                 </span>
               </div>
             `;
@@ -1652,14 +1878,103 @@
       }
 
       function renderLobby(state) {
-        document.getElementById('player-count').textContent = String(state.players.length);
-        document.getElementById('btn-start-game').disabled = state.players.length < 1;
+        const isQuiplash = state.gameMode === 'quiplash';
+        const isBandle = state.gameMode === 'bandle';
+        const count = state.players.length;
 
-        document.querySelectorAll('#seg-target-cards .seg-btn').forEach((btn) => {
-          btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
-        });
+        document.getElementById('player-count').textContent = String(count);
+        document.getElementById('mode-card-hitster').classList.toggle('active', !isQuiplash && !isBandle);
+        document.getElementById('mode-card-quiplash').classList.toggle('active', isQuiplash);
+        document.getElementById('mode-card-bandle').classList.toggle('active', isBandle);
+        document.getElementById('bandle-lobby-info').classList.toggle('hidden', !isBandle);
 
-        renderExpansions(state);
+        document.getElementById('hitster-target-wrap').classList.toggle('hidden', isQuiplash || isBandle);
+        document.getElementById('hitster-expansions-wrap').classList.toggle('hidden', isQuiplash || isBandle);
+        document.getElementById('quiplash-lobby-info').classList.toggle('hidden', !isQuiplash);
+        document.getElementById('active-pool-badge').classList.toggle('hidden', isQuiplash || isBandle);
+
+        const heroTitle = document.getElementById('lobby-hero-title');
+        const heroDesc = document.getElementById('lobby-hero-desc');
+        const stepsEl = document.getElementById('lobby-how-to-steps');
+        const startBtn = document.getElementById('btn-start-game');
+        const hintEl = document.getElementById('lobby-start-hint');
+
+        if (isBandle) {
+          heroTitle.textContent = 'Desbloquea la Pista';
+          heroDesc.textContent = 'Una canción se arma capa por capa: batería, bajo, guitarra, voz y master. ¡Adivínala antes que nadie para ganar más puntos!';
+          stepsEl.innerHTML = `
+            <li><span class="step-num">1</span><span>Escanea el QR (de <strong>2 a 12 jugadores</strong>).</span></li>
+            <li><span class="step-num">2</span><span>Cada capa nueva baja los puntos: 1000 → 800 → 600 → 400 → 200.</span></li>
+            <li><span class="step-num">3</span><span>Busca la canción en tu móvil. Si fallas, quedas bloqueado hasta la siguiente capa.</span></li>
+          `;
+          const b = state.bandle || {};
+          const meta = b.catalogMeta || {};
+          const mode = (state.settings && state.settings.bandleCatalogMode) || b.catalogMode || 'stems_only';
+          document.querySelectorAll('#bandle-cat-switch .bandle-cat-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.bdCat === mode);
+          });
+          document.getElementById('bandle-count-stems').textContent = ` ${meta.stemsCount || 0} canciones`;
+          document.getElementById('bandle-count-all').textContent = ` ${meta.allCount || 0} canciones`;
+          const reqEl = document.getElementById('bandle-player-req');
+          if (count < 2) {
+            const missing = 2 - count;
+            reqEl.textContent = `Faltan ${missing} jugador${missing === 1 ? '' : 'es'} (mín. 2)`;
+            reqEl.style.color = '#f87171';
+            hintEl.textContent = 'Conecta al menos 2 jugadores para empezar Desbloquea la Pista.';
+            startBtn.disabled = true;
+          } else if (count > 12) {
+            reqEl.textContent = `Máximo 12 jugadores (hay ${count})`;
+            reqEl.style.color = '#f87171';
+            hintEl.textContent = 'Reduce la sala a máximo 12 jugadores.';
+            startBtn.disabled = true;
+          } else {
+            reqEl.textContent = `✓ ${count} jugadores listos (2–12)`;
+            reqEl.style.color = '#34d399';
+            hintEl.textContent = 'Todo listo para desbloquear la pista.';
+            startBtn.disabled = false;
+          }
+        } else if (isQuiplash) {
+          heroTitle.textContent = 'Completa la Frase (estilo Quiplash)';
+          heroDesc.textContent = 'Responde frases absurdas desde tu móvil, enfréntate en duelos 1 vs 1 y gana puntos votando por la respuesta más divertida.';
+          stepsEl.innerHTML = `
+            <li><span class="step-num">1</span><span>Escanea el QR con tu móvil (se necesitan de <strong>3 a 12 jugadores</strong>).</span></li>
+            <li><span class="step-num">2</span><span>Completa 2 frases graciosas en 60s y compite en duelos anónimos.</span></li>
+            <li><span class="step-num">3</span><span>Remonta en la <strong>Ronda Final</strong> repartiendo medallas de Oro, Plata y Bronce.</span></li>
+          `;
+          const reqEl = document.getElementById('quiplash-player-req');
+          if (count < 3) {
+            const missing = 3 - count;
+            reqEl.textContent = `Faltan ${missing} jugador${missing === 1 ? '' : 'es'} (mín. 3)`;
+            reqEl.style.color = '#f87171';
+            hintEl.textContent = `Conecta al menos 3 jugadores para empezar Completa la Frase.`;
+            startBtn.disabled = true;
+          } else if (count > 12) {
+            reqEl.textContent = `Máximo 12 jugadores (hay ${count})`;
+            reqEl.style.color = '#f87171';
+            hintEl.textContent = `Reduce la sala a máximo 12 jugadores para jugar Completa la Frase.`;
+            startBtn.disabled = true;
+          } else {
+            reqEl.textContent = `✓ ${count} jugadores listos (3–12)`;
+            reqEl.style.color = '#34d399';
+            hintEl.textContent = `Todo listo para empezar Completa la Frase desde aquí o el móvil.`;
+            startBtn.disabled = false;
+          }
+        } else {
+          heroTitle.textContent = 'Combina tus expansiones musicales';
+          heroDesc.textContent = 'Adivina el año escuchando versiones instrumentales o karaoke reales y celebra cada revelación con la canción original cantada.';
+          stepsEl.innerHTML = `
+            <li><span class="step-num">1</span><span>Escanea el QR con la cámara de tu móvil y escribe tu nombre.</span></li>
+            <li><span class="step-num">2</span><span>Mientras adivinas sonará una pista <strong>Karaoke / Instrumental real</strong>.</span></li>
+            <li><span class="step-num">3</span><span>Al voltear la carta sonará la <strong>versión original con voz</strong>.</span></li>
+          `;
+          hintEl.textContent = 'También puedes elegir expansiones e iniciar desde el móvil del anfitrión.';
+          startBtn.disabled = count < 1;
+
+          document.querySelectorAll('#seg-target-cards .seg-btn').forEach((btn) => {
+            btn.classList.toggle('active', Number(btn.dataset.cards) === state.settings.targetCards);
+          });
+          renderExpansions(state);
+        }
 
         const container = document.getElementById('lobby-players-container');
         if (state.players.length === 0) {
@@ -1677,12 +1992,17 @@
               .map((p) => {
                 const initial = escapeHtml(p.name.charAt(0).toUpperCase());
                 const isHost = p.id === state.hostPlayerId;
+                const roleLabel = isBandle
+                  ? isHost ? 'Anfitrión · Listo' : 'Listo para adivinar'
+                  : isQuiplash
+                  ? isHost ? 'Anfitrión · Listo' : 'Listo para escribir'
+                  : isHost ? 'Anfitrión · 2 fichas' : 'Listo · 2 fichas';
                 return `
                   <div class="player-lobby-card">
                     <div class="player-avatar" style="background:${escapeHtml(p.color)}">${initial}</div>
                     <div class="player-card-info">
                       <div class="player-card-name">${escapeHtml(p.name)}</div>
-                      <div class="player-card-role">${isHost ? 'Anfitrión · 2 fichas' : 'Listo · 2 fichas'}</div>
+                      <div class="player-card-role">${roleLabel}</div>
                     </div>
                   </div>
                 `;
@@ -1908,20 +2228,37 @@
         renderScoreboard(state);
 
         const isLobby = state.phase === 'LOBBY';
-        const isFinished = state.phase === 'FINISHED';
-        const isGame = !isLobby && !isFinished;
+        const isQuiplash = !isLobby && state.gameMode === 'quiplash';
+        const isBandle = !isLobby && state.gameMode === 'bandle';
+        const isFinished = !isLobby && !isQuiplash && !isBandle && state.phase === 'FINISHED';
+        const isHitsterGame = !isLobby && !isQuiplash && !isBandle && !isFinished;
 
         document.getElementById('view-lobby').classList.toggle('hidden', !isLobby);
-        document.getElementById('view-game').classList.toggle('hidden', !isGame);
+        document.getElementById('view-game').classList.toggle('hidden', !isHitsterGame);
         document.getElementById('view-winner').classList.toggle('hidden', !isFinished);
+        document.getElementById('view-quiplash-tv').classList.toggle('hidden', !isQuiplash);
+        document.getElementById('view-bandle-tv').classList.toggle('hidden', !isBandle);
+        if (!isBandle && window.BandleTV) window.BandleTV.teardown();
 
         if (isLobby) {
           currentPlaybackKey = null;
           stopAllAudio();
+          if (window.QuiplashTV) window.QuiplashTV.teardown();
           renderLobby(state);
+        } else if (isBandle) {
+          currentPlaybackKey = null;
+          stopAllAudio();
+          if (window.QuiplashTV) window.QuiplashTV.teardown();
+          if (window.BandleTV) window.BandleTV.render(state);
+        } else if (isQuiplash) {
+          currentPlaybackKey = null;
+          stopAllAudio();
+          if (window.QuiplashTV) window.QuiplashTV.render(state);
         } else if (isFinished) {
+          if (window.QuiplashTV) window.QuiplashTV.teardown();
           renderWinner(state);
         } else {
+          if (window.QuiplashTV) window.QuiplashTV.teardown();
           renderGame(state);
         }
       }
@@ -1946,6 +2283,19 @@
       }
 
       async function boot() {
+        if (window.BandleTV) {
+          window.BandleTV.init({
+            container: document.getElementById('view-bandle-tv'),
+            sendAction
+          });
+        }
+        if (window.QuiplashTV) {
+          window.QuiplashTV.init({
+            container: document.getElementById('view-quiplash-tv'),
+            sendAction
+          });
+        }
+
         const res = await fetch(`/api/info${roomCode ? `?room=${encodeURIComponent(roomCode)}` : ''}`);
         const info = await res.json();
         roomCode = info.roomCode;
@@ -1966,6 +2316,18 @@
         document.getElementById('qr-popover').classList.toggle('hidden');
       });
 
+      document.querySelectorAll('#tv-mode-selector .mode-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'SELECT_GAME_MODE', gameMode: btn.dataset.gameMode });
+        });
+      });
+
+      document.querySelectorAll('#bandle-cat-switch .bandle-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', bandleCatalogMode: btn.dataset.bdCat });
+        });
+      });
+
       document.querySelectorAll('#seg-target-cards .seg-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           sendAction({ type: 'UPDATE_SETTINGS', targetCards: Number(btn.dataset.cards) });
@@ -1982,6 +2344,13 @@
 
       document.getElementById('btn-start-game').addEventListener('click', () => {
         btnUnlockAudio.classList.add('hidden');
+        if (gameState && gameState.gameMode === 'quiplash' && window.PartySFX) {
+          window.PartySFX.unlock();
+        }
+        if (gameState && gameState.gameMode === 'bandle') {
+          if (window.PartySFX) window.PartySFX.unlock();
+          if (window.BandleAudio) window.BandleAudio.unlock();
+        }
         sendAction({ type: 'START_GAME' });
       });
 
