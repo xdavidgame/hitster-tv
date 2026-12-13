@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const crypto = require('crypto');
 const { SONGS } = require('../songs');
 const hitster = require('./hitster');
 
@@ -12,7 +13,9 @@ const STEMS_DIR = path.join(ROOT_DIR, 'public', 'stems');
 
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 12;
-const TOTAL_ROUNDS = 7;
+const VALID_ROUNDS = [5, 10, 20];
+const DEFAULT_ROUNDS = 10;
+const TOTAL_ROUNDS = DEFAULT_ROUNDS;
 const TOTAL_STAGES = 7;
 
 const STAGE_POINTS = [0, 1200, 1000, 800, 600, 400, 250, 100];
@@ -35,7 +38,7 @@ const VALID_STEMS = new Set(['drums', 'bass', 'other', 'vocals', 'keys', 'rhythm
 function shuffle(arr) {
   const copy = arr.slice();
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = crypto.randomInt(0, i + 1);
     const tmp = copy[i];
     copy[i] = copy[j];
     copy[j] = tmp;
@@ -238,6 +241,29 @@ async function pickPlayableTrack(bd) {
   return null;
 }
 
+function buildRandomizedDeck(room, pool) {
+  if (!Array.isArray(room.bandleRecentIds)) {
+    room.bandleRecentIds = [];
+  }
+  const recentSet = new Set(room.bandleRecentIds);
+  const fresh = shuffle(pool.filter((t) => !recentSet.has(t.id)));
+  const played = shuffle(pool.filter((t) => recentSet.has(t.id)));
+
+  // pickPlayableTrack draws via pop() from the end -> fresh tracks come out first
+  const deck = [...played, ...fresh];
+  if (
+    deck.length > 1 &&
+    room.lastBandleFirstTrackId &&
+    deck[deck.length - 1].id === room.lastBandleFirstTrackId
+  ) {
+    const swapIdx = crypto.randomInt(0, deck.length - 1);
+    const tmp = deck[deck.length - 1];
+    deck[deck.length - 1] = deck[swapIdx];
+    deck[swapIdx] = tmp;
+  }
+  return deck;
+}
+
 async function startNextRound(room, broadcast) {
   clearTimer(room);
   const bd = room.bandle;
@@ -259,6 +285,19 @@ async function startNextRound(room, broadcast) {
   if (!track) {
     enterPodium(room, broadcast);
     return;
+  }
+
+  if (bd.round === 0) {
+    room.lastBandleFirstTrackId = track.id;
+  }
+  if (!Array.isArray(room.bandleRecentIds)) {
+    room.bandleRecentIds = [];
+  }
+  room.bandleRecentIds = room.bandleRecentIds.filter((id) => id !== track.id);
+  room.bandleRecentIds.push(track.id);
+  const maxHistory = Math.max(10, Math.floor(getPoolForMode(bd.catalogMode).length * 0.75));
+  if (room.bandleRecentIds.length > maxHistory) {
+    room.bandleRecentIds = room.bandleRecentIds.slice(-maxHistory);
   }
 
   bd.round += 1;
@@ -409,12 +448,16 @@ function checkStageOrRoundCompletion(room, broadcast) {
 
 function initRoom(room) {
   const stemsCount = loadMultitracksCatalog().length;
+  const currentRounds = Number(room.settings && room.settings.bandleRounds);
   room.settings = {
     ...(room.settings || {}),
-    bandleCatalogMode: stemsCount >= 1 ? 'stems_only' : 'all_playlists'
+    bandleCatalogMode: stemsCount >= 1 ? 'stems_only' : 'all_playlists',
+    bandleRounds: VALID_ROUNDS.includes(currentRounds) ? currentRounds : DEFAULT_ROUNDS
   };
   room.bandle = null;
   room.bandleTimer = null;
+  room.bandleRecentIds = room.bandleRecentIds || [];
+  room.lastBandleFirstTrackId = room.lastBandleFirstTrackId || null;
 }
 
 function initPlayer(room, player) {
@@ -444,6 +487,13 @@ function updateSettings(room, action) {
       return { ok: false, error: 'No hay stems reales descargados aún' };
     }
     room.settings.bandleCatalogMode = action.bandleCatalogMode;
+  }
+  if (action.bandleRounds !== undefined) {
+    const rounds = Number(action.bandleRounds);
+    if (!VALID_ROUNDS.includes(rounds)) {
+      return { ok: false, error: 'Número de rondas inválido (elige 5, 10 o 20)' };
+    }
+    room.settings.bandleRounds = rounds;
   }
   return { ok: true };
 }
@@ -478,12 +528,14 @@ async function startGame(room, broadcast) {
     p.bandleStats = { solved: 0, stage1Solves: 0, firstSolves: 0 };
   }
 
-  // Prefer mixing stem tracks early in all_playlists mode while staying randomized
-  const deck = shuffle(pool);
+  const deck = buildRandomizedDeck(room, pool);
+  const configuredRounds = VALID_ROUNDS.includes(Number(room.settings.bandleRounds))
+    ? Number(room.settings.bandleRounds)
+    : DEFAULT_ROUNDS;
 
   room.bandle = {
     round: 0,
-    totalRounds: Math.min(TOTAL_ROUNDS, deck.length),
+    totalRounds: Math.min(configuredRounds, deck.length),
     catalogMode: mode,
     deck,
     currentTrack: null,
@@ -637,7 +689,8 @@ function serialize(room, viewerPlayerId) {
     return {
       catalogMeta: counts,
       stagesMeta: STAGES_META,
-      totalRounds: TOTAL_ROUNDS,
+      totalRounds: (room.settings && room.settings.bandleRounds) || DEFAULT_ROUNDS,
+      roundsOptions: VALID_ROUNDS,
       totalStages: TOTAL_STAGES
     };
   }
@@ -706,6 +759,7 @@ function serialize(room, viewerPlayerId) {
     catalogMeta: counts,
     catalogMode: bd.catalogMode,
     stagesMeta: STAGES_META,
+    roundsOptions: VALID_ROUNDS,
     round: bd.round,
     totalRounds: bd.totalRounds,
     stage: bd.stage,
@@ -902,6 +956,8 @@ module.exports = {
   id: 'bandle',
   MIN_PLAYERS,
   MAX_PLAYERS,
+  VALID_ROUNDS,
+  DEFAULT_ROUNDS,
   TOTAL_ROUNDS,
   TOTAL_STAGES,
   STAGES_META,

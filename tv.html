@@ -1350,12 +1350,20 @@
 
         <div class="quiplash-lobby-box hidden" id="bandle-lobby-info">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-            <span class="setting-label" style="color:var(--accent-amber)">Desbloquea la Pista (2 a 12 jugadores · hasta 7 rondas)</span>
+            <span class="setting-label" id="bandle-lobby-title" style="color:var(--accent-amber)">Desbloquea la Pista (2 a 12 jugadores · 10 rondas)</span>
             <span id="bandle-player-req" style="font-size:0.84rem;font-weight:700;color:var(--text-secondary)">Faltan 2 jugadores</span>
           </div>
           <div class="bandle-cat-grid" id="bandle-cat-switch">
             <button type="button" class="bandle-cat-btn" data-bd-cat="stems_only"><strong>Solo Multitracks Reales (Stems)</strong><span id="bandle-count-stems"></span></button>
             <button type="button" class="bandle-cat-btn" data-bd-cat="all_playlists"><strong>Todas las Playlists (Filtro Automático + Stems)</strong><span id="bandle-count-all"></span></button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <span class="setting-label" style="margin:0">Rondas por partida (orden aleatorio)</span>
+            <div class="segmented" id="seg-bandle-rounds">
+              <button type="button" class="seg-btn" data-bd-rounds="5">5 Rápida</button>
+              <button type="button" class="seg-btn active" data-bd-rounds="10">10 Estándar</button>
+              <button type="button" class="seg-btn" data-bd-rounds="20">20 Maratón</button>
+            </div>
           </div>
           <div class="quiplash-rules-grid">
             <div class="quiplash-rule-pill"><strong>🥁 1200 → 🪘 1000</strong>Bombo 350Hz → Batería completa</div>
@@ -1910,8 +1918,16 @@
           const b = state.bandle || {};
           const meta = b.catalogMeta || {};
           const mode = (state.settings && state.settings.bandleCatalogMode) || b.catalogMode || 'stems_only';
+          const bdRounds = Number((state.settings && state.settings.bandleRounds) || b.totalRounds || 10);
+          const bdTitleEl = document.getElementById('bandle-lobby-title');
+          if (bdTitleEl) {
+            bdTitleEl.textContent = `Desbloquea la Pista (2 a 12 jugadores · ${bdRounds} rondas)`;
+          }
           document.querySelectorAll('#bandle-cat-switch .bandle-cat-btn').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.bdCat === mode);
+          });
+          document.querySelectorAll('#seg-bandle-rounds .seg-btn').forEach((btn) => {
+            btn.classList.toggle('active', Number(btn.dataset.bdRounds) === bdRounds);
           });
           document.getElementById('bandle-count-stems').textContent = ` ${meta.stemsCount || 0} canciones`;
           document.getElementById('bandle-count-all').textContent = ` ${meta.allCount || 0} canciones`;
@@ -2325,6 +2341,12 @@
       document.querySelectorAll('#bandle-cat-switch .bandle-cat-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           sendAction({ type: 'UPDATE_SETTINGS', bandleCatalogMode: btn.dataset.bdCat });
+        });
+      });
+
+      document.querySelectorAll('#seg-bandle-rounds .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', bandleRounds: Number(btn.dataset.bdRounds) });
         });
       });
 

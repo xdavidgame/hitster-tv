@@ -28,8 +28,8 @@ Plataforma multijugador local para **Smart TV** y **teléfonos móviles** (sin d
     6. **+ Voz al 70% (250 pts)**: entra `vocals` al 70%.
     7. **Master Completo (100 pts)**: mezcla original al 100%.
   - **Todas las Playlists (Filtro Automático + Stems)**: combina los multitracks reales con todo el catálogo de Hitster aplicando un grafo continuo de 7 buses paralelos con `BiquadFilterNode` y cancelación vocal *Mid-Side* sin reiniciar `currentTime` (~4.5s por etapa en previews de 30s).
-- **Consola en TV y autocompletado en móvil**: consola de 7 bloques iluminables en TV, avatares con candado verde 🔒 al acertar, buscador con autocompletado sobre todo el catálogo en el móvil y bloqueo solo por etapa si fallas.
-- **Descarga de stems (`scripts/fetch_stems.js`)**: descarga y normaliza con `ffmpeg` a MP3 ligero (96 kbps) canciones famosas reales desde Chorus Encore (con respaldo MUSDB18) en `public/stems/`, generando el índice `data/multitracks_catalog.json` (con soporte `--limit=N`).
+- **Consola en TV y autocompletado en móvil**: consola de 7 bloques iluminables en TV, avatares con candado verde 🔒 al acertar, selector de **5, 10 o 20 rondas** con orden aleatorio sin repetición entre partidas consecutivas, buscador con autocompletado sobre todo el catálogo en el móvil y bloqueo solo por etapa si fallas.
+- **Descarga de stems (`scripts/fetch_stems.js`)**: descarga y normaliza con `ffmpeg` a MP3 ligero (88–96 kbps) canciones famosas reales desde Chorus Encore (con respaldo MUSDB18) en `public/stems/`, generando el índice `data/multitracks_catalog.json` (con soporte `--add=N` y `--limit=N`).
 
 ## Estructura modular
 

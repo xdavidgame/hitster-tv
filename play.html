@@ -606,6 +606,14 @@
           <button type="button" class="target-pill-btn" data-bd-cat="stems_only">Solo Multitracks Reales (Stems)</button>
           <button type="button" class="target-pill-btn" data-bd-cat="all_playlists">Todas las Playlists (Filtro + Stems)</button>
         </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span class="field-label">Rondas por partida</span>
+          <div class="mobile-target-row" id="mobile-bandle-rounds">
+            <button type="button" class="target-pill-btn" data-bd-rounds="5">5 Rápida</button>
+            <button type="button" class="target-pill-btn active" data-bd-rounds="10">10 Estándar</button>
+            <button type="button" class="target-pill-btn" data-bd-rounds="20">20 Maratón</button>
+          </div>
+        </div>
         <p id="mobile-bandle-req" style="font-size:0.84rem;color:var(--text-secondary);line-height:1.4"></p>
       </div>
 
@@ -827,7 +835,9 @@
         if (isBandle) {
           const reqEl = document.getElementById('mobile-bandle-req');
           const mode = (state.settings && state.settings.bandleCatalogMode) || (state.bandle && state.bandle.catalogMode) || 'stems_only';
+          const bdRounds = Number((state.settings && state.settings.bandleRounds) || (state.bandle && state.bandle.totalRounds) || 10);
           document.querySelectorAll('#mobile-bandle-cats .target-pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.bdCat === mode));
+          document.querySelectorAll('#mobile-bandle-rounds .target-pill-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.bdRounds) === bdRounds));
           if (count < 2) {
             reqEl.textContent = `Faltan ${2 - count} jugador${2 - count === 1 ? '' : 'es'} más (mínimo 2, máximo 12).`;
             startBtn.disabled = true;
@@ -1337,6 +1347,12 @@
       document.querySelectorAll('#mobile-bandle-cats .target-pill-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           sendAction({ type: 'UPDATE_SETTINGS', bandleCatalogMode: btn.dataset.bdCat });
+        });
+      });
+
+      document.querySelectorAll('#mobile-bandle-rounds .target-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'UPDATE_SETTINGS', bandleRounds: Number(btn.dataset.bdRounds) });
         });
       });
 
