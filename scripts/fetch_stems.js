@@ -31,12 +31,47 @@ const FORCE = process.argv.includes('--force');
 const INCLUDE_MUSDB = process.argv.includes('--include-musdb');
 
 const CURATED_QUERIES = [
+  // 5 muestras ya existentes
   { artist: 'Queen', title: 'Bohemian Rhapsody', genre: 'Classic Rock', year: 1975 },
   { artist: 'Michael Jackson', title: 'Beat It', genre: 'Pop / 80s', year: 1982 },
   { artist: 'a-ha', title: 'Take on Me', genre: 'Synth-Pop / 80s', year: 1985 },
   { artist: 'Nirvana', title: 'Smells Like Teen Spirit', genre: 'Grunge / 90s', year: 1991 },
   { artist: 'Coldplay', title: 'Viva la Vida', genre: 'Pop Rock / 2000s', year: 2008 },
+
+  // Lista prioritaria: 80s & Pop-Rock
+  { artist: 'Michael Jackson', title: 'Billie Jean', genre: 'Pop / 80s', year: 1982 },
+  { artist: 'Michael Jackson', title: 'Smooth Criminal', genre: 'Pop / 80s', year: 1987 },
   { artist: 'Queen', title: 'Another One Bites the Dust', genre: 'Classic Rock', year: 1980 },
+  { artist: 'Queen', title: "Don't Stop Me Now", genre: 'Classic Rock', year: 1978 },
+  { artist: 'ABBA', title: 'Gimme! Gimme! Gimme!', genre: 'Disco / Pop', year: 1979 },
+  { artist: 'Madonna', title: 'Hung Up', genre: 'Dance-Pop', year: 2005 },
+  { artist: 'Madonna', title: 'Like a Prayer', genre: 'Pop / 80s', year: 1989 },
+  { artist: 'Roxette', title: 'Listen to Your Heart', genre: 'Pop Rock / 80s', year: 1988 },
+  { artist: 'Toto', title: 'Africa', genre: 'Pop Rock / 80s', year: 1982 },
+
+  // Lista prioritaria: EDM & Dance
+  { artist: 'Daft Punk', title: 'Get Lucky', genre: 'Electronic / Disco', year: 2013 },
+  { artist: 'Daft Punk', title: 'Around the World', genre: 'Electronic / House', year: 1997 },
+  { artist: 'Daft Punk', title: 'One More Time', genre: 'Electronic / House', year: 2000 },
+  { artist: 'Avicii', title: 'Levels', genre: 'EDM / Dance', year: 2011 },
+  { artist: 'Avicii', title: 'Wake Me Up', genre: 'EDM / Dance', year: 2013 },
+  { artist: 'Calvin Harris', title: 'Summer', genre: 'EDM / Dance', year: 2014 },
+  { artist: 'Calvin Harris', title: 'Feel So Close', genre: 'EDM / Dance', year: 2011 },
+  { artist: 'Swedish House Mafia', title: "Don't You Worry Child", genre: 'EDM / Dance', year: 2012 },
+
+  // Lista prioritaria: Pop & Modernos
+  { artist: 'The Weeknd', title: 'Blinding Lights', genre: 'Synth-Pop', year: 2019 },
+  { artist: 'The Weeknd', title: 'Starboy', genre: 'Pop / R&B', year: 2016 },
+  { artist: 'Katy Perry', title: 'California Gurls', genre: 'Pop', year: 2010 },
+  { artist: 'Katy Perry', title: 'Firework', genre: 'Pop', year: 2010 },
+  { artist: 'Rihanna', title: "Don't Stop the Music", genre: 'Dance-Pop', year: 2007 },
+  { artist: 'Rihanna', title: 'Umbrella', genre: 'Pop / R&B', year: 2007 },
+  { artist: 'Lady Gaga', title: 'Bad Romance', genre: 'Electropop / Dance', year: 2009 },
+  { artist: 'Mark Ronson', title: 'Uptown Funk', genre: 'Funk / Pop', year: 2014 },
+  { artist: 'Bruno Mars', title: '24K Magic', genre: 'Funk / Pop', year: 2016 },
+  { artist: 'Flo Rida', title: 'Good Feeling', genre: 'Hip-Hop / Dance', year: 2011 },
+
+  // Respaldo de éxitos verificados en Enchor para completar 30 canciones
   { artist: 'Queen', title: 'Under Pressure', genre: 'Classic Rock', year: 1981 },
   { artist: 'Tears for Fears', title: 'Everybody Wants to Rule the World', genre: 'Synth-Pop / 80s', year: 1985 },
   { artist: 'Bon Jovi', title: "Livin' on a Prayer", genre: 'Rock / 80s', year: 1986 },
@@ -51,12 +86,9 @@ const CURATED_QUERIES = [
   { artist: 'The Killers', title: 'Mr. Brightside', genre: 'Indie Rock / 2000s', year: 2003 },
   { artist: 'Gorillaz', title: 'Feel Good Inc.', genre: 'Electronic / Alternative', year: 2005 },
   { artist: 'Lady Gaga', title: 'Poker Face', genre: 'Electropop / Dance', year: 2008 },
-  { artist: 'Lady Gaga', title: 'Bad Romance', genre: 'Electropop / Dance', year: 2009 },
-  { artist: 'Mark Ronson', title: 'Uptown Funk', genre: 'Funk / Pop', year: 2014 },
   { artist: 'Bruno Mars', title: 'Grenade', genre: 'Pop', year: 2010 },
   { artist: 'The White Stripes', title: 'Seven Nation Army', genre: 'Garage Rock', year: 2003 },
-  { artist: 'Green Day', title: 'Basket Case', genre: 'Punk Rock / 90s', year: 1994 },
-  { artist: 'Daft Punk', title: 'Get Lucky', genre: 'Electronic / Disco', year: 2013 }
+  { artist: 'Green Day', title: 'Basket Case', genre: 'Punk Rock / 90s', year: 1994 }
 ];
 
 const AUDIO_EXT_RE = /\.(opus|ogg|mp3|wav|flac|m4a)$/i;
@@ -229,6 +261,16 @@ function chooseHighlightStartSec(drumsTempFiles, previewStartMs, songLengthMs) {
 }
 
 function convertStemGroupToMp3(inputFiles, startSec, clipDuration, outMp3Path) {
+  if (!inputFiles || inputFiles.length === 0) {
+    const res = runFfmpeg(
+      ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', String(clipDuration), '-b:a', '96k', '-c:a', 'libmp3lame', outMp3Path],
+      true
+    );
+    if (!res.ok) {
+      throw new Error(`ffmpeg silent fallback failed for ${path.basename(outMp3Path)}`);
+    }
+    return;
+  }
   const args = [];
   for (const f of inputFiles) {
     args.push('-ss', String(startSec), '-t', String(clipDuration), '-i', f);
@@ -278,7 +320,10 @@ async function searchBestEnchorChart(query) {
     return rank(b) - rank(a);
   });
 
-  for (const item of sorted.slice(0, 6)) {
+  let best = null;
+  let bestScore = -1;
+
+  for (const item of sorted.slice(0, 8)) {
     if (/\[cover\]/i.test(item.name || '')) continue;
     const hdrRes = await fetch(`https://files.enchor.us/${item.md5}.sng`, {
       headers: { Range: 'bytes=0-16383' }
@@ -289,10 +334,15 @@ async function searchBestEnchorChart(query) {
     if (!parsed) continue;
     const stems = classifySngStems(parsed.files);
     if (stems) {
-      return { item, stems };
+      const stemCount =
+        stems.drums.length + stems.bass.length + stems.other.length + stems.vocals.length;
+      if (stemCount > bestScore) {
+        best = { item, stems };
+        bestScore = stemCount;
+      }
     }
   }
-  return null;
+  return best;
 }
 
 async function downloadAndExtractEnchorTrack(query, candidate) {

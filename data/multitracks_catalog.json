@@ -1,9 +1,77 @@
 {
-  "generatedAt": "2026-12-13T02:12:52.317Z",
-  "totalTracks": 5,
+  "generatedAt": "2026-12-13T02:33:01.359Z",
+  "totalTracks": 28,
   "tracks": [
     {
       "id": "mt_01",
+      "title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+      "artist": "ABBA",
+      "year": 1979,
+      "genre": "Pop",
+      "folder": "ABBA - Gimme! Gimme! Gimme! (A Man After Midnight)",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/ABBA%20-%20Gimme!%20Gimme!%20Gimme!%20(A%20Man%20After%20Midnight)/cover.jpg",
+      "stems": {
+        "drums": "/stems/ABBA%20-%20Gimme!%20Gimme!%20Gimme!%20(A%20Man%20After%20Midnight)/drums.mp3",
+        "bass": "/stems/ABBA%20-%20Gimme!%20Gimme!%20Gimme!%20(A%20Man%20After%20Midnight)/bass.mp3",
+        "other": "/stems/ABBA%20-%20Gimme!%20Gimme!%20Gimme!%20(A%20Man%20After%20Midnight)/other.mp3",
+        "vocals": "/stems/ABBA%20-%20Gimme!%20Gimme!%20Gimme!%20(A%20Man%20After%20Midnight)/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_02",
+      "title": "Livin' on a Prayer",
+      "artist": "Bon Jovi",
+      "year": 1986,
+      "genre": "Hard Rock",
+      "folder": "Bon Jovi - Livin' on a Prayer",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Bon%20Jovi%20-%20Livin'%20on%20a%20Prayer/cover.jpg",
+      "stems": {
+        "drums": "/stems/Bon%20Jovi%20-%20Livin'%20on%20a%20Prayer/drums.mp3",
+        "bass": "/stems/Bon%20Jovi%20-%20Livin'%20on%20a%20Prayer/bass.mp3",
+        "other": "/stems/Bon%20Jovi%20-%20Livin'%20on%20a%20Prayer/other.mp3",
+        "vocals": "/stems/Bon%20Jovi%20-%20Livin'%20on%20a%20Prayer/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_03",
+      "title": "Grenade",
+      "artist": "Bruno Mars",
+      "year": 2010,
+      "genre": "Pop/Rock",
+      "folder": "Bruno Mars - Grenade",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Bruno%20Mars%20-%20Grenade/cover.jpg",
+      "stems": {
+        "drums": "/stems/Bruno%20Mars%20-%20Grenade/drums.mp3",
+        "bass": "/stems/Bruno%20Mars%20-%20Grenade/bass.mp3",
+        "other": "/stems/Bruno%20Mars%20-%20Grenade/other.mp3",
+        "vocals": "/stems/Bruno%20Mars%20-%20Grenade/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_04",
+      "title": "Clocks",
+      "artist": "Coldplay",
+      "year": 2002,
+      "genre": "Alternative Rock",
+      "folder": "Coldplay - Clocks",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Coldplay%20-%20Clocks/cover.jpg",
+      "stems": {
+        "drums": "/stems/Coldplay%20-%20Clocks/drums.mp3",
+        "bass": "/stems/Coldplay%20-%20Clocks/bass.mp3",
+        "other": "/stems/Coldplay%20-%20Clocks/other.mp3",
+        "vocals": "/stems/Coldplay%20-%20Clocks/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_05",
       "title": "Viva la Vida",
       "artist": "Coldplay",
       "year": 2008,
@@ -20,7 +88,143 @@
       }
     },
     {
-      "id": "mt_02",
+      "id": "mt_06",
+      "title": "Dreams",
+      "artist": "Fleetwood Mac",
+      "year": 1977,
+      "genre": "Classic Rock",
+      "folder": "Fleetwood Mac - Dreams",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Fleetwood%20Mac%20-%20Dreams/cover.jpg",
+      "stems": {
+        "drums": "/stems/Fleetwood%20Mac%20-%20Dreams/drums.mp3",
+        "bass": "/stems/Fleetwood%20Mac%20-%20Dreams/bass.mp3",
+        "other": "/stems/Fleetwood%20Mac%20-%20Dreams/other.mp3",
+        "vocals": "/stems/Fleetwood%20Mac%20-%20Dreams/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_07",
+      "title": "Low (Travis Barker Remix)",
+      "artist": "Flo Rida ft. T-Pain",
+      "year": 2007,
+      "genre": "Pop Rap",
+      "folder": "Flo Rida ft. T-Pain - Low (Travis Barker Remix)",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Flo%20Rida%20ft.%20T-Pain%20-%20Low%20(Travis%20Barker%20Remix)/cover.jpg",
+      "stems": {
+        "drums": "/stems/Flo%20Rida%20ft.%20T-Pain%20-%20Low%20(Travis%20Barker%20Remix)/drums.mp3",
+        "bass": "/stems/Flo%20Rida%20ft.%20T-Pain%20-%20Low%20(Travis%20Barker%20Remix)/bass.mp3",
+        "other": "/stems/Flo%20Rida%20ft.%20T-Pain%20-%20Low%20(Travis%20Barker%20Remix)/other.mp3",
+        "vocals": "/stems/Flo%20Rida%20ft.%20T-Pain%20-%20Low%20(Travis%20Barker%20Remix)/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_08",
+      "title": "Feel Good Inc.",
+      "artist": "Gorillaz",
+      "year": 2005,
+      "genre": "Alternative",
+      "folder": "Gorillaz - Feel Good Inc.",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Gorillaz%20-%20Feel%20Good%20Inc./cover.jpg",
+      "stems": {
+        "drums": "/stems/Gorillaz%20-%20Feel%20Good%20Inc./drums.mp3",
+        "bass": "/stems/Gorillaz%20-%20Feel%20Good%20Inc./bass.mp3",
+        "other": "/stems/Gorillaz%20-%20Feel%20Good%20Inc./other.mp3",
+        "vocals": "/stems/Gorillaz%20-%20Feel%20Good%20Inc./vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_09",
+      "title": "Basket Case",
+      "artist": "Green Day",
+      "year": 1994,
+      "genre": "Punk Rock",
+      "folder": "Green Day - Basket Case",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Green%20Day%20-%20Basket%20Case/cover.jpg",
+      "stems": {
+        "drums": "/stems/Green%20Day%20-%20Basket%20Case/drums.mp3",
+        "bass": "/stems/Green%20Day%20-%20Basket%20Case/bass.mp3",
+        "other": "/stems/Green%20Day%20-%20Basket%20Case/other.mp3",
+        "vocals": "/stems/Green%20Day%20-%20Basket%20Case/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_10",
+      "title": "Bad Romance",
+      "artist": "Lady Gaga",
+      "year": 2009,
+      "genre": "Pop Rock",
+      "folder": "Lady Gaga - Bad Romance",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lady%20Gaga%20-%20Bad%20Romance/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lady%20Gaga%20-%20Bad%20Romance/drums.mp3",
+        "bass": "/stems/Lady%20Gaga%20-%20Bad%20Romance/bass.mp3",
+        "other": "/stems/Lady%20Gaga%20-%20Bad%20Romance/other.mp3",
+        "vocals": "/stems/Lady%20Gaga%20-%20Bad%20Romance/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_11",
+      "title": "Poker Face",
+      "artist": "Lady Gaga",
+      "year": 2009,
+      "genre": "Pop Rock",
+      "folder": "Lady Gaga - Poker Face",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Lady%20Gaga%20-%20Poker%20Face/cover.jpg",
+      "stems": {
+        "drums": "/stems/Lady%20Gaga%20-%20Poker%20Face/drums.mp3",
+        "bass": "/stems/Lady%20Gaga%20-%20Poker%20Face/bass.mp3",
+        "other": "/stems/Lady%20Gaga%20-%20Poker%20Face/other.mp3",
+        "vocals": "/stems/Lady%20Gaga%20-%20Poker%20Face/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_12",
+      "title": "In the End",
+      "artist": "Linkin Park",
+      "year": 2000,
+      "genre": "Nu-Metal",
+      "folder": "Linkin Park - In the End",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Linkin%20Park%20-%20In%20the%20End/cover.jpg",
+      "stems": {
+        "drums": "/stems/Linkin%20Park%20-%20In%20the%20End/drums.mp3",
+        "bass": "/stems/Linkin%20Park%20-%20In%20the%20End/bass.mp3",
+        "other": "/stems/Linkin%20Park%20-%20In%20the%20End/other.mp3",
+        "vocals": "/stems/Linkin%20Park%20-%20In%20the%20End/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_13",
+      "title": "Uptown Funk (feat. Bruno Mars)",
+      "artist": "Mark Ronson",
+      "year": 2015,
+      "genre": "R&B/Soul/Funk",
+      "folder": "Mark Ronson - Uptown Funk (feat. Bruno Mars)",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Mark%20Ronson%20-%20Uptown%20Funk%20(feat.%20Bruno%20Mars)/cover.jpg",
+      "stems": {
+        "drums": "/stems/Mark%20Ronson%20-%20Uptown%20Funk%20(feat.%20Bruno%20Mars)/drums.mp3",
+        "bass": "/stems/Mark%20Ronson%20-%20Uptown%20Funk%20(feat.%20Bruno%20Mars)/bass.mp3",
+        "other": "/stems/Mark%20Ronson%20-%20Uptown%20Funk%20(feat.%20Bruno%20Mars)/other.mp3",
+        "vocals": "/stems/Mark%20Ronson%20-%20Uptown%20Funk%20(feat.%20Bruno%20Mars)/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_14",
       "title": "Beat It",
       "artist": "Michael Jackson",
       "year": 1983,
@@ -37,7 +241,7 @@
       }
     },
     {
-      "id": "mt_03",
+      "id": "mt_15",
       "title": "Smells Like Teen Spirit",
       "artist": "Nirvana",
       "year": 1991,
@@ -54,7 +258,58 @@
       }
     },
     {
-      "id": "mt_04",
+      "id": "mt_16",
+      "title": "Wonderwall",
+      "artist": "Oasis",
+      "year": 1995,
+      "genre": "Rock",
+      "folder": "Oasis - Wonderwall",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Oasis%20-%20Wonderwall/cover.jpg",
+      "stems": {
+        "drums": "/stems/Oasis%20-%20Wonderwall/drums.mp3",
+        "bass": "/stems/Oasis%20-%20Wonderwall/bass.mp3",
+        "other": "/stems/Oasis%20-%20Wonderwall/other.mp3",
+        "vocals": "/stems/Oasis%20-%20Wonderwall/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_17",
+      "title": "Under Pressure",
+      "artist": "Queen & David Bowie",
+      "year": 2002,
+      "genre": "Rock",
+      "folder": "Queen & David Bowie - Under Pressure",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/drums.mp3",
+        "bass": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/bass.mp3",
+        "other": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/other.mp3",
+        "vocals": "/stems/Queen%20%26%20David%20Bowie%20-%20Under%20Pressure/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_18",
+      "title": "Another One Bites the Dust",
+      "artist": "Queen",
+      "year": 1980,
+      "genre": "Classic Rock",
+      "folder": "Queen - Another One Bites the Dust",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20Another%20One%20Bites%20the%20Dust/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20Another%20One%20Bites%20the%20Dust/drums.mp3",
+        "bass": "/stems/Queen%20-%20Another%20One%20Bites%20the%20Dust/bass.mp3",
+        "other": "/stems/Queen%20-%20Another%20One%20Bites%20the%20Dust/other.mp3",
+        "vocals": "/stems/Queen%20-%20Another%20One%20Bites%20the%20Dust/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_19",
       "title": "Bohemian Rhapsody",
       "artist": "Queen",
       "year": 1975,
@@ -71,7 +326,143 @@
       }
     },
     {
-      "id": "mt_05",
+      "id": "mt_20",
+      "title": "Don't Stop Me Now",
+      "artist": "Queen",
+      "year": 1978,
+      "genre": "Classic Rock",
+      "folder": "Queen - Don't Stop Me Now",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Queen%20-%20Don't%20Stop%20Me%20Now/cover.jpg",
+      "stems": {
+        "drums": "/stems/Queen%20-%20Don't%20Stop%20Me%20Now/drums.mp3",
+        "bass": "/stems/Queen%20-%20Don't%20Stop%20Me%20Now/bass.mp3",
+        "other": "/stems/Queen%20-%20Don't%20Stop%20Me%20Now/other.mp3",
+        "vocals": "/stems/Queen%20-%20Don't%20Stop%20Me%20Now/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_21",
+      "title": "Creep",
+      "artist": "Radiohead",
+      "year": 1993,
+      "genre": "Alternative",
+      "folder": "Radiohead - Creep",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Radiohead%20-%20Creep/cover.jpg",
+      "stems": {
+        "drums": "/stems/Radiohead%20-%20Creep/drums.mp3",
+        "bass": "/stems/Radiohead%20-%20Creep/bass.mp3",
+        "other": "/stems/Radiohead%20-%20Creep/other.mp3",
+        "vocals": "/stems/Radiohead%20-%20Creep/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_22",
+      "title": "Californication",
+      "artist": "Red Hot Chili Peppers",
+      "year": 1999,
+      "genre": "Alternative",
+      "folder": "Red Hot Chili Peppers - Californication",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Red%20Hot%20Chili%20Peppers%20-%20Californication/cover.jpg",
+      "stems": {
+        "drums": "/stems/Red%20Hot%20Chili%20Peppers%20-%20Californication/drums.mp3",
+        "bass": "/stems/Red%20Hot%20Chili%20Peppers%20-%20Californication/bass.mp3",
+        "other": "/stems/Red%20Hot%20Chili%20Peppers%20-%20Californication/other.mp3",
+        "vocals": "/stems/Red%20Hot%20Chili%20Peppers%20-%20Californication/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_23",
+      "title": "Everybody Wants to Rule the World",
+      "artist": "Tears for Fears",
+      "year": 1985,
+      "genre": "Pop-Rock",
+      "folder": "Tears for Fears - Everybody Wants to Rule the World",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/Tears%20for%20Fears%20-%20Everybody%20Wants%20to%20Rule%20the%20World/cover.jpg",
+      "stems": {
+        "drums": "/stems/Tears%20for%20Fears%20-%20Everybody%20Wants%20to%20Rule%20the%20World/drums.mp3",
+        "bass": "/stems/Tears%20for%20Fears%20-%20Everybody%20Wants%20to%20Rule%20the%20World/bass.mp3",
+        "other": "/stems/Tears%20for%20Fears%20-%20Everybody%20Wants%20to%20Rule%20the%20World/other.mp3",
+        "vocals": "/stems/Tears%20for%20Fears%20-%20Everybody%20Wants%20to%20Rule%20the%20World/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_24",
+      "title": "Stayin' Alive",
+      "artist": "The Bee Gees",
+      "year": 1977,
+      "genre": "Disco/Pop",
+      "folder": "The Bee Gees - Stayin' Alive",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/The%20Bee%20Gees%20-%20Stayin'%20Alive/cover.jpg",
+      "stems": {
+        "drums": "/stems/The%20Bee%20Gees%20-%20Stayin'%20Alive/drums.mp3",
+        "bass": "/stems/The%20Bee%20Gees%20-%20Stayin'%20Alive/bass.mp3",
+        "other": "/stems/The%20Bee%20Gees%20-%20Stayin'%20Alive/other.mp3",
+        "vocals": "/stems/The%20Bee%20Gees%20-%20Stayin'%20Alive/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_25",
+      "title": "Mr. Brightside",
+      "artist": "The Killers",
+      "year": 2004,
+      "genre": "New Wave",
+      "folder": "The Killers - Mr. Brightside",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/The%20Killers%20-%20Mr.%20Brightside/cover.jpg",
+      "stems": {
+        "drums": "/stems/The%20Killers%20-%20Mr.%20Brightside/drums.mp3",
+        "bass": "/stems/The%20Killers%20-%20Mr.%20Brightside/bass.mp3",
+        "other": "/stems/The%20Killers%20-%20Mr.%20Brightside/other.mp3",
+        "vocals": "/stems/The%20Killers%20-%20Mr.%20Brightside/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_26",
+      "title": "Every Breath You Take",
+      "artist": "The Police",
+      "year": 1983,
+      "genre": "Pop/Rock",
+      "folder": "The Police - Every Breath You Take",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/The%20Police%20-%20Every%20Breath%20You%20Take/cover.jpg",
+      "stems": {
+        "drums": "/stems/The%20Police%20-%20Every%20Breath%20You%20Take/drums.mp3",
+        "bass": "/stems/The%20Police%20-%20Every%20Breath%20You%20Take/bass.mp3",
+        "other": "/stems/The%20Police%20-%20Every%20Breath%20You%20Take/other.mp3",
+        "vocals": "/stems/The%20Police%20-%20Every%20Breath%20You%20Take/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_27",
+      "title": "Seven Nation Army",
+      "artist": "The White Stripes",
+      "year": 2003,
+      "genre": "Blues Rock",
+      "folder": "The White Stripes - Seven Nation Army",
+      "durationSec": 55,
+      "source": "enchor",
+      "coverUrl": "/stems/The%20White%20Stripes%20-%20Seven%20Nation%20Army/cover.jpg",
+      "stems": {
+        "drums": "/stems/The%20White%20Stripes%20-%20Seven%20Nation%20Army/drums.mp3",
+        "bass": "/stems/The%20White%20Stripes%20-%20Seven%20Nation%20Army/bass.mp3",
+        "other": "/stems/The%20White%20Stripes%20-%20Seven%20Nation%20Army/other.mp3",
+        "vocals": "/stems/The%20White%20Stripes%20-%20Seven%20Nation%20Army/vocals.mp3"
+      }
+    },
+    {
+      "id": "mt_28",
       "title": "Take on Me",
       "artist": "a-ha",
       "year": 1985,
