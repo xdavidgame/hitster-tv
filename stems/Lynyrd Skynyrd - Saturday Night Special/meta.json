@@ -1,0 +1,12 @@
+{
+  "title": "Saturday Night Special",
+  "artist": "Lynyrd Skynyrd",
+  "year": 1975,
+  "genre": "Southern Rock",
+  "folder": "Lynyrd Skynyrd - Saturday Night Special",
+  "durationSec": 55,
+  "highlightStartSec": 15,
+  "hasSeparateKeys": true,
+  "source": "enchor",
+  "hasCover": true
+}
