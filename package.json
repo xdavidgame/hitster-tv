@@ -4,8 +4,10 @@
   "description": "Juego musical multijugador para Smart TV y móviles inspirado en Hitster",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "prestart": "node scripts/ensure_stems.js",
+    "start": "node scripts/ensure_stems.js && node server.js",
+    "dev": "node server.js",
+    "fetch-stems": "node scripts/fetch_stems.js"
   },
   "engines": {
     "node": ">=18.0.0"

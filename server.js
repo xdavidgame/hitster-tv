@@ -9,6 +9,7 @@ const QR = require('./qr');
 const hitster = require('./games/hitster');
 const quiplash = require('./games/quiplash');
 const bandle = require('./games/bandle');
+const { ensureStems } = require('./scripts/ensure_stems');
 
 const GAMES = {
   hitster,
@@ -708,4 +709,15 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🎉 Party TV Pack listo! (Hitster ${meta.totalSongs} éxitos + Completa la Frase + Desbloquea la Pista ${bdCounts.stemsCount} stems)`);
   console.log(`   📺 Pantalla TV:    http://localhost:${PORT}/tv`);
   console.log(`   📱 Móviles (LAN):  http://${lanIp}:${PORT}/play\n`);
+
+  if (bdCounts.stemsCount < 100) {
+    ensureStems().then((res) => {
+      if (res && res.downloaded) {
+        bandle.invalidateCatalogCache();
+        const updatedCounts = bandle.getCatalogCounts();
+        console.log(`🎚️  Catálogo Bandle actualizado en caliente: ${updatedCounts.stemsCount} stems disponibles.`);
+        rooms.forEach((r) => broadcastRoom(r));
+      }
+    });
+  }
 });

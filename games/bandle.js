@@ -94,6 +94,11 @@ function loadMultitracksCatalog() {
   }
 }
 
+function invalidateCatalogCache() {
+  cachedCatalogMtimeMs = -1;
+  cachedCatalogTracks = [];
+}
+
 function getPoolForMode(catalogMode) {
   const realStems = loadMultitracksCatalog().map((t) => ({
     ...t,
@@ -974,5 +979,6 @@ module.exports = {
   handleAudioProxyRequest,
   getCatalogCounts,
   loadMultitracksCatalog,
+  invalidateCatalogCache,
   getPoolForMode
 };

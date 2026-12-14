@@ -42,20 +42,17 @@ Plataforma multijugador local para **Smart TV** y **teléfonos móviles** (sin d
 - `games/bandle.js`: Motor multijugador y rutas `/api/bandle/{catalog,stem,audio}` de Desbloquea la Pista.
 - `games/bandle-audio.js`: Motor híbrido Web Audio API (stems sincronizados + grafo de filtros en vivo).
 - `games/bandle-tv.js` / `games/bandle-play.js`: Vistas de TV y móvil para Desbloquea la Pista.
-- `scripts/fetch_stems.js` / `data/multitracks_catalog.json`: Descargador de stems reales a 96 kbps y catálogo generado.
+- `scripts/ensure_stems.js`: Hidratador de arranque en streaming para despliegues efímeros (Render); descarga y descomprime el `.tar.gz` del GitHub Release (`v1.0-stems`) si faltan pistas en `public/stems/`, sin requerir `ffmpeg`.
+- `scripts/fetch_stems.js` / `data/multitracks_catalog.json`: Descargador de stems reales a 88–96 kbps y catálogo de 128 canciones multitrack.
 - `tv.html` / `play.html`: Vistas principales con selector de modo de juego en el Lobby.
 - `qr.js` / `songs.js`: Generador SVG de códigos QR y catálogo musical.
 
-## Uso rápido
+## Uso rápido y despliegue en Render
 
 ```bash
-# Opcional: regenerar o ampliar los stems de muestra (por defecto 5 pistas famosas a 96 kbps)
-node scripts/fetch_stems.js
-
-# Iniciar el servidor
-node server.js
+# Arranca el servidor hidratando automáticamente las 128 canciones en despliegues limpios (Render)
+npm start
 ```
 
-1. Abre `http://localhost:3000/tv` en la TV o pantalla principal.
-2. Escanea el código QR con los móviles conectados a la misma red Wi-Fi (`http://<IP-LOCAL>:3000/play`).
-3. Elige **Hitster Musical**, **Completa la Frase** o **Desbloquea la Pista** en el Lobby e inicia la partida.
+- **Local / LAN**: abre `http://localhost:3000/tv` en la TV, escanea el QR con los móviles (`http://<IP-LOCAL>:3000/play`) y elige **Hitster Musical**, **Completa la Frase** o **Desbloquea la Pista**.
+- **Render (sistema de archivos efímero)**: `npm start` ejecuta `scripts/ensure_stems.js`, que verifica si existen ≥100 pistas en `public/stems/` y, de no existir, descarga en streaming el archivo `.tar.gz` completo desde el GitHub Release `v1.0-stems` (configurable vía `STEMS_PACK_URL`). Si se arranca con `node server.js` directo, el servidor abre el puerto de inmediato y completa la descarga en segundo plano.
