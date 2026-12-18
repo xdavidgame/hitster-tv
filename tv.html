@@ -1201,6 +1201,129 @@
       color: var(--text-secondary);
     }
 
+    .bandle-filters-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .bandle-count-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .bandle-count-banner.is-empty {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .bandle-filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bandle-filter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bandle-year-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bandle-year-select {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 10px;
+      color: var(--text-primary);
+      padding: 8px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bandle-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bandle-preset-btn {
+      appearance: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .bandle-preset-btn.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .bandle-genres-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .bandle-genre-chip {
+      appearance: none;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--line-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .bandle-genre-chip.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: var(--text-primary);
+    }
+
+    .bandle-genre-chip.is-empty {
+      opacity: 0.45;
+    }
+
     @media (max-width: 1120px) {
       .lobby-grid {
         grid-template-columns: 1fr;
@@ -1357,6 +1480,43 @@
             <button type="button" class="bandle-cat-btn" data-bd-cat="stems_only"><strong>Solo Multitracks Reales (Stems)</strong><span id="bandle-count-stems"></span></button>
             <button type="button" class="bandle-cat-btn" data-bd-cat="all_playlists"><strong>Todas las Playlists (Filtro Automático + Stems)</strong><span id="bandle-count-all"></span></button>
           </div>
+          <div class="bandle-count-banner" id="tv-bandle-filtered-count">
+            <span>🎵 128 canciones disponibles con los filtros actuales</span>
+            <span id="tv-bandle-filtered-detail" style="font-size:0.78rem;opacity:0.9"></span>
+          </div>
+          <div class="bandle-filters-box">
+            <div class="bandle-filter-row">
+              <div class="bandle-filter-head">
+                <span class="setting-label" style="margin:0">Rango de años</span>
+                <div class="bandle-presets-row" id="tv-bandle-year-presets">
+                  <button type="button" class="bandle-preset-btn active" data-bd-ymin="" data-bd-ymax="">Todos</button>
+                  <button type="button" class="bandle-preset-btn" data-bd-ymin="1960" data-bd-ymax="1979">60s–70s</button>
+                  <button type="button" class="bandle-preset-btn" data-bd-ymin="1980" data-bd-ymax="1989">80s</button>
+                  <button type="button" class="bandle-preset-btn" data-bd-ymin="1990" data-bd-ymax="1999">90s</button>
+                  <button type="button" class="bandle-preset-btn" data-bd-ymin="2000" data-bd-ymax="2009">2000s</button>
+                  <button type="button" class="bandle-preset-btn" data-bd-ymin="2010" data-bd-ymax="">2010+</button>
+                </div>
+              </div>
+              <div class="bandle-year-controls">
+                <label style="font-size:0.8rem;color:var(--text-secondary);font-weight:700">
+                  Desde
+                  <select class="bandle-year-select" id="tv-bandle-year-min"></select>
+                </label>
+                <span style="color:var(--text-muted);font-weight:700">—</span>
+                <label style="font-size:0.8rem;color:var(--text-secondary);font-weight:700">
+                  Hasta
+                  <select class="bandle-year-select" id="tv-bandle-year-max"></select>
+                </label>
+              </div>
+            </div>
+            <div class="bandle-filter-row">
+              <div class="bandle-filter-head">
+                <span class="setting-label" style="margin:0">Géneros (selección múltiple)</span>
+                <button type="button" class="bandle-preset-btn active" id="btn-tv-bandle-all-genres">Todos</button>
+              </div>
+              <div class="bandle-genres-grid" id="tv-bandle-genres-grid"></div>
+            </div>
+          </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <span class="setting-label" style="margin:0">Rondas por partida (orden aleatorio)</span>
             <div class="segmented" id="seg-bandle-rounds">
@@ -1369,7 +1529,7 @@
             <div class="quiplash-rule-pill"><strong>🥁 1200 → 🪘 1000</strong>Bombo 350Hz → Batería completa</div>
             <div class="quiplash-rule-pill"><strong>🎸 800 → 🎹 600</strong>+ Bajo → + Acompañamiento</div>
             <div class="quiplash-rule-pill"><strong>⚡ 400 pts</strong>+ Riff / Sinte líder (sin voz)</div>
-            <div class="quiplash-rule-pill"><strong>🎤 250 → 🔥 100</strong>+ Voz al 70% → Master 100%</div>
+            <div class="quiplash-rule-pill"><strong>🔥 200 pts</strong>Master Completo 100% (con voz)</div>
           </div>
         </div>
 
@@ -1885,6 +2045,8 @@
         });
       }
 
+      let lastTvBandleBoundsKey = '';
+
       function renderLobby(state) {
         const isQuiplash = state.gameMode === 'quiplash';
         const isBandle = state.gameMode === 'bandle';
@@ -1899,7 +2061,7 @@
         document.getElementById('hitster-target-wrap').classList.toggle('hidden', isQuiplash || isBandle);
         document.getElementById('hitster-expansions-wrap').classList.toggle('hidden', isQuiplash || isBandle);
         document.getElementById('quiplash-lobby-info').classList.toggle('hidden', !isQuiplash);
-        document.getElementById('active-pool-badge').classList.toggle('hidden', isQuiplash || isBandle);
+        document.getElementById('active-pool-badge').classList.toggle('hidden', isQuiplash);
 
         const heroTitle = document.getElementById('lobby-hero-title');
         const heroDesc = document.getElementById('lobby-hero-desc');
@@ -1909,19 +2071,32 @@
 
         if (isBandle) {
           heroTitle.textContent = 'Desbloquea la Pista';
-          heroDesc.textContent = 'La canción se arma en 7 capas: bombo, batería, bajo, acompañamiento, riff líder, voz y master. ¡Adivínala antes para sumar más!';
+          heroDesc.textContent = 'La canción se arma en 6 capas: bombo, batería, bajo, acompañamiento, riff líder y master. ¡Adivínala antes para sumar más!';
           stepsEl.innerHTML = `
             <li><span class="step-num">1</span><span>Escanea el QR (de <strong>2 a 12 jugadores</strong>).</span></li>
-            <li><span class="step-num">2</span><span>Cada capa nueva baja los puntos: 1200 → 1000 → 800 → 600 → 400 → 250 → 100.</span></li>
+            <li><span class="step-num">2</span><span>Cada capa nueva baja los puntos: 1200 → 1000 → 800 → 600 → 400 → 200.</span></li>
             <li><span class="step-num">3</span><span>Busca la canción en tu móvil. Si fallas, quedas bloqueado hasta la siguiente capa.</span></li>
           `;
           const b = state.bandle || {};
           const meta = b.catalogMeta || {};
           const mode = (state.settings && state.settings.bandleCatalogMode) || b.catalogMode || 'stems_only';
           const bdRounds = Number((state.settings && state.settings.bandleRounds) || b.totalRounds || 10);
+          const filters = b.filters || {};
+          const bounds = filters.yearBounds || { min: 1967, max: 2023 };
+          const yearMin = filters.yearMin != null ? Number(filters.yearMin) : bounds.min;
+          const yearMax = filters.yearMax != null ? Number(filters.yearMax) : bounds.max;
+          const filteredCount =
+            filters.filteredCount != null
+              ? Number(filters.filteredCount)
+              : mode === 'stems_only'
+                ? meta.stemsCount || 0
+                : meta.allCount || 0;
+          const totalInMode = filters.totalInMode != null ? Number(filters.totalInMode) : filteredCount;
+
           const bdTitleEl = document.getElementById('bandle-lobby-title');
           if (bdTitleEl) {
-            bdTitleEl.textContent = `Desbloquea la Pista (2 a 12 jugadores · ${bdRounds} rondas)`;
+            const effRounds = filteredCount > 0 ? Math.min(bdRounds, filteredCount) : bdRounds;
+            bdTitleEl.textContent = `Desbloquea la Pista (2 a 12 jugadores · ${effRounds} rondas)`;
           }
           document.querySelectorAll('#bandle-cat-switch .bandle-cat-btn').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.bdCat === mode);
@@ -1931,22 +2106,103 @@
           });
           document.getElementById('bandle-count-stems').textContent = ` ${meta.stemsCount || 0} canciones`;
           document.getElementById('bandle-count-all').textContent = ` ${meta.allCount || 0} canciones`;
+
+          const minSel = document.getElementById('tv-bandle-year-min');
+          const maxSel = document.getElementById('tv-bandle-year-max');
+          const boundsKey = `${bounds.min}-${bounds.max}`;
+          if (boundsKey !== lastTvBandleBoundsKey) {
+            lastTvBandleBoundsKey = boundsKey;
+            let optsHtml = '';
+            for (let y = bounds.min; y <= bounds.max; y++) {
+              optsHtml += `<option value="${y}">${y}</option>`;
+            }
+            minSel.innerHTML = optsHtml;
+            maxSel.innerHTML = optsHtml;
+          }
+          minSel.value = String(yearMin);
+          maxSel.value = String(yearMax);
+
+          document.querySelectorAll('#tv-bandle-year-presets .bandle-preset-btn').forEach((btn) => {
+            const pMinRaw = btn.dataset.bdYmin;
+            const pMaxRaw = btn.dataset.bdYmax;
+            const pMin = pMinRaw ? Math.max(bounds.min, Math.min(bounds.max, Number(pMinRaw))) : bounds.min;
+            const pMax = pMaxRaw ? Math.max(bounds.min, Math.min(bounds.max, Number(pMaxRaw))) : bounds.max;
+            const matches = pMin <= pMax && yearMin === pMin && yearMax === pMax;
+            btn.classList.toggle('active', matches);
+          });
+
+          const availGenres = Array.isArray(filters.availableGenres) ? filters.availableGenres : [];
+          const selectedSet = new Set(Array.isArray(filters.selectedGenres) ? filters.selectedGenres : []);
+          const allGenresBtn = document.getElementById('btn-tv-bandle-all-genres');
+          if (allGenresBtn) {
+            allGenresBtn.classList.toggle('active', selectedSet.size === 0);
+          }
+
+          const genresGrid = document.getElementById('tv-bandle-genres-grid');
+          genresGrid.innerHTML = availGenres
+            .map((g) => {
+              const isSel = selectedSet.has(g.id);
+              const isEmpty = g.yearFilteredCount === 0;
+              return `
+                <button
+                  type="button"
+                  class="bandle-genre-chip ${isSel ? 'active' : ''} ${isEmpty ? 'is-empty' : ''}"
+                  data-bd-genre="${escapeHtml(g.id)}"
+                >
+                  <span>${escapeHtml(g.icon)} ${escapeHtml(g.label)}</span>
+                  <span style="font-family:'JetBrains Mono',monospace;opacity:0.85">${g.yearFilteredCount}</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          genresGrid.querySelectorAll('.bandle-genre-chip').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              sendAction({ type: 'UPDATE_SETTINGS', toggleBandleGenre: btn.dataset.bdGenre });
+            });
+          });
+
+          const countBanner = document.getElementById('tv-bandle-filtered-count');
+          const detailEl = document.getElementById('tv-bandle-filtered-detail');
+          const countMainSpan = countBanner.querySelector('span');
+          countBanner.classList.toggle('is-empty', filteredCount === 0);
+          if (filteredCount === 0) {
+            countMainSpan.textContent = '⚠️ 0 canciones disponibles con los filtros actuales';
+          } else {
+            countMainSpan.textContent = `🎵 ${filteredCount} ${filteredCount === 1 ? 'canción disponible' : 'canciones disponibles'} con los filtros actuales`;
+          }
+          detailEl.textContent = `${filteredCount} de ${totalInMode} · ${yearMin}–${yearMax} · ${
+            selectedSet.size > 0 ? `${selectedSet.size} género(s)` : 'Todos los géneros'
+          }`;
+          document.getElementById('active-pool-badge').textContent = `${filteredCount} canciones filtradas`;
+
           const reqEl = document.getElementById('bandle-player-req');
           if (count < 2) {
             const missing = 2 - count;
             reqEl.textContent = `Faltan ${missing} jugador${missing === 1 ? '' : 'es'} (mín. 2)`;
             reqEl.style.color = '#f87171';
-            hintEl.textContent = 'Conecta al menos 2 jugadores para empezar Desbloquea la Pista.';
+            hintEl.textContent =
+              filteredCount === 0
+                ? 'Sin canciones disponibles con estos filtros. Amplía los años o géneros.'
+                : 'Conecta al menos 2 jugadores para empezar Desbloquea la Pista.';
             startBtn.disabled = true;
           } else if (count > 12) {
             reqEl.textContent = `Máximo 12 jugadores (hay ${count})`;
             reqEl.style.color = '#f87171';
             hintEl.textContent = 'Reduce la sala a máximo 12 jugadores.';
             startBtn.disabled = true;
+          } else if (filteredCount === 0) {
+            reqEl.textContent = `✓ ${count} jugadores listos (2–12)`;
+            reqEl.style.color = '#34d399';
+            hintEl.textContent = 'Sin canciones disponibles con estos filtros. Amplía los años o géneros.';
+            startBtn.disabled = true;
           } else {
             reqEl.textContent = `✓ ${count} jugadores listos (2–12)`;
             reqEl.style.color = '#34d399';
-            hintEl.textContent = 'Todo listo para desbloquear la pista.';
+            hintEl.textContent =
+              filteredCount < bdRounds
+                ? `Todo listo: se jugarán ${filteredCount} ronda${filteredCount === 1 ? '' : 's'} con los filtros actuales.`
+                : 'Todo listo para desbloquear la pista.';
             startBtn.disabled = false;
           }
         } else if (isQuiplash) {
@@ -2342,6 +2598,26 @@
         btn.addEventListener('click', () => {
           sendAction({ type: 'UPDATE_SETTINGS', bandleCatalogMode: btn.dataset.bdCat });
         });
+      });
+
+      document.getElementById('tv-bandle-year-min').addEventListener('change', (ev) => {
+        sendAction({ type: 'UPDATE_SETTINGS', bandleYearMin: Number(ev.target.value) });
+      });
+
+      document.getElementById('tv-bandle-year-max').addEventListener('change', (ev) => {
+        sendAction({ type: 'UPDATE_SETTINGS', bandleYearMax: Number(ev.target.value) });
+      });
+
+      document.querySelectorAll('#tv-bandle-year-presets .bandle-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const min = btn.dataset.bdYmin ? Number(btn.dataset.bdYmin) : null;
+          const max = btn.dataset.bdYmax ? Number(btn.dataset.bdYmax) : null;
+          sendAction({ type: 'UPDATE_SETTINGS', bandleYearRange: { min, max } });
+        });
+      });
+
+      document.getElementById('btn-tv-bandle-all-genres').addEventListener('click', () => {
+        sendAction({ type: 'UPDATE_SETTINGS', bandleGenres: [] });
       });
 
       document.querySelectorAll('#seg-bandle-rounds .seg-btn').forEach((btn) => {

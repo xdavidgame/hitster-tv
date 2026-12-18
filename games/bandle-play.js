@@ -141,7 +141,7 @@
 
   const catalogCache = {};
   let activeRoundKey = null;
-  let activeTotalStages = 7;
+  let activeTotalStages = 6;
   let loadingTimerHandle = null;
   let activeLoadingDeadline = null;
   let clockOffset = 0;
@@ -279,7 +279,7 @@
 
   function getStageMeta(bd) {
     const list = bd.stagesMeta || [];
-    return list.find((s) => s.stage === bd.stage) || { icon: '🎵', label: 'Capa', points: bd.stagePoints || 100 };
+    return list.find((s) => s.stage === bd.stage) || { icon: '🎵', label: 'Capa', points: bd.stagePoints || 200 };
   }
 
   function renderLoading(state, bd, me) {
@@ -359,7 +359,7 @@
     const myProg = bd.myProgress || {};
     const stMeta = getStageMeta(bd);
     const skipState = getSkipSongButtonState(bd, myProg);
-    activeTotalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 7;
+    activeTotalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 6;
 
     if (myProg.solved) {
       activeRoundKey = null;

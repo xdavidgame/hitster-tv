@@ -1,23 +1,22 @@
 /**
- * Hybrid Web Audio API Engine for "Desbloquea la Pista" (TV only) — 7 Progressive Stages.
+ * Hybrid Web Audio API Engine for "Desbloquea la Pista" (TV only) — 6 Progressive Stages.
  *
  * Priority 1 (Real Stems): loads drums.mp3, bass.mp3, other.mp3, vocals.mp3 (+ optional keys/rhythm/guitar)
- * in parallel, starts all buffers sample-accurately, and progressively unlocks/filters 7 layers:
+ * in parallel, starts all buffers sample-accurately, and progressively unlocks/filters 6 layers:
  *   1: drums lowpass 350 Hz (Bombo y Pulso)
  *   2: drums 100% unfiltered (Batería Completa)
  *   3: + bass 100%
  *   4: + keys/rhythm OR other @ 50% lowpass 900 Hz (Acompañamiento / Armonía)
  *   5: + other & guitar 100% unfiltered (Riff / Sinte Líder)
- *   6: + vocals @ 70%
- *   7: Full Master 100%
+ *   6: Full Master 100% (+ vocals @ 100%)
  *
- * Priority 2 (Smart Live Filter): runs 1 continuous buffer through 7 parallel
+ * Priority 2 (Smart Live Filter): runs 1 continuous buffer through 6 parallel
  * BiquadFilterNode + Mid-Side vocal cancellation buses without interrupting currentTime.
  */
 (function (root) {
   'use strict';
 
-  const TOTAL_STAGES = 7;
+  const TOTAL_STAGES = 6;
 
   let ctx = null;
   let masterGain = null;
@@ -150,7 +149,7 @@
         otherWarm: !stemNodes.hasDedicatedHarmony && activeStage === 4 ? 0.5 : 0.0,
         otherFull: activeStage >= 5 ? 1.0 : 0.0,
         guitar: activeStage >= 5 ? 1.0 : 0.0,
-        vocals: activeStage >= 7 ? 1.0 : activeStage === 6 ? 0.7 : 0.0
+        vocals: activeStage >= 6 ? 1.0 : 0.0
       };
       for (const key of [
         'drumsKick',
@@ -459,45 +458,12 @@
       monoLp5Gain.connect(g5);
     }
 
-    // Bus 6 (Etapa 6 — + Voz al 70%): Highpass 120 Hz -> Lowpass 5000 Hz (0.7) + Lowpass 220 Hz (0.3) + side support
-    const hp6 = c.createBiquadFilter();
-    hp6.type = 'highpass';
-    hp6.frequency.value = 120;
-    const lp6 = c.createBiquadFilter();
-    lp6.type = 'lowpass';
-    lp6.frequency.value = 5000;
-    const main6Gain = c.createGain();
-    main6Gain.gain.value = 0.7;
-    const subLp6 = c.createBiquadFilter();
-    subLp6.type = 'lowpass';
-    subLp6.frequency.value = 220;
-    const sub6Gain = c.createGain();
-    sub6Gain.gain.value = 0.3;
+    // Bus 6 (Etapa 6 — Master Completo): Bypass 100%
     const g6 = createBusGain();
-    src.connect(hp6);
-    hp6.connect(lp6);
-    lp6.connect(main6Gain);
-    main6Gain.connect(g6);
-    src.connect(subLp6);
-    subLp6.connect(sub6Gain);
-    sub6Gain.connect(g6);
-    if (isStereo && sideDiff) {
-      const sideLp6 = c.createBiquadFilter();
-      sideLp6.type = 'lowpass';
-      sideLp6.frequency.value = 4200;
-      const side6Gain = c.createGain();
-      side6Gain.gain.value = 0.25;
-      sideDiff.connect(sideLp6);
-      sideLp6.connect(side6Gain);
-      side6Gain.connect(g6);
-    }
-
-    // Bus 7 (Etapa 7 — Master Completo): Bypass 100%
-    const g7 = createBusGain();
-    src.connect(g7);
+    src.connect(g6);
 
     activeMode = 'filter';
-    busGains = [g1, g2, g3, g4, g5, g6, g7];
+    busGains = [g1, g2, g3, g4, g5, g6];
     activeSources = [src];
     src.start(c.currentTime + 0.05);
     applyStage(stage);

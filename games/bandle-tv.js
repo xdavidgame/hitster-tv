@@ -148,7 +148,7 @@
 
     .bd-channels-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -438,7 +438,7 @@
 
     @media (max-width: 1220px) {
       .bd-channels-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
     }
 
@@ -558,7 +558,7 @@
       return;
     }
 
-    const totalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 7;
+    const totalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 6;
     const stage = state.phase === 'BD_REVEAL' ? totalStages : bd.stage || 1;
     root.BandleAudio.loadAndPlay(bd.audio, stage, {
       onLoading: () => {
@@ -757,7 +757,7 @@
     const muted = root.BandleAudio ? root.BandleAudio.isMuted() : false;
     const stages = bd.stagesMeta || [];
     const currentStage = bd.stage || 1;
-    const totalStages = stages.length || bd.totalStages || 7;
+    const totalStages = stages.length || bd.totalStages || 6;
     const skipVotes = bd.skipSongVotesCount || 0;
     const skipRequired = bd.skipSongVotesRequired || 1;
 

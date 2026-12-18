@@ -23,10 +23,10 @@ const MAX_PLAYERS = 12;
 const VALID_ROUNDS = [5, 10, 20];
 const DEFAULT_ROUNDS = 10;
 const TOTAL_ROUNDS = DEFAULT_ROUNDS;
-const TOTAL_STAGES = 7;
+const TOTAL_STAGES = 6;
 
 const LOADING_GRACE_SEC = 10;
-const STAGE_POINTS = [0, 1200, 1000, 800, 600, 400, 250, 100];
+const STAGE_POINTS = [0, 1200, 1000, 800, 600, 400, 200];
 const STAGE_SEC_FULL = 15;
 const STAGE_SEC_PREVIEW = 15;
 const REVEAL_SECONDS = 8;
@@ -37,11 +37,23 @@ const STAGES_META = [
   { stage: 3, key: 'bass', label: '+ Línea de Bajo', icon: '🎸', points: 800 },
   { stage: 4, key: 'harmony', label: '+ Acompañamiento', icon: '🎹', points: 600 },
   { stage: 5, key: 'lead', label: '+ Riff / Sinte Líder', icon: '⚡', points: 400 },
-  { stage: 6, key: 'vocals', label: '+ Voz (70%)', icon: '🎤', points: 250 },
-  { stage: 7, key: 'master', label: 'Master Completo', icon: '🔥', points: 100 }
+  { stage: 6, key: 'master', label: 'Master Completo', icon: '🔥', points: 200 }
 ];
 
 const VALID_STEMS = new Set(['drums', 'bass', 'other', 'vocals', 'keys', 'rhythm', 'guitar']);
+
+const BANDLE_GENRES = [
+  { id: 'rock', label: 'Rock', icon: '🎸' },
+  { id: 'pop_rock', label: 'Pop / Pop-Rock', icon: '🎤' },
+  { id: 'alternativo', label: 'Alternativo / Grunge', icon: '⚡' },
+  { id: 'metal', label: 'Metal / Nu-Metal', icon: '🤘' },
+  { id: 'punk', label: 'Punk / Emo', icon: '🔥' },
+  { id: 'dance_funk', label: 'Dance / Disco / Funk', icon: '🕺' },
+  { id: 'latina', label: 'Fiesta Latina', icon: '💃' },
+  { id: 'baladas', label: 'Baladas / Cortavenas', icon: '💔' },
+  { id: 'soundtracks', label: 'Soundtracks', icon: '🎬' }
+];
+const VALID_BANDLE_GENRE_IDS = new Set(BANDLE_GENRES.map((g) => g.id));
 
 function shuffle(arr) {
   const copy = arr.slice();
@@ -122,11 +134,44 @@ function invalidateCatalogCache() {
   cachedCatalogTracks = [];
 }
 
+function getTrackGenres(track) {
+  if (!track) return ['pop_rock'];
+  if (track.genre) {
+    const g = String(track.genre).toLowerCase().trim();
+    if (g.includes('nu-metal') || g.includes('nu metal') || g === 'metal') return ['metal'];
+    if (g.includes('punk') || g === 'emo') return ['punk'];
+    if (g.includes('alternative') || g.includes('grunge')) return ['alternativo'];
+    if (
+      g.includes('edm') ||
+      g.includes('electronic') ||
+      g.includes('dance') ||
+      g.includes('disco') ||
+      g.includes('funk') ||
+      g.includes('soul') ||
+      g.includes('rap')
+    ) {
+      return ['dance_funk'];
+    }
+    if (g.includes('pop') || g.includes('new wave')) return ['pop_rock'];
+    return ['rock'];
+  }
+  const exps = Array.isArray(track.expansions) ? track.expansions : [];
+  const out = [];
+  if (exps.includes('rock')) out.push('rock');
+  if (exps.includes('fiesta_latina')) out.push('latina');
+  if (exps.includes('cortavenas')) out.push('baladas');
+  if (exps.includes('soundtracks')) out.push('soundtracks');
+  if (exps.includes('pop_moderno')) out.push('pop_rock');
+  if (out.length === 0) out.push('pop_rock');
+  return out;
+}
+
 function getPoolForMode(catalogMode) {
   const realStems = loadMultitracksCatalog().map((t) => ({
     ...t,
     audioMode: 'stems',
-    isRealStem: true
+    isRealStem: true,
+    bandleGenres: getTrackGenres(t)
   }));
 
   if (catalogMode === 'stems_only') {
@@ -148,12 +193,128 @@ function getPoolForMode(catalogMode) {
     artist: s.artist,
     year: s.year,
     lang: s.lang,
+    expansions: s.expansions || [],
     durationSec: 30,
     audioMode: 'filter',
-    isRealStem: false
+    isRealStem: false,
+    bandleGenres: getTrackGenres(s)
   }));
 
   return [...realStems, ...filterTracks];
+}
+
+function getYearBoundsForPool(pool) {
+  let minYear = Infinity;
+  let maxYear = -Infinity;
+  for (const t of pool) {
+    const y = Number(t && t.year);
+    if (Number.isFinite(y) && y > 1900) {
+      if (y < minYear) minYear = y;
+      if (y > maxYear) maxYear = y;
+    }
+  }
+  if (!Number.isFinite(minYear) || !Number.isFinite(maxYear)) {
+    return { minYear: 1960, maxYear: 2024 };
+  }
+  return { minYear, maxYear };
+}
+
+function getAvailableGenreIdsForPool(pool) {
+  const avail = new Set();
+  for (const t of pool) {
+    if (Array.isArray(t.bandleGenres)) {
+      for (const g of t.bandleGenres) {
+        if (VALID_BANDLE_GENRE_IDS.has(g)) avail.add(g);
+      }
+    }
+  }
+  return avail;
+}
+
+function resolveFiltersForRoom(room, catalogMode) {
+  const mode = catalogMode || (room.settings && room.settings.bandleCatalogMode) || 'stems_only';
+  const basePool = getPoolForMode(mode);
+  const bounds = getYearBoundsForPool(basePool);
+  const availSet = getAvailableGenreIdsForPool(basePool);
+
+  const settings = (room && room.settings) || {};
+  const rawMin = settings.bandleYearMin;
+  const rawMax = settings.bandleYearMax;
+
+  let yearMin = bounds.minYear;
+  if (rawMin !== null && rawMin !== undefined && rawMin !== '') {
+    const nMin = Number(rawMin);
+    if (Number.isFinite(nMin)) {
+      yearMin = Math.max(bounds.minYear, Math.min(bounds.maxYear, Math.trunc(nMin)));
+    }
+  }
+
+  let yearMax = bounds.maxYear;
+  if (rawMax !== null && rawMax !== undefined && rawMax !== '') {
+    const nMax = Number(rawMax);
+    if (Number.isFinite(nMax)) {
+      yearMax = Math.max(bounds.minYear, Math.min(bounds.maxYear, Math.trunc(nMax)));
+    }
+  }
+
+  if (yearMin > yearMax) {
+    yearMax = yearMin;
+  }
+
+  const rawGenres = Array.isArray(settings.bandleGenres) ? settings.bandleGenres : [];
+  const dedupGenres = [];
+  const seen = new Set();
+  for (const id of rawGenres) {
+    if (VALID_BANDLE_GENRE_IDS.has(id) && availSet.has(id) && !seen.has(id)) {
+      seen.add(id);
+      dedupGenres.push(id);
+    }
+  }
+  const selectedGenres =
+    availSet.size > 0 && dedupGenres.length >= availSet.size ? [] : dedupGenres;
+
+  const yearFilteredPool = basePool.filter((t) => {
+    const y = Number(t && t.year);
+    return !Number.isFinite(y) || y <= 1900 || (y >= yearMin && y <= yearMax);
+  });
+
+  const selectedSet = new Set(selectedGenres);
+  const filteredPool =
+    selectedGenres.length === 0
+      ? yearFilteredPool
+      : yearFilteredPool.filter(
+          (t) => Array.isArray(t.bandleGenres) && t.bandleGenres.some((g) => selectedSet.has(g))
+        );
+
+  const availableGenres = BANDLE_GENRES.filter((g) => availSet.has(g.id)).map((g) => {
+    const totalCount = basePool.filter(
+      (t) => Array.isArray(t.bandleGenres) && t.bandleGenres.includes(g.id)
+    ).length;
+    const yearFilteredCount = yearFilteredPool.filter(
+      (t) => Array.isArray(t.bandleGenres) && t.bandleGenres.includes(g.id)
+    ).length;
+    return {
+      id: g.id,
+      label: g.label,
+      icon: g.icon,
+      totalCount,
+      yearFilteredCount
+    };
+  });
+
+  return {
+    basePool,
+    yearFilteredPool,
+    filteredPool,
+    bounds,
+    yearMin,
+    yearMax,
+    isYearFiltered: yearMin > bounds.minYear || yearMax < bounds.maxYear,
+    selectedGenres,
+    availableGenres,
+    totalInMode: basePool.length,
+    filteredCount: filteredPool.length
+  };
 }
 
 function getCatalogCounts() {
@@ -173,7 +334,7 @@ function getSkipSongVoteStats(room, bd) {
   const voters = Array.isArray(bd && bd.skipSongVotes)
     ? bd.skipSongVotes.filter((id) => eligibleIds.has(id))
     : [];
-  const required = Math.max(1, Math.floor(eligible.length / 2) + 1);
+  const required = Math.max(1, Math.ceil(eligible.length / 2));
   return { voters, count: voters.length, required };
 }
 
@@ -267,14 +428,10 @@ async function pickPlayableTrack(bd) {
     } catch (_err) {}
   }
 
-  // Fallback: look for any remaining stem track in deck or catalog
+  // Fallback: look for any remaining stem track inside the filtered deck
   const stemIdx = bd.deck.findIndex((t) => t.audioMode === 'stems');
   if (stemIdx !== -1) {
     return bd.deck.splice(stemIdx, 1)[0];
-  }
-  const fallbackStems = shuffle(loadMultitracksCatalog());
-  if (fallbackStems.length > 0) {
-    return { ...fallbackStems[0], audioMode: 'stems', isRealStem: true };
   }
   return null;
 }
@@ -553,7 +710,19 @@ function initRoom(room) {
   room.settings = {
     ...(room.settings || {}),
     bandleCatalogMode: stemsCount >= 1 ? 'stems_only' : 'all_playlists',
-    bandleRounds: VALID_ROUNDS.includes(currentRounds) ? currentRounds : DEFAULT_ROUNDS
+    bandleRounds: VALID_ROUNDS.includes(currentRounds) ? currentRounds : DEFAULT_ROUNDS,
+    bandleYearMin:
+      room.settings && room.settings.bandleYearMin !== undefined
+        ? room.settings.bandleYearMin
+        : null,
+    bandleYearMax:
+      room.settings && room.settings.bandleYearMax !== undefined
+        ? room.settings.bandleYearMax
+        : null,
+    bandleGenres:
+      room.settings && Array.isArray(room.settings.bandleGenres)
+        ? room.settings.bandleGenres
+        : []
   };
   room.bandle = null;
   room.bandleTimer = null;
@@ -583,7 +752,18 @@ function initPlayer(room, player) {
   }
 }
 
+function normalizeNullableYear(rawVal, bounds, isMin) {
+  if (rawVal === null || rawVal === undefined || rawVal === '') return null;
+  const n = Number(rawVal);
+  if (!Number.isFinite(n)) return null;
+  const clamped = Math.max(bounds.minYear, Math.min(bounds.maxYear, Math.trunc(n)));
+  if (isMin) return clamped <= bounds.minYear ? null : clamped;
+  return clamped >= bounds.maxYear ? null : clamped;
+}
+
 function updateSettings(room, action) {
+  if (!room.settings) room.settings = {};
+
   if (
     action.bandleCatalogMode === 'stems_only' ||
     action.bandleCatalogMode === 'all_playlists'
@@ -592,7 +772,26 @@ function updateSettings(room, action) {
       return { ok: false, error: 'No hay stems reales descargados aún' };
     }
     room.settings.bandleCatalogMode = action.bandleCatalogMode;
+
+    const nextPool = getPoolForMode(action.bandleCatalogMode);
+    const nextBounds = getYearBoundsForPool(nextPool);
+    const nextAvail = getAvailableGenreIdsForPool(nextPool);
+
+    const existingGenres = Array.isArray(room.settings.bandleGenres)
+      ? room.settings.bandleGenres.filter((g) => nextAvail.has(g))
+      : [];
+    room.settings.bandleGenres =
+      nextAvail.size > 0 && existingGenres.length >= nextAvail.size ? [] : existingGenres;
+
+    let nMin = normalizeNullableYear(room.settings.bandleYearMin, nextBounds, true);
+    let nMax = normalizeNullableYear(room.settings.bandleYearMax, nextBounds, false);
+    if (nMin !== null && nMax !== null && nMin > nMax) {
+      nMax = nMin >= nextBounds.maxYear ? null : nMin;
+    }
+    room.settings.bandleYearMin = nMin;
+    room.settings.bandleYearMax = nMax;
   }
+
   if (action.bandleRounds !== undefined) {
     const rounds = Number(action.bandleRounds);
     if (!VALID_ROUNDS.includes(rounds)) {
@@ -600,6 +799,94 @@ function updateSettings(room, action) {
     }
     room.settings.bandleRounds = rounds;
   }
+
+  if (action.resetBandleFilters === true) {
+    room.settings.bandleYearMin = null;
+    room.settings.bandleYearMax = null;
+    room.settings.bandleGenres = [];
+    return { ok: true };
+  }
+
+  const hasFilterEdit =
+    action.bandleYearRange !== undefined ||
+    action.bandleYearMin !== undefined ||
+    action.bandleYearMax !== undefined ||
+    action.bandleGenres !== undefined ||
+    action.toggleBandleGenre !== undefined;
+
+  if (hasFilterEdit) {
+    const activeMode = room.settings.bandleCatalogMode || 'stems_only';
+    const basePool = getPoolForMode(activeMode);
+    const bounds = getYearBoundsForPool(basePool);
+    const availSet = getAvailableGenreIdsForPool(basePool);
+
+    if (action.bandleYearRange && typeof action.bandleYearRange === 'object') {
+      let newMin = normalizeNullableYear(action.bandleYearRange.min, bounds, true);
+      let newMax = normalizeNullableYear(action.bandleYearRange.max, bounds, false);
+      if (newMin !== null && newMax !== null && newMin > newMax) {
+        newMax = newMin >= bounds.maxYear ? null : newMin;
+      }
+      room.settings.bandleYearMin = newMin;
+      room.settings.bandleYearMax = newMax;
+    } else {
+      if (action.bandleYearMin !== undefined) {
+        const newMin = normalizeNullableYear(action.bandleYearMin, bounds, true);
+        room.settings.bandleYearMin = newMin;
+        if (
+          newMin !== null &&
+          room.settings.bandleYearMax !== null &&
+          room.settings.bandleYearMax !== undefined &&
+          newMin > room.settings.bandleYearMax
+        ) {
+          room.settings.bandleYearMax = newMin >= bounds.maxYear ? null : newMin;
+        }
+      }
+      if (action.bandleYearMax !== undefined) {
+        const newMax = normalizeNullableYear(action.bandleYearMax, bounds, false);
+        room.settings.bandleYearMax = newMax;
+        if (
+          newMax !== null &&
+          room.settings.bandleYearMin !== null &&
+          room.settings.bandleYearMin !== undefined &&
+          newMax < room.settings.bandleYearMin
+        ) {
+          room.settings.bandleYearMin = newMax <= bounds.minYear ? null : newMax;
+        }
+      }
+    }
+
+    if (Array.isArray(action.bandleGenres)) {
+      const seen = new Set();
+      const cleaned = [];
+      for (const id of action.bandleGenres) {
+        if (VALID_BANDLE_GENRE_IDS.has(id) && availSet.has(id) && !seen.has(id)) {
+          seen.add(id);
+          cleaned.push(id);
+        }
+      }
+      room.settings.bandleGenres =
+        availSet.size > 0 && cleaned.length >= availSet.size ? [] : cleaned;
+    }
+
+    if (typeof action.toggleBandleGenre === 'string') {
+      const gid = action.toggleBandleGenre;
+      if (!VALID_BANDLE_GENRE_IDS.has(gid) || !availSet.has(gid)) {
+        return { ok: false, error: 'Género no disponible en este catálogo' };
+      }
+      const cur = Array.isArray(room.settings.bandleGenres)
+        ? room.settings.bandleGenres.filter((id) => VALID_BANDLE_GENRE_IDS.has(id) && availSet.has(id))
+        : [];
+      const idx = cur.indexOf(gid);
+      if (idx === -1) {
+        cur.push(gid);
+      } else {
+        cur.splice(idx, 1);
+      }
+      room.settings.bandleGenres =
+        availSet.size > 0 && cur.length >= availSet.size ? [] : cur;
+    }
+  }
+
   return { ok: true };
 }
 
@@ -618,13 +905,20 @@ async function startGame(room, broadcast) {
   }
 
   let mode = room.settings.bandleCatalogMode || 'stems_only';
-  let pool = getPoolForMode(mode);
-  if (pool.length === 0 && mode === 'stems_only') {
+  if (mode === 'stems_only' && getPoolForMode('stems_only').length === 0) {
     mode = 'all_playlists';
-    pool = getPoolForMode(mode);
   }
-  if (pool.length === 0) {
+  if (getPoolForMode(mode).length === 0) {
     return { ok: false, error: 'No hay pistas disponibles en el catálogo' };
+  }
+
+  const filterInfo = resolveFiltersForRoom(room, mode);
+  if (filterInfo.filteredPool.length === 0) {
+    return {
+      ok: false,
+      error:
+        'No hay canciones disponibles con los filtros seleccionados. Amplía el rango de años o géneros.'
+    };
   }
 
   clearTimer(room);
@@ -633,7 +927,7 @@ async function startGame(room, broadcast) {
     p.bandleStats = { solved: 0, stage1Solves: 0, firstSolves: 0 };
   }
 
-  const deck = buildRandomizedDeck(room, pool);
+  const deck = buildRandomizedDeck(room, filterInfo.filteredPool);
   const configuredRounds = VALID_ROUNDS.includes(Number(room.settings.bandleRounds))
     ? Number(room.settings.bandleRounds)
     : DEFAULT_ROUNDS;
@@ -643,6 +937,11 @@ async function startGame(room, broadcast) {
     trackSeq: 0,
     totalRounds: Math.min(configuredRounds, deck.length),
     catalogMode: mode,
+    activeFilters: {
+      yearMin: filterInfo.yearMin,
+      yearMax: filterInfo.yearMax,
+      selectedGenres: filterInfo.selectedGenres
+    },
     deck,
     currentTrack: null,
     stage: 1,
@@ -775,7 +1074,7 @@ async function handleAction(room, action, broadcast) {
         (guessNorm === titleNorm || guessNorm === combo1 || guessNorm === combo2));
 
     if (isCorrect) {
-      const pts = STAGE_POINTS[bd.stage] || 100;
+      const pts = STAGE_POINTS[bd.stage] || 200;
       rs.solvedStage = bd.stage;
       rs.solvedAt = Date.now();
       rs.pointsEarned = pts;
@@ -867,6 +1166,21 @@ function resetToLobby(room) {
 function serialize(room, viewerPlayerId) {
   const counts = getCatalogCounts();
   const bd = room.bandle;
+  const activeFilterMode =
+    (bd && room.phase !== 'LOBBY'
+      ? bd.catalogMode
+      : room.settings && room.settings.bandleCatalogMode) || 'stems_only';
+  const filterInfo = resolveFiltersForRoom(room, activeFilterMode);
+  const serializedFilters = {
+    yearBounds: { min: filterInfo.bounds.minYear, max: filterInfo.bounds.maxYear },
+    yearMin: filterInfo.yearMin,
+    yearMax: filterInfo.yearMax,
+    isYearFiltered: filterInfo.isYearFiltered,
+    selectedGenres: filterInfo.selectedGenres,
+    availableGenres: filterInfo.availableGenres,
+    totalInMode: filterInfo.totalInMode,
+    filteredCount: filterInfo.filteredCount
+  };
 
   if (!bd || room.gameMode !== 'bandle' || room.phase === 'LOBBY') {
     return {
@@ -874,7 +1188,8 @@ function serialize(room, viewerPlayerId) {
       stagesMeta: STAGES_META,
       totalRounds: (room.settings && room.settings.bandleRounds) || DEFAULT_ROUNDS,
       roundsOptions: VALID_ROUNDS,
-      totalStages: TOTAL_STAGES
+      totalStages: TOTAL_STAGES,
+      filters: serializedFilters
     };
   }
 
@@ -959,7 +1274,7 @@ function serialize(room, viewerPlayerId) {
     totalRounds: bd.totalRounds,
     stage: bd.stage,
     totalStages: TOTAL_STAGES,
-    stagePoints: STAGE_POINTS[bd.stage] || 100,
+    stagePoints: STAGE_POINTS[bd.stage] || 200,
     stageDurationSec: bd.stageDurationSec,
     loadingDurationSec: bd.loadingDurationSec || LOADING_GRACE_SEC,
     loadingDeadline: bd.loadingDeadline || null,
@@ -971,6 +1286,7 @@ function serialize(room, viewerPlayerId) {
     skipSongVotesCount: skipStats.count,
     skipSongVotesRequired: skipStats.required,
     skipSongVoterIds: skipStats.voters,
+    filters: serializedFilters,
     audio: audioSpec,
     firstSolver: bd.firstSolver,
     playerProgress,
@@ -1238,6 +1554,7 @@ module.exports = {
   TOTAL_STAGES,
   STAGES_META,
   STAGE_POINTS,
+  BANDLE_GENRES,
   initRoom,
   initPlayer,
   updateSettings,
