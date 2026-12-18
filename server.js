@@ -9,7 +9,11 @@ const QR = require('./qr');
 const hitster = require('./games/hitster');
 const quiplash = require('./games/quiplash');
 const bandle = require('./games/bandle');
-const { ensureStems } = require('./scripts/ensure_stems');
+const {
+  fetchAndCacheStemFile,
+  countValidStemFolders,
+  isCdnEnabled
+} = require('./scripts/ensure_stems');
 
 const GAMES = {
   hitster,
@@ -466,7 +470,7 @@ function sendFile(res, filename, contentType) {
   });
 }
 
-function sendPublicStemFile(req, res, pathname) {
+async function sendPublicStemFile(req, res, pathname) {
   const stemsRoot = path.resolve(__dirname, 'public', 'stems');
   let relPath = '';
   try {
@@ -495,42 +499,74 @@ function sendPublicStemFile(req, res, pathname) {
             ? 'application/json; charset=utf-8'
             : 'application/octet-stream';
 
-  fs.stat(resolved, (err, stat) => {
-    if (err || !stat.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Archivo no encontrado');
-      return;
-    }
+  let fileToServe = resolved;
+  let stat = null;
+  try {
+    stat = fs.statSync(resolved);
+    if (!stat.isFile()) stat = null;
+  } catch (_e) {
+    stat = null;
+  }
 
-    const total = stat.size;
-    const range = req.headers.range;
-    if (range) {
-      const m = range.match(/bytes=(\d*)-(\d*)/);
-      if (m) {
-        const start = m[1] ? parseInt(m[1], 10) : 0;
-        const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
-        if (start <= end && start < total) {
-          res.writeHead(206, {
+  if (!stat) {
+    const segments = relPath.split('/').filter(Boolean);
+    if (segments.length === 2 && ['.jpg', '.jpeg', '.png', '.mp3'].includes(ext)) {
+      const fetched = await fetchAndCacheStemFile(segments[0], segments[1]);
+      if (fetched && fetched.ok) {
+        if (fetched.filePath) {
+          fileToServe = fetched.filePath;
+          try {
+            stat = fs.statSync(fileToServe);
+          } catch (_e) {
+            stat = null;
+          }
+        } else if (fetched.buffer) {
+          res.writeHead(200, {
             'Content-Type': mime,
-            'Content-Range': `bytes ${start}-${end}/${total}`,
-            'Accept-Ranges': 'bytes',
-            'Content-Length': end - start + 1,
+            'Content-Length': fetched.buffer.length,
             'Cache-Control': 'public, max-age=3600'
           });
-          fs.createReadStream(resolved, { start, end }).pipe(res);
+          res.end(fetched.buffer);
           return;
         }
       }
     }
+  }
 
-    res.writeHead(200, {
-      'Content-Type': mime,
-      'Content-Length': total,
-      'Accept-Ranges': 'bytes',
-      'Cache-Control': 'public, max-age=3600'
-    });
-    fs.createReadStream(resolved).pipe(res);
+  if (!stat) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Archivo no encontrado');
+    return;
+  }
+
+  const total = stat.size;
+  const range = req.headers.range;
+  if (range) {
+    const m = range.match(/bytes=(\d*)-(\d*)/);
+    if (m) {
+      const start = m[1] ? parseInt(m[1], 10) : 0;
+      const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+      if (start <= end && start < total) {
+        res.writeHead(206, {
+          'Content-Type': mime,
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': end - start + 1,
+          'Cache-Control': 'public, max-age=3600'
+        });
+        fs.createReadStream(fileToServe, { start, end }).pipe(res);
+        return;
+      }
+    }
+  }
+
+  res.writeHead(200, {
+    'Content-Type': mime,
+    'Content-Length': total,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=3600'
   });
+  fs.createReadStream(fileToServe).pipe(res);
 }
 
 function readJsonBody(req) {
@@ -609,7 +645,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname.startsWith('/stems/')) {
-    sendPublicStemFile(req, res, pathname);
+    await sendPublicStemFile(req, res, pathname);
     return;
   }
 
@@ -658,13 +694,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/bandle/status') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: true, ...bandle.getHealthStatus() }));
+    return;
+  }
+
   if (pathname === '/api/bandle/catalog') {
     bandle.handleCatalogRequest(req, res, parsedUrl, rooms);
     return;
   }
 
   if (pathname === '/api/bandle/stem') {
-    bandle.handleStemRequest(req, res, parsedUrl, rooms);
+    await bandle.handleStemRequest(req, res, parsedUrl, rooms);
     return;
   }
 
@@ -706,18 +748,12 @@ server.listen(PORT, '0.0.0.0', () => {
   const lanIp = getLanIPv4();
   const meta = hitster.getInfoMetadata();
   const bdCounts = bandle.getCatalogCounts();
-  console.log(`\n🎉 Party TV Pack listo! (Hitster ${meta.totalSongs} éxitos + Completa la Frase + Desbloquea la Pista ${bdCounts.stemsCount} stems)`);
+  const localCount = countValidStemFolders();
+  const modeLabel =
+    localCount < bdCounts.stemsCount && isCdnEnabled()
+      ? `${bdCounts.stemsCount} stems (${localCount} locales + CDN bajo demanda)`
+      : `${bdCounts.stemsCount} stems`;
+  console.log(`\n🎉 Party TV Pack listo! (Hitster ${meta.totalSongs} éxitos + Completa la Frase + Desbloquea la Pista ${modeLabel})`);
   console.log(`   📺 Pantalla TV:    http://localhost:${PORT}/tv`);
   console.log(`   📱 Móviles (LAN):  http://${lanIp}:${PORT}/play\n`);
-
-  if (bdCounts.stemsCount < 100) {
-    ensureStems().then((res) => {
-      if (res && res.downloaded) {
-        bandle.invalidateCatalogCache();
-        const updatedCounts = bandle.getCatalogCounts();
-        console.log(`🎚️  Catálogo Bandle actualizado en caliente: ${updatedCounts.stemsCount} stems disponibles.`);
-        rooms.forEach((r) => broadcastRoom(r));
-      }
-    });
-  }
 });

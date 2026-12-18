@@ -1,17 +1,24 @@
 'use strict';
 
 /**
- * Ephemeral Filesystem Stems Hydrator for Render / Clean Deployments.
+ * Stems Hydrator & On-Demand CDN Cache for Render / Clean Deployments.
  *
- * Checks `public/stems/`: if fewer than 100 complete multitrack folders exist,
- * streams `stems_pack.tar.gz` directly from GitHub Releases into `tar -xz`
- * without buffering in RAM or writing temporary `.tar.gz` files to `/tmp`.
+ * - Default runtime behavior (Render / Zero-wait boot):
+ *   Servers boot immediately exposing all 128 multitracks from `data/multitracks_catalog.json`,
+ *   fetching and atomically caching individual `.mp3` stems and `.jpg` covers (~600 KB each)
+ *   on-demand from the `v1.0-stems` GitHub tag CDN (`raw.githubusercontent.com`), while prewarming
+ *   the current and upcoming round in the background.
+ *
+ * - Optional CLI bulk download (`npm run download-stems`):
+ *   Streams `v1.0-stems.tar.gz` via native `https.get` + `tar -xz` with real backpressure.
  */
 
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+const https = require('https');
 const { spawn } = require('child_process');
-const { Readable, Transform } = require('stream');
+const { Transform } = require('stream');
 const { pipeline } = require('stream/promises');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -19,12 +26,30 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const STEMS_DIR = path.join(PUBLIC_DIR, 'stems');
 const CATALOG_PATH = path.join(ROOT_DIR, 'data', 'multitracks_catalog.json');
 
+const STEMS_CDN_BASE =
+  process.env.STEMS_CDN_BASE === 'off'
+    ? ''
+    : (
+        process.env.STEMS_CDN_BASE ||
+        'https://raw.githubusercontent.com/xdavidgame/hitster-tv/v1.0-stems/stems'
+      ).replace(/\/+$/, '');
+
 const DEFAULT_RELEASE_URL =
   'https://github.com/xdavidgame/hitster-tv/archive/refs/tags/v1.0-stems.tar.gz';
 const MIN_STEM_SONGS = 100;
 const REQUIRED_STEMS = ['drums.mp3', 'bass.mp3', 'other.mp3', 'vocals.mp3'];
+const ALLOWED_EXT_RE = /\.(mp3|jpg|jpeg|png)$/i;
 
-let inFlightPromise = null;
+let inFlightBulkPromise = null;
+const inFlightFiles = new Map();
+
+function isCdnEnabled() {
+  return Boolean(STEMS_CDN_BASE);
+}
+
+function getRemoteStemUrl(folder, filename) {
+  return `${STEMS_CDN_BASE}/${encodeURIComponent(folder)}/${encodeURIComponent(filename)}`;
+}
 
 function countValidStemFolders() {
   try {
@@ -50,15 +75,177 @@ function countValidStemFolders() {
   }
 }
 
-async function streamAndExtractTarGz(url) {
-  const res = await fetch(url, { redirect: 'follow' });
-  if (!res.ok || !res.body) {
-    throw new Error(`HTTP ${res.status || 'sin respuesta'} descargando ${url}`);
+function httpGetStream(url, redirectsLeft = 5, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const client = url.startsWith('http://') ? http : https;
+    const req = client.get(
+      url,
+      {
+        headers: { 'User-Agent': 'hitster-tv-render/1.0' }
+      },
+      (res) => {
+        if (
+          [301, 302, 303, 307, 308].includes(res.statusCode) &&
+          res.headers.location &&
+          redirectsLeft > 0
+        ) {
+          const nextUrl = new URL(res.headers.location, url).toString();
+          res.resume();
+          httpGetStream(nextUrl, redirectsLeft - 1, timeoutMs).then(resolve, reject);
+          return;
+        }
+        resolve(res);
+      }
+    );
+
+    req.setTimeout(timeoutMs, () => {
+      req.destroy(new Error(`Timeout (${timeoutMs} ms) descargando ${url}`));
+    });
+    req.on('error', reject);
+  });
+}
+
+async function downloadBufferWithRetries(url, minBytes, maxAttempts = 3) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await httpGetStream(url, 4, 15000);
+      if (res.statusCode !== 200) {
+        res.resume();
+        const err = new Error(`HTTP ${res.statusCode} desde CDN`);
+        err.statusCode = res.statusCode;
+        // 404 from CDN is permanent unless transient 429/5xx
+        if (res.statusCode === 404 || (res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429)) {
+          throw err;
+        }
+        throw err;
+      }
+
+      const buf = await new Promise((resolve, reject) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => resolve(Buffer.concat(chunks)));
+        res.on('error', reject);
+      });
+
+      if (buf.length < minBytes) {
+        throw new Error(`Archivo incompleto (${buf.length} bytes < ${minBytes})`);
+      }
+      return buf;
+    } catch (err) {
+      lastErr = err;
+      if (err && err.statusCode && err.statusCode >= 400 && err.statusCode < 500 && err.statusCode !== 429) {
+        throw err;
+      }
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 350 * attempt));
+      }
+    }
+  }
+  throw lastErr || new Error('Error descargando archivo desde CDN');
+}
+
+function isSafeSegment(seg) {
+  return (
+    typeof seg === 'string' &&
+    seg.length > 0 &&
+    seg !== '.' &&
+    seg !== '..' &&
+    !seg.includes('/') &&
+    !seg.includes('\\') &&
+    !seg.includes('\0')
+  );
+}
+
+async function fetchAndCacheStemFile(folder, filename) {
+  if (!isSafeSegment(folder) || !isSafeSegment(filename) || !ALLOWED_EXT_RE.test(filename)) {
+    return { ok: false, status: 400, error: 'Ruta de stem inválida' };
   }
 
-  const totalBytes = Number(res.headers.get('content-length')) || 0;
+  const targetPath = path.resolve(STEMS_DIR, folder, filename);
+  if (!targetPath.startsWith(STEMS_DIR + path.sep)) {
+    return { ok: false, status: 403, error: 'Acceso denegado' };
+  }
+
+  const minBytes = filename.toLowerCase().endsWith('.mp3') ? 5000 : 100;
+
+  try {
+    if (fs.existsSync(targetPath)) {
+      const stat = fs.statSync(targetPath);
+      if (stat.isFile() && stat.size >= minBytes) {
+        return { ok: true, filePath: targetPath, buffer: null, cached: true };
+      }
+    }
+  } catch (_e) {}
+
+  if (!isCdnEnabled()) {
+    return { ok: false, status: 404, error: 'Archivo local no encontrado' };
+  }
+
+  const key = `${folder}/${filename}`;
+  if (inFlightFiles.has(key)) {
+    return inFlightFiles.get(key);
+  }
+
+  const task = (async () => {
+    try {
+      const url = getRemoteStemUrl(folder, filename);
+      const buffer = await downloadBufferWithRetries(url, minBytes, 3);
+
+      try {
+        const dirPath = path.dirname(targetPath);
+        fs.mkdirSync(dirPath, { recursive: true });
+        const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
+        fs.writeFileSync(tmpPath, buffer);
+        fs.renameSync(tmpPath, targetPath);
+        return { ok: true, filePath: targetPath, buffer: null, cached: false };
+      } catch (_diskErr) {
+        // Read-only / full disk fallback: serve directly from memory buffer
+        return { ok: true, filePath: null, buffer, cached: false };
+      }
+    } catch (err) {
+      const status = err && err.statusCode === 404 ? 404 : 502;
+      return {
+        ok: false,
+        status,
+        error: err && err.message ? err.message : 'Error descargando stem'
+      };
+    } finally {
+      inFlightFiles.delete(key);
+    }
+  })();
+
+  inFlightFiles.set(key, task);
+  return task;
+}
+
+function prewarmTrackStems(track) {
+  if (!track || !track.folder || !isCdnEnabled()) {
+    return Promise.resolve([]);
+  }
+  const files = ['drums.mp3', 'bass.mp3', 'other.mp3', 'vocals.mp3'];
+  if (track.stems) {
+    for (const opt of ['keys', 'rhythm', 'guitar']) {
+      if (track.stems[opt]) files.push(`${opt}.mp3`);
+    }
+  }
+  if (track.coverUrl) {
+    files.push('cover.jpg');
+  }
+  return Promise.allSettled(files.map((fn) => fetchAndCacheStemFile(track.folder, fn)));
+}
+
+async function streamAndExtractTarGz(url) {
+  const res = await httpGetStream(url, 5, 30000);
+  if (res.statusCode !== 200) {
+    res.resume();
+    throw new Error(`HTTP ${res.statusCode} descargando ${url}`);
+  }
+
+  const totalBytes = Number(res.headers['content-length']) || 0;
   let downloadedBytes = 0;
   let nextMilestone = 25;
+  let nextMbMilestone = 25 * 1024 * 1024;
 
   const progressTransform = new Transform({
     transform(chunk, _enc, cb) {
@@ -71,6 +258,11 @@ async function streamAndExtractTarGz(url) {
           );
           nextMilestone += 25;
         }
+      } else if (downloadedBytes >= nextMbMilestone) {
+        console.log(
+          `⬇️  Descargando y extrayendo stems del Release: ${(downloadedBytes / (1024 * 1024)).toFixed(1)} MB...`
+        );
+        nextMbMilestone += 25 * 1024 * 1024;
       }
       cb(null, chunk);
     }
@@ -99,21 +291,21 @@ async function streamAndExtractTarGz(url) {
   });
 
   await Promise.all([
-    pipeline(Readable.fromWeb(res.body), progressTransform, tarProc.stdin),
+    pipeline(res, progressTransform, tarProc.stdin),
     tarExitPromise
   ]);
 
   if (totalBytes === 0) {
     console.log(
-      `⬇️  Descargando y extrayendo stems_pack.tar.gz: 100% (${(downloadedBytes / (1024 * 1024)).toFixed(1)} MB)`
+      `⬇️  Descargando y extrayendo stems del Release: 100% (${(downloadedBytes / (1024 * 1024)).toFixed(1)} MB)`
     );
   }
 }
 
 async function ensureStems() {
-  if (inFlightPromise) return inFlightPromise;
+  if (inFlightBulkPromise) return inFlightBulkPromise;
 
-  inFlightPromise = (async () => {
+  inFlightBulkPromise = (async () => {
     const existingCount = countValidStemFolders();
     if (existingCount >= MIN_STEM_SONGS) {
       console.log(`✓ Stems multitrack verificados (${existingCount} canciones disponibles).`);
@@ -152,7 +344,7 @@ async function ensureStems() {
 
     const fallbackCount = countValidStemFolders();
     console.warn(
-      `⚠️  No se pudo descargar stems_pack.tar.gz (${lastError ? lastError.message : 'error desconocido'}). Continuando con los stems locales disponibles (${fallbackCount}).`
+      `⚠️  No se pudo descargar el tarball (${lastError ? lastError.message : 'error desconocido'}). Continuando con CDN bajo demanda.`
     );
     return {
       ok: false,
@@ -161,13 +353,18 @@ async function ensureStems() {
       error: lastError ? lastError.message : 'download_failed'
     };
   })().finally(() => {
-    inFlightPromise = null;
+    inFlightBulkPromise = null;
   });
 
-  return inFlightPromise;
+  return inFlightBulkPromise;
 }
 
 module.exports = {
+  STEMS_CDN_BASE,
+  isCdnEnabled,
+  getRemoteStemUrl,
+  fetchAndCacheStemFile,
+  prewarmTrackStems,
   ensureStems,
   countValidStemFolders,
   MIN_STEM_SONGS

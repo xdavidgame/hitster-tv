@@ -42,7 +42,7 @@ Plataforma multijugador local para **Smart TV** y **teléfonos móviles** (sin d
 - `games/bandle.js`: Motor multijugador y rutas `/api/bandle/{catalog,stem,audio}` de Desbloquea la Pista.
 - `games/bandle-audio.js`: Motor híbrido Web Audio API (stems sincronizados + grafo de filtros en vivo).
 - `games/bandle-tv.js` / `games/bandle-play.js`: Vistas de TV y móvil para Desbloquea la Pista.
-- `scripts/ensure_stems.js`: Hidratador de arranque en streaming para despliegues efímeros (Render); descarga y descomprime el `.tar.gz` del GitHub Release (`v1.0-stems`) si faltan pistas en `public/stems/`, sin requerir `ffmpeg`.
+- `scripts/ensure_stems.js`: Caché bajo demanda y precarga desde el CDN del GitHub Release (`v1.0-stems`) para despliegues efímeros en Render (sirve las 128 canciones al instante sin requerir `ffmpeg` ni descargas masivas en el arranque).
 - `scripts/fetch_stems.js` / `data/multitracks_catalog.json`: Descargador de stems reales a 88–96 kbps y catálogo de 128 canciones multitrack.
 - `tv.html` / `play.html`: Vistas principales con selector de modo de juego en el Lobby.
 - `qr.js` / `songs.js`: Generador SVG de códigos QR y catálogo musical.
@@ -50,9 +50,9 @@ Plataforma multijugador local para **Smart TV** y **teléfonos móviles** (sin d
 ## Uso rápido y despliegue en Render
 
 ```bash
-# Arranca el servidor hidratando automáticamente las 128 canciones en despliegues limpios (Render)
+# Inicia el servidor inmediatamente con las 128 canciones disponibles
 npm start
 ```
 
 - **Local / LAN**: abre `http://localhost:3000/tv` en la TV, escanea el QR con los móviles (`http://<IP-LOCAL>:3000/play`) y elige **Hitster Musical**, **Completa la Frase** o **Desbloquea la Pista**.
-- **Render (sistema de archivos efímero)**: `npm start` ejecuta `scripts/ensure_stems.js`, que verifica si existen ≥100 pistas en `public/stems/` y, de no existir, descarga en streaming el archivo `.tar.gz` completo desde el GitHub Release `v1.0-stems` (configurable vía `STEMS_PACK_URL`). Si se arranca con `node server.js` directo, el servidor abre el puerto de inmediato y completa la descarga en segundo plano.
+- **Render (sistema de archivos efímero)**: el servidor arranca en milisegundos exponiendo las 128 canciones del catálogo y descarga/cachea cada stem (~600 KB) y portada bajo demanda desde el CDN de GitHub (`v1.0-stems`), precargando la ronda en curso y la siguiente en segundo plano (opcionalmente `npm run download-stems` predescarga el paquete completo).

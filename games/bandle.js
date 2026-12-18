@@ -6,6 +6,13 @@ const https = require('https');
 const crypto = require('crypto');
 const { SONGS } = require('../songs');
 const hitster = require('./hitster');
+const {
+  isCdnEnabled,
+  fetchAndCacheStemFile,
+  prewarmTrackStems,
+  countValidStemFolders,
+  STEMS_CDN_BASE
+} = require('../scripts/ensure_stems');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CATALOG_PATH = path.join(ROOT_DIR, 'data', 'multitracks_catalog.json');
@@ -79,11 +86,26 @@ function loadMultitracksCatalog() {
     }
     const raw = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
     const tracks = Array.isArray(raw.tracks) ? raw.tracks : [];
+    const cdnReady = isCdnEnabled();
     const valid = tracks.filter((t) => {
       if (!t || !t.folder) return false;
       const dir = path.join(STEMS_DIR, t.folder);
-      return ['drums.mp3', 'bass.mp3', 'other.mp3', 'vocals.mp3'].every((f) =>
-        fs.existsSync(path.join(dir, f))
+      const localReady = ['drums.mp3', 'bass.mp3', 'other.mp3', 'vocals.mp3'].every((f) => {
+        const p = path.join(dir, f);
+        try {
+          return fs.existsSync(p) && fs.statSync(p).size > 5000;
+        } catch (_e) {
+          return false;
+        }
+      });
+      if (localReady) return true;
+      return Boolean(
+        cdnReady &&
+          t.stems &&
+          t.stems.drums &&
+          t.stems.bass &&
+          t.stems.other &&
+          t.stems.vocals
       );
     });
     cachedCatalogMtimeMs = stat.mtimeMs;
@@ -321,9 +343,20 @@ async function startNextRound(room, broadcast) {
     };
   }
 
-  // Prewarm next filter track in deck asynchronously if applicable
+  // Prewarm current stem track (and upcoming track) in background
   const nextUp = bd.deck[bd.deck.length - 1];
-  if (nextUp && nextUp.audioMode === 'filter') {
+  if (track.audioMode === 'stems') {
+    prewarmTrackStems(track)
+      .then(() => {
+        if (nextUp && nextUp.audioMode === 'stems') {
+          prewarmTrackStems(nextUp).catch(() => {});
+        }
+      })
+      .catch(() => {});
+  } else if (nextUp && nextUp.audioMode === 'filter') {
+    hitster.resolveSongMedia(nextUp).catch(() => {});
+  }
+  if (nextUp && nextUp.audioMode === 'filter' && track.audioMode === 'stems') {
     hitster.resolveSongMedia(nextUp).catch(() => {});
   }
 
@@ -721,6 +754,10 @@ function serialize(room, viewerPlayerId) {
       };
       if (track.folder) {
         for (const optStem of ['keys', 'rhythm', 'guitar']) {
+          if (track.stems && track.stems[optStem]) {
+            urls[optStem] = `/api/bandle/stem?${q}&stem=${optStem}`;
+            continue;
+          }
           const optPath = path.join(STEMS_DIR, track.folder, `${optStem}.mp3`);
           try {
             if (fs.existsSync(optPath) && fs.statSync(optPath).size > 5000) {
@@ -874,7 +911,38 @@ function sendBinaryWithRanges(req, res, filePath, contentType) {
   });
 }
 
-function handleStemRequest(req, res, parsedUrl, rooms) {
+function sendBufferWithRanges(req, res, buffer, contentType) {
+  const total = buffer.length;
+  const range = req.headers.range;
+  if (range) {
+    const m = range.match(/bytes=(\d*)-(\d*)/);
+    if (m) {
+      const start = m[1] ? parseInt(m[1], 10) : 0;
+      const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+      if (start <= end && start < total) {
+        res.writeHead(206, {
+          'Content-Type': contentType,
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': end - start + 1,
+          'Cache-Control': 'no-store'
+        });
+        res.end(buffer.subarray(start, end + 1));
+        return;
+      }
+    }
+  }
+
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Content-Length': total,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'no-store'
+  });
+  res.end(buffer);
+}
+
+async function handleStemRequest(req, res, parsedUrl, rooms) {
   const roomCode = String(parsedUrl.searchParams.get('room') || '').toUpperCase();
   const stem = String(parsedUrl.searchParams.get('stem') || '').toLowerCase();
   if (!VALID_STEMS.has(stem)) {
@@ -898,7 +966,27 @@ function handleStemRequest(req, res, parsedUrl, rooms) {
     return;
   }
 
-  sendBinaryWithRanges(req, res, filePath, 'audio/mpeg');
+  try {
+    if (fs.existsSync(filePath) && fs.statSync(filePath).size > 5000) {
+      sendBinaryWithRanges(req, res, filePath, 'audio/mpeg');
+      return;
+    }
+  } catch (_e) {}
+
+  const fetched = await fetchAndCacheStemFile(track.folder, `${stem}.mp3`);
+  if (!fetched.ok) {
+    res.writeHead(fetched.status === 404 ? 404 : 502, {
+      'Content-Type': 'text/plain; charset=utf-8'
+    });
+    res.end(fetched.error || 'No se pudo obtener el stem');
+    return;
+  }
+
+  if (fetched.filePath) {
+    sendBinaryWithRanges(req, res, fetched.filePath, 'audio/mpeg');
+    return;
+  }
+  sendBufferWithRanges(req, res, fetched.buffer, 'audio/mpeg');
 }
 
 function proxyHttpsAudio(targetUrl, res, redirectsLeft) {
@@ -957,6 +1045,15 @@ function handleAudioProxyRequest(req, res, parsedUrl, rooms) {
   proxyHttpsAudio(track.resolvedOriginalUrl, res, 3);
 }
 
+function getHealthStatus() {
+  return {
+    catalogTotal: loadMultitracksCatalog().length,
+    localCount: countValidStemFolders(),
+    cdnEnabled: isCdnEnabled(),
+    cdnBase: STEMS_CDN_BASE || null
+  };
+}
+
 module.exports = {
   id: 'bandle',
   MIN_PLAYERS,
@@ -978,6 +1075,7 @@ module.exports = {
   handleStemRequest,
   handleAudioProxyRequest,
   getCatalogCounts,
+  getHealthStatus,
   loadMultitracksCatalog,
   invalidateCatalogCache,
   getPoolForMode
