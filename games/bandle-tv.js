@@ -209,6 +209,16 @@
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
     }
 
+    .bd-channel.is-standby {
+      opacity: 0.78;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .bd-channel.is-standby .bd-led {
+      background: rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
+    }
+
     .bd-ch-icon {
       font-size: 1.85rem;
       line-height: 1;
@@ -460,6 +470,9 @@
   let activeDeadline = null;
   let activeDurationMs = 10000;
   let lastStageKey = '';
+  let lastTrackToken = '';
+  let readySentToken = '';
+  let loadingProgress = { loaded: 0, total: 0 };
   let audioStatusMsg = 'Sincronizando pistas...';
   let needsAudioUnlock = false;
 
@@ -537,29 +550,48 @@
 
   function syncAudio(state, bd) {
     if (!root.BandleAudio) return;
-    if (state.phase === 'BD_PODIUM') {
+    if (state.phase === 'BD_PODIUM' || !bd.audio) {
+      lastTrackToken = '';
+      readySentToken = '';
+      loadingProgress = { loaded: 0, total: 0 };
       root.BandleAudio.stop();
       return;
     }
-    if (!bd.audio) return;
 
     const totalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 7;
-    const stage = state.phase === 'BD_REVEAL' ? totalStages : bd.stage;
+    const stage = state.phase === 'BD_REVEAL' ? totalStages : bd.stage || 1;
     root.BandleAudio.loadAndPlay(bd.audio, stage, {
       onLoading: () => {
         audioStatusMsg =
           bd.audio.mode === 'stems'
-            ? 'Cargando pistas multipista sincronizadas...'
-            : 'Cargando pista con filtro inteligente en vivo...';
+            ? 'Descargando pistas multipista sincronizadas...'
+            : 'Descargando pista con filtro inteligente en vivo...';
         const el = containerEl && containerEl.querySelector('#bd-audio-status');
         if (el) el.textContent = audioStatusMsg;
+        const subEl = containerEl && containerEl.querySelector('#bd-loading-sub');
+        if (subEl) subEl.textContent = audioStatusMsg;
+      },
+      onProgress: (loaded, total) => {
+        loadingProgress = { loaded, total };
+        if (total > 0 && loaded < total) {
+          audioStatusMsg =
+            bd.audio.mode === 'stems'
+              ? `Cargando pistas (${loaded}/${total})...`
+              : `Decodificando pista (${loaded}/${total})...`;
+        } else if (total > 0 && loaded >= total) {
+          audioStatusMsg = 'Decodificando y sincronizando multitrack...';
+        }
+        const el = containerEl && containerEl.querySelector('#bd-audio-status');
+        if (el) el.textContent = audioStatusMsg;
+        const subEl = containerEl && containerEl.querySelector('#bd-loading-sub');
+        if (subEl) subEl.textContent = audioStatusMsg;
       },
       onNeedUnlock: () => {
         needsAudioUnlock = true;
         const btn = containerEl && containerEl.querySelector('#bd-btn-unlock');
         if (btn) btn.classList.remove('hidden');
       },
-      onReady: (mode) => {
+      onReady: (mode, readyToken) => {
         needsAudioUnlock = false;
         audioStatusMsg =
           mode === 'stems'
@@ -569,13 +601,155 @@
         if (btn) btn.classList.add('hidden');
         const el = containerEl && containerEl.querySelector('#bd-audio-status');
         if (el) el.textContent = audioStatusMsg;
+        const tok = readyToken || (bd.audio && bd.audio.trackToken) || '';
+        if (tok && readySentToken !== tok) {
+          readySentToken = tok;
+          if (sendActionFn) {
+            sendActionFn({ type: 'BD_TRACKS_READY', trackToken: tok });
+          }
+        }
       },
       onError: (msg) => {
         audioStatusMsg = `Audio: ${msg}`;
         const el = containerEl && containerEl.querySelector('#bd-audio-status');
         if (el) el.textContent = audioStatusMsg;
+        const subEl = containerEl && containerEl.querySelector('#bd-loading-sub');
+        if (subEl) subEl.textContent = audioStatusMsg;
       }
     });
+  }
+
+  function renderLoading(state, bd) {
+    if (vuHandle) {
+      clearInterval(vuHandle);
+      vuHandle = null;
+    }
+    const isStems = bd.audio && bd.audio.mode === 'stems';
+    const muted = root.BandleAudio ? root.BandleAudio.isMuted() : false;
+    const stages = bd.stagesMeta || [];
+    const graceSec = bd.loadingDurationSec || 10;
+    const skipVotes = bd.skipSongVotesCount || 0;
+    const skipRequired = bd.skipSongVotesRequired || 1;
+
+    const channelsHtml = stages
+      .map((st) => {
+        const isFirst = st.stage === 1;
+        const cls = isFirst ? 'is-standby' : '';
+        const statusLabel = isFirst ? 'SIGUIENTE' : 'MUTE';
+        return `
+          <div class="bd-channel ${cls}">
+            <div class="bd-led-row">
+              <span>CH ${st.stage}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px">
+                <span>${statusLabel}</span>
+                <span class="bd-led"></span>
+              </span>
+            </div>
+            <div class="bd-ch-icon" aria-hidden="true">${escapeHtml(st.icon)}</div>
+            <div class="bd-ch-title">${escapeHtml(st.label)}</div>
+            <div class="bd-ch-pts">${st.points} pts</div>
+            <div class="bd-vu-meter" aria-hidden="true">
+              <span class="bd-vu-bar"></span>
+              <span class="bd-vu-bar"></span>
+              <span class="bd-vu-bar"></span>
+              <span class="bd-vu-bar"></span>
+              <span class="bd-vu-bar"></span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const playersHtml = (bd.playerProgress || [])
+      .map((p) => {
+        const initial = escapeHtml((p.name || '?').charAt(0).toUpperCase());
+        const skipTag = p.votedSkipSong ? ' · ⏩ Votó saltar' : '';
+        return `
+          <div class="bd-player-card">
+            <div class="bd-avatar" style="background:${escapeHtml(p.color)}">${initial}</div>
+            <div style="min-width:0;flex:1">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.name)}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600">
+                ⏳ Esperando pistas${skipTag}
+              </div>
+            </div>
+            <span class="bd-padlock">${p.votedSkipSong ? '⏩' : '⌛'}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    const progressLine =
+      loadingProgress.total > 0 && loadingProgress.loaded < loadingProgress.total
+        ? `Cargando pistas (${loadingProgress.loaded}/${loadingProgress.total})...`
+        : audioStatusMsg;
+
+    containerEl.innerHTML = `
+      <div class="bd-tv-root">
+        <div class="bd-top-bar">
+          <div>
+            <div class="bd-badges">
+              <span class="bd-pill bd-pill-amber">Ronda ${bd.round} de ${bd.totalRounds}</span>
+              <span class="bd-pill ${isStems ? 'bd-pill-emerald' : 'bd-pill-cyan'}">
+                ${isStems ? '🎚️ Stems Reales' : '🎛️ Filtro Inteligente'}
+              </span>
+              <span class="bd-pill bd-pill-amber">⏳ Cargando pistas</span>
+              ${
+                skipVotes > 0
+                  ? `<span class="bd-pill bd-pill-amber">⏩ Votos saltar: ${skipVotes}/${skipRequired}</span>`
+                  : ''
+              }
+            </div>
+            <h2 class="bd-headline">Preparando multitrack...</h2>
+          </div>
+
+          <div class="bd-bounty-cluster">
+            <button type="button" class="btn ${needsAudioUnlock ? '' : 'hidden'}" id="bd-btn-unlock">
+              🔊 Activar Sonido
+            </button>
+            <button type="button" class="btn" id="bd-btn-mute">
+              ${muted ? '🔇 Silencio' : '🔊 Sonido'}
+            </button>
+            <button type="button" class="btn" id="bd-btn-skip-song" title="Saltar a la siguiente canción">
+              ⏩ Saltar canción
+            </button>
+
+            <div class="bd-clock" id="bd-clock">${graceSec}s</div>
+          </div>
+
+          <div class="bd-timer-track">
+            <div class="bd-timer-fill" id="bd-timer-fill" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div class="bd-console-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span style="font-weight:700;color:var(--text-secondary)">
+              Empieza automáticamente al cargar (máx. ${graceSec}s) · Arranca con Bombo y Pulso
+            </span>
+            <span id="bd-audio-status" style="font-size:0.86rem;color:var(--accent-amber);font-weight:700">${escapeHtml(progressLine)}</span>
+          </div>
+          <div id="bd-loading-sub" style="font-size:0.88rem;color:var(--text-secondary)">
+            ${escapeHtml(progressLine)}
+          </div>
+          <div class="bd-channels-grid">${channelsHtml}</div>
+        </div>
+
+        <div class="bd-players-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <span style="font-weight:700;color:var(--text-secondary)">Jugadores (${(bd.playerProgress || []).length})</span>
+            ${
+              skipVotes > 0
+                ? `<span style="font-size:0.86rem;color:var(--accent-amber);font-weight:700">⏩ Votos para saltar canción: ${skipVotes}/${skipRequired}</span>`
+                : `<span style="font-size:0.86rem;color:var(--text-muted)">Sincronizando canales...</span>`
+            }
+          </div>
+          <div class="bd-players-grid">${playersHtml}</div>
+        </div>
+      </div>
+    `;
+
+    startCountdown(bd.loadingDeadline || bd.stageDeadline, graceSec);
   }
 
   function renderPlaying(state, bd) {
@@ -584,6 +758,8 @@
     const stages = bd.stagesMeta || [];
     const currentStage = bd.stage || 1;
     const totalStages = stages.length || bd.totalStages || 7;
+    const skipVotes = bd.skipSongVotesCount || 0;
+    const skipRequired = bd.skipSongVotesRequired || 1;
 
     const channelsHtml = stages
       .map((st) => {
@@ -619,13 +795,14 @@
       .map((p) => {
         const initial = escapeHtml((p.name || '?').charAt(0).toUpperCase());
         const cardCls = p.solved ? 'is-solved' : p.lockedThisStage ? 'is-locked' : '';
+        const skipTag = p.votedSkipSong ? ' · ⏩ Votó saltar' : '';
         const statusText = p.solved
-          ? `Acertó en Etapa ${p.solvedStage} (+${p.pointsEarned})`
+          ? `Acertó en Etapa ${p.solvedStage} (+${p.pointsEarned})${skipTag}`
           : p.lockedThisStage
-            ? `Fallo en Etapa ${currentStage} (espera siguiente capa)`
+            ? `Fallo en Etapa ${currentStage} (espera siguiente capa)${skipTag}`
             : p.passedThisStage
-              ? `Pasó a la siguiente capa`
-              : `Escuchando y buscando...`;
+              ? `Pasó a la siguiente capa${skipTag}`
+              : `Escuchando y buscando...${skipTag}`;
         const badgeIcon = p.solved ? '🔒' : p.lockedThisStage ? '⏳' : p.passedThisStage ? '⏭️' : '🎧';
 
         return `
@@ -653,6 +830,11 @@
                 ${isStems ? '🎚️ Stems Reales' : '🎛️ Filtro Inteligente'}
               </span>
               <span class="bd-pill">Etapa ${currentStage}/${totalStages}</span>
+              ${
+                skipVotes > 0
+                  ? `<span class="bd-pill bd-pill-amber">⏩ Votos saltar: ${skipVotes}/${skipRequired}</span>`
+                  : ''
+              }
             </div>
             <h2 class="bd-headline">¿Qué canción está sonando?</h2>
           </div>
@@ -672,6 +854,9 @@
             <button type="button" class="btn" id="bd-btn-next">
               ${currentStage < totalStages ? '⏭ Siguiente capa' : 'Revelar ya →'}
             </button>
+            <button type="button" class="btn" id="bd-btn-skip-song" title="Saltar a la siguiente canción">
+              ⏩ Saltar canción
+            </button>
 
             <div class="bd-clock" id="bd-clock">--s</div>
           </div>
@@ -690,9 +875,12 @@
         </div>
 
         <div class="bd-players-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <span style="font-weight:700;color:var(--text-secondary)">Jugadores (${(bd.playerProgress || []).length})</span>
-            <span style="font-size:0.86rem;color:var(--text-muted)">Pasaron etapa: ${bd.passedCount || 0}/${bd.eligibleCount || 0}</span>
+            <span style="font-size:0.86rem;color:var(--text-muted)">
+              Pasaron etapa: ${bd.passedCount || 0}/${bd.eligibleCount || 0}
+              ${skipVotes > 0 ? ` · ⏩ Saltar canción: ${skipVotes}/${skipRequired}` : ''}
+            </span>
           </div>
           <div class="bd-players-grid">${playersHtml}</div>
         </div>
@@ -925,6 +1113,17 @@
       });
     }
 
+    const skipSongBtn = containerEl.querySelector('#bd-btn-skip-song');
+    if (skipSongBtn) {
+      skipSongBtn.addEventListener('click', () => {
+        if (root.BandleAudio) {
+          root.BandleAudio.unlock();
+          root.BandleAudio.stop();
+        }
+        if (sendActionFn) sendActionFn({ type: 'BD_SKIP_SONG' });
+      });
+    }
+
     const lobbyBtn = containerEl.querySelector('#bd-btn-back-lobby');
     if (lobbyBtn) {
       lobbyBtn.addEventListener('click', () => {
@@ -947,13 +1146,39 @@
       clockOffset = bd.serverNow - Date.now();
     }
 
-    const key = `${state.phase}:${bd.round}:${bd.stage}`;
-    if (key !== lastStageKey) {
-      lastStageKey = key;
-      syncAudio(state, bd);
+    if (state.phase === 'BD_PODIUM' || !bd.audio) {
+      lastStageKey = '';
+      lastTrackToken = '';
+      readySentToken = '';
+      loadingProgress = { loaded: 0, total: 0 };
+      if (root.BandleAudio) {
+        root.BandleAudio.stop();
+      }
+    } else {
+      const trackToken = (bd.audio && bd.audio.trackToken) || '';
+      if (trackToken !== lastTrackToken) {
+        if (root.BandleAudio) {
+          root.BandleAudio.stop();
+        }
+        lastTrackToken = trackToken;
+        readySentToken = '';
+        loadingProgress = { loaded: 0, total: 0 };
+        audioStatusMsg =
+          bd.audio.mode === 'stems'
+            ? 'Descargando pistas multipista sincronizadas...'
+            : 'Descargando pista de audio...';
+      }
+
+      const key = `${state.phase}:${bd.round}:${bd.stage}:${trackToken}`;
+      if (key !== lastStageKey) {
+        lastStageKey = key;
+        syncAudio(state, bd);
+      }
     }
 
-    if (state.phase === 'BD_PLAYING') {
+    if (state.phase === 'BD_LOADING') {
+      renderLoading(state, bd);
+    } else if (state.phase === 'BD_PLAYING') {
       renderPlaying(state, bd);
     } else if (state.phase === 'BD_REVEAL') {
       renderReveal(bd);
@@ -967,6 +1192,9 @@
   function teardown() {
     stopLoops();
     lastStageKey = '';
+    lastTrackToken = '';
+    readySentToken = '';
+    loadingProgress = { loaded: 0, total: 0 };
     needsAudioUnlock = false;
     if (root.BandleAudio) {
       root.BandleAudio.stop();

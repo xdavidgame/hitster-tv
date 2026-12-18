@@ -98,6 +98,41 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+
+    .bdm-loading-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 24px 18px;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .bdm-loading-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+
+    .bdm-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bdm-btn-skip-song {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent-amber);
+    }
+
+    .bdm-btn-skip-song.is-voted {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
   `;
 
   let containerEl = null;
@@ -107,6 +142,28 @@
   const catalogCache = {};
   let activeRoundKey = null;
   let activeTotalStages = 7;
+  let loadingTimerHandle = null;
+  let activeLoadingDeadline = null;
+  let clockOffset = 0;
+
+  function clearLoadingTimer() {
+    if (loadingTimerHandle) {
+      clearInterval(loadingTimerHandle);
+      loadingTimerHandle = null;
+    }
+    activeLoadingDeadline = null;
+  }
+
+  function getSkipSongButtonState(bd, myProg) {
+    const prog = myProg || {};
+    const voted = Boolean(prog.votedSkipSong);
+    const count = bd.skipSongVotesCount || 0;
+    const required = Math.max(1, bd.skipSongVotesRequired || 1);
+    const label = voted
+      ? `✓ Voto para saltar (${count}/${required}) · Cancelar`
+      : `⏩ Votar saltar canción (${count}/${required})`;
+    return { voted, count, required, label };
+  }
 
   function ensureStyles() {
     if (document.getElementById(STYLES_ID)) return;
@@ -225,9 +282,83 @@
     return list.find((s) => s.stage === bd.stage) || { icon: '🎵', label: 'Capa', points: bd.stagePoints || 100 };
   }
 
+  function renderLoading(state, bd, me) {
+    activeRoundKey = null;
+    clearLoadingTimer();
+    const myProg = bd.myProgress || {};
+    const skipState = getSkipSongButtonState(bd, myProg);
+    const graceSec = bd.loadingDurationSec || 10;
+    activeLoadingDeadline = bd.loadingDeadline || bd.stageDeadline || null;
+
+    const getRemSec = () => {
+      if (!activeLoadingDeadline) return graceSec;
+      const remMs = Math.max(0, activeLoadingDeadline - (Date.now() + clockOffset));
+      return Math.ceil(remMs / 1000);
+    };
+
+    containerEl.innerHTML = `
+      <div class="bdm-root">
+        <div class="bdm-stage-banner">
+          <div>
+            <div class="bdm-stage-pill">Ronda ${bd.round}/${bd.totalRounds} · Preparando</div>
+            <div style="font-family:'Syne',sans-serif;font-size:1.18rem;font-weight:800;margin-top:2px">
+              🎚️ Cargando pistas multipista...
+            </div>
+          </div>
+          <div class="bdm-points-pill">1200 PTS</div>
+        </div>
+
+        <div class="card-panel bdm-loading-card">
+          <div style="font-size:2.4rem">⏳</div>
+          <div class="bdm-loading-clock" id="bdm-loading-clock">${getRemSec()}s</div>
+          <h2 style="font-family:'Syne',sans-serif;font-size:1.3rem;margin:0">
+            Sincronizando instrumentos en la TV
+          </h2>
+          <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.4;margin:0">
+            Empieza al instante cuando carguen los tracks (máx. ${graceSec}s). En cuanto arranque sonará 🥁 Bombo y Pulso.
+          </p>
+        </div>
+
+        <div class="bdm-actions-stack">
+          <button
+            type="button"
+            class="btn bdm-btn-skip-song ${skipState.voted ? 'is-voted' : ''}"
+            id="bdm-btn-skip-song"
+          >
+            ${escapeHtml(skipState.label)}
+          </button>
+        </div>
+      </div>
+    `;
+
+    const clockEl = containerEl.querySelector('#bdm-loading-clock');
+    if (activeLoadingDeadline && clockEl) {
+      loadingTimerHandle = setInterval(() => {
+        if (!activeLoadingDeadline) {
+          clearLoadingTimer();
+          return;
+        }
+        const secs = getRemSec();
+        if (clockEl) clockEl.textContent = `${secs}s`;
+        if (secs <= 0) {
+          clearLoadingTimer();
+        }
+      }, 250);
+    }
+
+    const skipBtn = containerEl.querySelector('#bdm-btn-skip-song');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', () => {
+        sendActionFn({ type: 'BD_VOTE_SKIP_SONG' });
+      });
+    }
+  }
+
   function renderPlaying(state, bd, me) {
+    clearLoadingTimer();
     const myProg = bd.myProgress || {};
     const stMeta = getStageMeta(bd);
+    const skipState = getSkipSongButtonState(bd, myProg);
     activeTotalStages = (bd.stagesMeta && bd.stagesMeta.length) || bd.totalStages || 7;
 
     if (myProg.solved) {
@@ -246,16 +377,29 @@
               Esperando a que los demás completen o avance el reloj en la TV.
             </p>
           </div>
+          <button
+            type="button"
+            class="btn bdm-btn-skip-song ${skipState.voted ? 'is-voted' : ''}"
+            id="bdm-btn-skip-song"
+          >
+            ${escapeHtml(skipState.label)}
+          </button>
         </div>
       `;
+      const solvedSkipBtn = containerEl.querySelector('#bdm-btn-skip-song');
+      if (solvedSkipBtn) {
+        solvedSkipBtn.addEventListener('click', () => {
+          sendActionFn({ type: 'BD_VOTE_SKIP_SONG' });
+        });
+      }
       return;
     }
 
-    const roundKey = `${bd.round}:${bd.catalogMode}`;
+    const roundKey = `${bd.round}:${bd.trackSeq || 0}:${bd.catalogMode}`;
     const locked = Boolean(myProg.lockedThisStage);
     const passed = Boolean(myProg.passedThisStage);
 
-    // Anti-wipe preservation: update headers, lock banner, and pass state IN PLACE!
+    // Anti-wipe preservation: update headers, lock banner, pass state, and skip vote IN PLACE!
     if (activeRoundKey === roundKey && containerEl.querySelector('#bdm-search-input')) {
       const badgeEl = containerEl.querySelector('#bdm-stage-badge');
       const titleEl = containerEl.querySelector('#bdm-stage-title');
@@ -264,6 +408,7 @@
       const inputEl = containerEl.querySelector('#bdm-search-input');
       const sendBtn = containerEl.querySelector('#bdm-btn-send-text');
       const passBtn = containerEl.querySelector('#bdm-btn-pass');
+      const skipBtn = containerEl.querySelector('#bdm-btn-skip-song');
 
       if (badgeEl) badgeEl.textContent = `Ronda ${bd.round}/${bd.totalRounds} · Etapa ${bd.stage}/${activeTotalStages}`;
       if (titleEl) titleEl.textContent = `${stMeta.icon} ${stMeta.label}`;
@@ -284,6 +429,10 @@
         passBtn.textContent = passed
           ? `✓ Pasaste (${bd.passedCount || 0}/${bd.eligibleCount || 0})`
           : `⏭ Pasar / Siguiente capa (${bd.passedCount || 0}/${bd.eligibleCount || 0})`;
+      }
+      if (skipBtn) {
+        skipBtn.textContent = skipState.label;
+        skipBtn.classList.toggle('is-voted', skipState.voted);
       }
 
       const tracks = catalogCache[bd.catalogMode] || [];
@@ -334,19 +483,29 @@
           </div>
         </div>
 
-        <button type="button" class="btn" id="bdm-btn-pass" ${passed ? 'disabled' : ''}>
-          ${
-            passed
-              ? `✓ Pasaste (${bd.passedCount || 0}/${bd.eligibleCount || 0})`
-              : `⏭ Pasar / Siguiente capa (${bd.passedCount || 0}/${bd.eligibleCount || 0})`
-          }
-        </button>
+        <div class="bdm-actions-stack">
+          <button type="button" class="btn" id="bdm-btn-pass" ${passed ? 'disabled' : ''}>
+            ${
+              passed
+                ? `✓ Pasaste (${bd.passedCount || 0}/${bd.eligibleCount || 0})`
+                : `⏭ Pasar / Siguiente capa (${bd.passedCount || 0}/${bd.eligibleCount || 0})`
+            }
+          </button>
+          <button
+            type="button"
+            class="btn bdm-btn-skip-song ${skipState.voted ? 'is-voted' : ''}"
+            id="bdm-btn-skip-song"
+          >
+            ${escapeHtml(skipState.label)}
+          </button>
+        </div>
       </div>
     `;
 
     const inputEl = containerEl.querySelector('#bdm-search-input');
     const sendBtn = containerEl.querySelector('#bdm-btn-send-text');
     const passBtn = containerEl.querySelector('#bdm-btn-pass');
+    const skipBtn = containerEl.querySelector('#bdm-btn-skip-song');
 
     ensureCatalog(bd.catalogMode).then((tracks) => {
       if (activeRoundKey === roundKey) {
@@ -386,10 +545,15 @@
     passBtn.addEventListener('click', () => {
       sendActionFn({ type: 'BD_PASS' });
     });
+
+    skipBtn.addEventListener('click', () => {
+      sendActionFn({ type: 'BD_VOTE_SKIP_SONG' });
+    });
   }
 
   function renderReveal(bd, me) {
     activeRoundKey = null;
+    clearLoadingTimer();
     const track = bd.track || {};
     const myProg = bd.myProgress || {};
     const first = bd.firstSolver;
@@ -424,6 +588,7 @@
 
   function renderPodium(bd, me) {
     activeRoundKey = null;
+    clearLoadingTimer();
     const leaderboard = bd.leaderboard || [];
     const winner = leaderboard[0];
     const myRank = leaderboard.find((r) => r.id === me.id);
@@ -472,8 +637,13 @@
     ensureStyles();
     if (!containerEl || !state || !state.bandle || !me) return;
     const bd = state.bandle;
+    if (bd.serverNow) {
+      clockOffset = bd.serverNow - Date.now();
+    }
 
-    if (state.phase === 'BD_PLAYING') {
+    if (state.phase === 'BD_LOADING') {
+      renderLoading(state, bd, me);
+    } else if (state.phase === 'BD_PLAYING') {
       renderPlaying(state, bd, me);
     } else if (state.phase === 'BD_REVEAL') {
       renderReveal(bd, me);
@@ -484,6 +654,7 @@
 
   function teardown() {
     activeRoundKey = null;
+    clearLoadingTimer();
     if (containerEl) {
       containerEl.innerHTML = '';
     }

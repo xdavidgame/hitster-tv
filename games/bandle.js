@@ -25,9 +25,10 @@ const DEFAULT_ROUNDS = 10;
 const TOTAL_ROUNDS = DEFAULT_ROUNDS;
 const TOTAL_STAGES = 7;
 
+const LOADING_GRACE_SEC = 10;
 const STAGE_POINTS = [0, 1200, 1000, 800, 600, 400, 250, 100];
-const STAGE_SEC_FULL = 7.5;
-const STAGE_SEC_PREVIEW = 4.5;
+const STAGE_SEC_FULL = 15;
+const STAGE_SEC_PREVIEW = 15;
 const REVEAL_SECONDS = 8;
 
 const STAGES_META = [
@@ -166,6 +167,16 @@ function getEligiblePlayers(room) {
   return connected.length > 0 ? connected : room.players;
 }
 
+function getSkipSongVoteStats(room, bd) {
+  const eligible = getEligiblePlayers(room);
+  const eligibleIds = new Set(eligible.map((p) => p.id));
+  const voters = Array.isArray(bd && bd.skipSongVotes)
+    ? bd.skipSongVotes.filter((id) => eligibleIds.has(id))
+    : [];
+  const required = Math.max(1, Math.floor(eligible.length / 2) + 1);
+  return { voters, count: voters.length, required };
+}
+
 function buildLeaderboard(room) {
   return room.players
     .slice()
@@ -297,19 +308,25 @@ async function startNextRound(room, broadcast) {
   if (!bd) return;
 
   if (bd.round >= bd.totalRounds || bd.deck.length === 0) {
+    bd.isTransitioning = false;
     enterPodium(room, broadcast);
     return;
   }
 
+  bd.isTransitioning = true;
   const token = (bd.token || 0) + 1;
   bd.token = token;
 
   const track = await pickPlayableTrack(bd);
   if (!room.bandle || room.bandle.token !== token || room.gameMode !== 'bandle') {
+    if (room.bandle && room.bandle.token === token) {
+      room.bandle.isTransitioning = false;
+    }
     return;
   }
 
   if (!track) {
+    bd.isTransitioning = false;
     enterPodium(room, broadcast);
     return;
   }
@@ -328,11 +345,16 @@ async function startNextRound(room, broadcast) {
   }
 
   bd.round += 1;
+  bd.trackSeq = (bd.trackSeq || 0) + 1;
   bd.currentTrack = track;
   bd.stage = 1;
   bd.stageDurationSec = track.audioMode === 'stems' ? STAGE_SEC_FULL : STAGE_SEC_PREVIEW;
+  bd.loadingDurationSec = LOADING_GRACE_SEC;
+  bd.tracksReady = false;
   bd.firstSolver = null;
+  bd.skipSongVotes = [];
   bd.roundState = {};
+  bd.isTransitioning = false;
   for (const p of room.players) {
     bd.roundState[p.id] = {
       solvedStage: null,
@@ -360,9 +382,38 @@ async function startNextRound(room, broadcast) {
     hitster.resolveSongMedia(nextUp).catch(() => {});
   }
 
+  room.phase = 'BD_LOADING';
+  bd.loadingDeadline = Date.now() + LOADING_GRACE_SEC * 1000;
+  bd.stageDeadline = bd.loadingDeadline;
+
+  const expectedSeq = bd.trackSeq;
+  room.bandleTimer = setTimeout(() => {
+    beginPlayingStage1(room, expectedSeq, broadcast);
+  }, LOADING_GRACE_SEC * 1000);
+
+  if (typeof broadcast === 'function') broadcast(room);
+}
+
+function beginPlayingStage1(room, expectedSeq, broadcast) {
+  const bd = room.bandle;
+  if (!bd || room.phase !== 'BD_LOADING' || bd.trackSeq !== expectedSeq) {
+    return;
+  }
+  clearTimer(room);
+  bd.tracksReady = true;
+  bd.loadingDeadline = null;
+  bd.stage = 1;
   room.phase = 'BD_PLAYING';
   scheduleStageTimer(room, broadcast);
   if (typeof broadcast === 'function') broadcast(room);
+}
+
+async function skipCurrentSong(room, broadcast) {
+  const bd = room.bandle;
+  if (!bd || bd.isTransitioning) return;
+  clearTimer(room);
+  bd.skipSongVotes = [];
+  await startNextRound(room, broadcast);
 }
 
 function scheduleStageTimer(room, broadcast) {
@@ -372,21 +423,23 @@ function scheduleStageTimer(room, broadcast) {
 
   const expectedRound = bd.round;
   const expectedStage = bd.stage;
+  const expectedSeq = bd.trackSeq;
   const durationMs = Math.round(bd.stageDurationSec * 1000);
   bd.stageDeadline = Date.now() + durationMs;
 
   room.bandleTimer = setTimeout(() => {
-    advanceStage(room, expectedRound, expectedStage, broadcast);
+    advanceStage(room, expectedRound, expectedStage, broadcast, expectedSeq);
   }, durationMs);
 }
 
-function advanceStage(room, expectedRound, expectedStage, broadcast) {
+function advanceStage(room, expectedRound, expectedStage, broadcast, expectedSeq) {
   const bd = room.bandle;
   if (
     room.phase !== 'BD_PLAYING' ||
     !bd ||
     bd.round !== expectedRound ||
-    bd.stage !== expectedStage
+    bd.stage !== expectedStage ||
+    (expectedSeq !== undefined && bd.trackSeq !== expectedSeq)
   ) {
     return;
   }
@@ -397,31 +450,38 @@ function advanceStage(room, expectedRound, expectedStage, broadcast) {
     scheduleStageTimer(room, broadcast);
     if (typeof broadcast === 'function') broadcast(room);
   } else {
-    enterReveal(room, expectedRound, broadcast);
+    enterReveal(room, expectedRound, broadcast, bd.trackSeq);
   }
 }
 
-function enterReveal(room, expectedRound, broadcast) {
+function enterReveal(room, expectedRound, broadcast, expectedSeq) {
   const bd = room.bandle;
-  if (room.phase !== 'BD_PLAYING' || !bd || bd.round !== expectedRound) {
+  const seq = expectedSeq !== undefined ? expectedSeq : bd && bd.trackSeq;
+  if (room.phase !== 'BD_PLAYING' || !bd || bd.round !== expectedRound || bd.trackSeq !== seq) {
     return;
   }
   clearTimer(room);
 
   bd.stage = TOTAL_STAGES;
   room.phase = 'BD_REVEAL';
+  bd.loadingDeadline = null;
   bd.stageDeadline = Date.now() + REVEAL_SECONDS * 1000;
 
   room.bandleTimer = setTimeout(() => {
-    advanceAfterReveal(room, expectedRound, broadcast);
+    advanceAfterReveal(room, expectedRound, broadcast, seq);
   }, REVEAL_SECONDS * 1000);
 
   if (typeof broadcast === 'function') broadcast(room);
 }
 
-async function advanceAfterReveal(room, expectedRound, broadcast) {
+async function advanceAfterReveal(room, expectedRound, broadcast, expectedSeq) {
   const bd = room.bandle;
-  if (room.phase !== 'BD_REVEAL' || !bd || bd.round !== expectedRound) {
+  if (
+    room.phase !== 'BD_REVEAL' ||
+    !bd ||
+    bd.round !== expectedRound ||
+    (expectedSeq !== undefined && bd.trackSeq !== expectedSeq)
+  ) {
     return;
   }
   clearTimer(room);
@@ -437,7 +497,10 @@ function enterPodium(room, broadcast) {
   clearTimer(room);
   if (!room.bandle) return;
   room.phase = 'BD_PODIUM';
+  room.bandle.loadingDeadline = null;
   room.bandle.stageDeadline = null;
+  room.bandle.skipSongVotes = [];
+  room.bandle.isTransitioning = false;
   if (typeof broadcast === 'function') broadcast(room);
 }
 
@@ -462,7 +525,7 @@ function checkStageOrRoundCompletion(room, broadcast) {
 
   const allSolved = eligible.every((p) => ensureState(p.id).solvedStage !== null);
   if (allSolved) {
-    enterReveal(room, bd.round, broadcast);
+    enterReveal(room, bd.round, broadcast, bd.trackSeq);
     return;
   }
 
@@ -476,7 +539,7 @@ function checkStageOrRoundCompletion(room, broadcast) {
   });
 
   if (allDoneWithStage) {
-    advanceStage(room, bd.round, bd.stage, broadcast);
+    advanceStage(room, bd.round, bd.stage, broadcast, bd.trackSeq);
   }
 }
 
@@ -505,7 +568,11 @@ function initPlayer(room, player) {
     stage1Solves: 0,
     firstSolves: 0
   };
-  if (room.gameMode === 'bandle' && room.bandle && room.phase === 'BD_PLAYING') {
+  if (
+    room.gameMode === 'bandle' &&
+    room.bandle &&
+    (room.phase === 'BD_LOADING' || room.phase === 'BD_PLAYING')
+  ) {
     room.bandle.roundState[player.id] = {
       solvedStage: null,
       solvedAt: null,
@@ -573,13 +640,19 @@ async function startGame(room, broadcast) {
 
   room.bandle = {
     round: 0,
+    trackSeq: 0,
     totalRounds: Math.min(configuredRounds, deck.length),
     catalogMode: mode,
     deck,
     currentTrack: null,
     stage: 1,
     stageDurationSec: STAGE_SEC_FULL,
+    loadingDurationSec: LOADING_GRACE_SEC,
+    loadingDeadline: null,
     stageDeadline: null,
+    tracksReady: false,
+    skipSongVotes: [],
+    isTransitioning: false,
     roundState: {},
     firstSolver: null,
     token: 1
@@ -594,7 +667,72 @@ async function handleAction(room, action, broadcast) {
   const bd = room.bandle;
   if (!bd) return { ok: false, error: 'Partida de Desbloquea la Pista no iniciada' };
 
+  if (type === 'BD_TRACKS_READY') {
+    if (room.phase !== 'BD_LOADING' || !bd.currentTrack) {
+      return { ok: true, ignored: true };
+    }
+    const expectedToken = `${bd.trackSeq}:${bd.currentTrack.id}`;
+    if (action.trackToken && String(action.trackToken) !== expectedToken) {
+      return { ok: true, ignored: true };
+    }
+    beginPlayingStage1(room, bd.trackSeq, broadcast);
+    return { ok: true, started: true };
+  }
+
+  if (type === 'BD_VOTE_SKIP_SONG') {
+    if ((room.phase !== 'BD_LOADING' && room.phase !== 'BD_PLAYING') || bd.isTransitioning) {
+      return { ok: false, error: 'Solo puedes votar durante la ronda' };
+    }
+    const player = room.players.find((p) => p.id === action.playerId);
+    if (!player) return { ok: false, error: 'Jugador no encontrado' };
+
+    if (!Array.isArray(bd.skipSongVotes)) {
+      bd.skipSongVotes = [];
+    }
+    const idx = bd.skipSongVotes.indexOf(player.id);
+    let voted;
+    if (idx === -1) {
+      bd.skipSongVotes.push(player.id);
+      voted = true;
+    } else {
+      bd.skipSongVotes.splice(idx, 1);
+      voted = false;
+    }
+
+    const stats = getSkipSongVoteStats(room, bd);
+    if (stats.count >= stats.required) {
+      await skipCurrentSong(room, broadcast);
+      return {
+        ok: true,
+        voted,
+        skipped: true,
+        skipSongVotesCount: stats.count,
+        skipSongVotesRequired: stats.required
+      };
+    }
+
+    if (typeof broadcast === 'function') broadcast(room);
+    return {
+      ok: true,
+      voted,
+      skipped: false,
+      skipSongVotesCount: stats.count,
+      skipSongVotesRequired: stats.required
+    };
+  }
+
+  if (type === 'BD_SKIP_SONG') {
+    if ((room.phase !== 'BD_LOADING' && room.phase !== 'BD_PLAYING') || bd.isTransitioning) {
+      return { ok: false, error: 'No hay canción activa para saltar' };
+    }
+    await skipCurrentSong(room, broadcast);
+    return { ok: true, skipped: true };
+  }
+
   if (type === 'BD_GUESS') {
+    if (room.phase === 'BD_LOADING') {
+      return { ok: false, error: 'Esperando a que carguen las pistas...' };
+    }
     if (room.phase !== 'BD_PLAYING' || !bd.currentTrack) {
       return { ok: false, error: 'La ronda no está en curso' };
     }
@@ -675,6 +813,9 @@ async function handleAction(room, action, broadcast) {
   }
 
   if (type === 'BD_PASS') {
+    if (room.phase === 'BD_LOADING') {
+      return { ok: false, error: 'Esperando a que carguen las pistas...' };
+    }
     if (room.phase !== 'BD_PLAYING') return { ok: false };
     const player = room.players.find((p) => p.id === action.playerId);
     if (!player) return { ok: false };
@@ -697,12 +838,16 @@ async function handleAction(room, action, broadcast) {
   }
 
   if (type === 'BD_NEXT' || type === 'BD_SKIP_STAGE') {
+    if (room.phase === 'BD_LOADING') {
+      beginPlayingStage1(room, bd.trackSeq, broadcast);
+      return { ok: true };
+    }
     if (room.phase === 'BD_PLAYING') {
-      advanceStage(room, bd.round, bd.stage, broadcast);
+      advanceStage(room, bd.round, bd.stage, broadcast, bd.trackSeq);
       return { ok: true };
     }
     if (room.phase === 'BD_REVEAL') {
-      await advanceAfterReveal(room, bd.round, broadcast);
+      await advanceAfterReveal(room, bd.round, broadcast, bd.trackSeq);
       return { ok: true };
     }
     return { ok: false };
@@ -741,11 +886,17 @@ function serialize(room, viewerPlayerId) {
     const rs = bd.roundState[p.id];
     return rs && (rs.passedStage === bd.stage || rs.lockedStage === bd.stage || rs.solvedStage !== null);
   }).length;
+  const skipStats = getSkipSongVoteStats(room, bd);
+  const skipVoterSet = new Set(skipStats.voters);
 
   let audioSpec = null;
-  if (track && (room.phase === 'BD_PLAYING' || room.phase === 'BD_REVEAL')) {
+  if (
+    track &&
+    (room.phase === 'BD_LOADING' || room.phase === 'BD_PLAYING' || room.phase === 'BD_REVEAL')
+  ) {
+    const seq = bd.trackSeq || 0;
     if (track.audioMode === 'stems') {
-      const q = `room=${encodeURIComponent(room.code)}&r=${bd.round}`;
+      const q = `room=${encodeURIComponent(room.code)}&r=${bd.round}&seq=${seq}`;
       const urls = {
         drums: `/api/bandle/stem?${q}&stem=drums`,
         bass: `/api/bandle/stem?${q}&stem=bass`,
@@ -768,16 +919,16 @@ function serialize(room, viewerPlayerId) {
       }
       audioSpec = {
         mode: 'stems',
-        trackToken: `${bd.round}:${track.id}`,
+        trackToken: `${seq}:${track.id}`,
         durationSec: track.durationSec || 55,
         urls
       };
     } else {
       audioSpec = {
         mode: 'filter',
-        trackToken: `${bd.round}:${track.id}`,
+        trackToken: `${seq}:${track.id}`,
         durationSec: 30,
-        url: `/api/bandle/audio?room=${encodeURIComponent(room.code)}&r=${bd.round}`
+        url: `/api/bandle/audio?room=${encodeURIComponent(room.code)}&r=${bd.round}&seq=${seq}`
       };
     }
   }
@@ -793,7 +944,8 @@ function serialize(room, viewerPlayerId) {
       solvedStage: rs.solvedStage || null,
       pointsEarned: rs.pointsEarned || 0,
       lockedThisStage: rs.lockedStage === bd.stage,
-      passedThisStage: rs.passedStage === bd.stage
+      passedThisStage: rs.passedStage === bd.stage,
+      votedSkipSong: skipVoterSet.has(p.id)
     };
   });
 
@@ -803,15 +955,22 @@ function serialize(room, viewerPlayerId) {
     stagesMeta: STAGES_META,
     roundsOptions: VALID_ROUNDS,
     round: bd.round,
+    trackSeq: bd.trackSeq || 0,
     totalRounds: bd.totalRounds,
     stage: bd.stage,
     totalStages: TOTAL_STAGES,
     stagePoints: STAGE_POINTS[bd.stage] || 100,
     stageDurationSec: bd.stageDurationSec,
+    loadingDurationSec: bd.loadingDurationSec || LOADING_GRACE_SEC,
+    loadingDeadline: bd.loadingDeadline || null,
+    tracksReady: Boolean(bd.tracksReady),
     stageDeadline: bd.stageDeadline,
     serverNow: Date.now(),
     passedCount,
     eligibleCount: eligible.length,
+    skipSongVotesCount: skipStats.count,
+    skipSongVotesRequired: skipStats.required,
+    skipSongVoterIds: skipStats.voters,
     audio: audioSpec,
     firstSolver: bd.firstSolver,
     playerProgress,
@@ -825,7 +984,8 @@ function serialize(room, viewerPlayerId) {
       solvedStage: myRs.solvedStage || null,
       pointsEarned: myRs.pointsEarned || 0,
       lockedThisStage: myRs.lockedStage === bd.stage,
-      passedThisStage: myRs.passedStage === bd.stage
+      passedThisStage: myRs.passedStage === bd.stage,
+      votedSkipSong: skipVoterSet.has(viewerPlayerId)
     };
   }
 
@@ -959,6 +1119,13 @@ async function handleStemRequest(req, res, parsedUrl, rooms) {
     return;
   }
 
+  const seqParam = parsedUrl.searchParams.get('seq');
+  if (seqParam !== null && Number(seqParam) !== room.bandle.trackSeq) {
+    res.writeHead(409, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Pista obsoleta');
+    return;
+  }
+
   const filePath = path.resolve(STEMS_DIR, track.folder, `${stem}.mp3`);
   if (!filePath.startsWith(STEMS_DIR + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1039,6 +1206,13 @@ function handleAudioProxyRequest(req, res, parsedUrl, rooms) {
   if (!track || !track.resolvedOriginalUrl) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Audio no disponible');
+    return;
+  }
+
+  const seqParam = parsedUrl.searchParams.get('seq');
+  if (seqParam !== null && Number(seqParam) !== room.bandle.trackSeq) {
+    res.writeHead(409, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Pista obsoleta');
     return;
   }
 

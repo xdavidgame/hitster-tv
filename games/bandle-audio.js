@@ -32,6 +32,13 @@
   let stemNodes = null; // { drumsKick, drumsFull, bass, harmony, otherWarm, otherFull, guitar, vocals, hasDedicatedHarmony }
   let busGains = null;  // [g1, g2, g3, g4, g5, g6, g7]
 
+  let loadGen = 0;
+  let isLoading = false;
+  let desiredStage = 1;
+  let activeAbortController = null;
+  let activeSongGain = null;
+  let activeCallbacks = null;
+
   function ensureContext() {
     if (!ctx) {
       const Ctor = root.AudioContext || root.webkitAudioContext;
@@ -71,18 +78,47 @@
     return muted;
   }
 
-  function stop() {
-    activeToken = null;
-    activeMode = null;
+  function clearCurrentPlaybackNodes() {
+    if (activeSongGain) {
+      try {
+        if (ctx) {
+          const now = ctx.currentTime;
+          activeSongGain.gain.cancelScheduledValues(now);
+          activeSongGain.gain.setValueAtTime(0, now);
+        }
+        activeSongGain.disconnect();
+      } catch (_e) {}
+    }
+    activeSongGain = null;
+
     for (const src of activeSources) {
       try {
-        src.stop();
+        src.stop(0);
+      } catch (_e) {}
+      try {
         src.disconnect();
       } catch (_e) {}
     }
     activeSources = [];
     stemNodes = null;
     busGains = null;
+    activeMode = null;
+  }
+
+  function stop() {
+    loadGen += 1;
+    isLoading = false;
+    activeToken = null;
+    activeCallbacks = null;
+
+    if (activeAbortController) {
+      try {
+        activeAbortController.abort();
+      } catch (_e) {}
+      activeAbortController = null;
+    }
+
+    clearCurrentPlaybackNodes();
   }
 
   function getLevel() {
@@ -99,7 +135,8 @@
   }
 
   function applyStage(stage) {
-    activeStage = Math.max(1, Math.min(TOTAL_STAGES, Number(stage) || 1));
+    desiredStage = Math.max(1, Math.min(TOTAL_STAGES, Number(stage) || 1));
+    activeStage = desiredStage;
     if (!ctx) return;
     const now = ctx.currentTime;
     const rampTime = 0.08;
@@ -140,23 +177,47 @@
     }
   }
 
-  async function fetchDecodedBuffer(url) {
-    const res = await fetch(url);
+  async function fetchDecodedBuffer(url, signal) {
+    const res = await fetch(url, signal ? { signal } : undefined);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const arr = await res.arrayBuffer();
+    if (signal && signal.aborted) {
+      const abortErr = new Error('Aborted');
+      abortErr.name = 'AbortError';
+      throw abortErr;
+    }
     const c = ensureContext();
+    if (!c) throw new Error('Sin soporte Web Audio API');
     return c.decodeAudioData(arr);
   }
 
   function buildStemsGraph(buffers, stage) {
+    clearCurrentPlaybackNodes();
     const c = ensureContext();
+    const songGain = c.createGain();
+    songGain.gain.setValueAtTime(1, c.currentTime);
+    songGain.connect(masterGain);
+    activeSongGain = songGain;
+
+    const allBufs = [
+      buffers.drums,
+      buffers.bass,
+      buffers.other,
+      buffers.vocals,
+      buffers.keys,
+      buffers.rhythm,
+      buffers.guitar
+    ].filter(Boolean);
+    const durations = allBufs.map((b) => b.duration).filter((d) => Number.isFinite(d) && d > 1);
+    const commonLoopEnd = durations.length > 0 ? Math.min(...durations) : 0;
+
     const startAt = c.currentTime + 0.06;
     const sources = [];
 
     const makeGain = () => {
       const g = c.createGain();
       g.gain.setValueAtTime(0, c.currentTime);
-      g.connect(masterGain);
+      g.connect(songGain);
       return g;
     };
 
@@ -164,8 +225,12 @@
       const src = c.createBufferSource();
       src.buffer = buf;
       src.loop = true;
-      src.start(startAt);
+      src.loopStart = 0;
+      if (commonLoopEnd > 1) {
+        src.loopEnd = commonLoopEnd;
+      }
       sources.push(src);
+      src.start(startAt);
       return src;
     };
 
@@ -240,7 +305,13 @@
   }
 
   function buildFilterGraph(buffer, stage) {
+    clearCurrentPlaybackNodes();
     const c = ensureContext();
+    const songGain = c.createGain();
+    songGain.gain.setValueAtTime(1, c.currentTime);
+    songGain.connect(masterGain);
+    activeSongGain = songGain;
+
     const src = c.createBufferSource();
     src.buffer = buffer;
     src.loop = true;
@@ -263,7 +334,7 @@
     const createBusGain = () => {
       const g = c.createGain();
       g.gain.value = 0;
-      g.connect(masterGain);
+      g.connect(songGain);
       return g;
     };
 
@@ -425,11 +496,10 @@
     const g7 = createBusGain();
     src.connect(g7);
 
-    src.start(c.currentTime + 0.05);
-
     activeMode = 'filter';
     busGains = [g1, g2, g3, g4, g5, g6, g7];
     activeSources = [src];
+    src.start(c.currentTime + 0.05);
     applyStage(stage);
   }
 
@@ -437,17 +507,34 @@
     const cb = callbacks || {};
     if (!audioSpec || !audioSpec.trackToken) return;
 
+    const nextStage = Math.max(1, Math.min(TOTAL_STAGES, Number(stage) || 1));
+
     if (activeToken === audioSpec.trackToken && activeSources.length > 0) {
-      applyStage(stage);
+      desiredStage = nextStage;
+      activeCallbacks = cb;
+      applyStage(nextStage);
+      return;
+    }
+
+    if (activeToken === audioSpec.trackToken && isLoading) {
+      desiredStage = nextStage;
+      activeCallbacks = cb;
       return;
     }
 
     stop();
+    const myGen = loadGen;
     const myToken = audioSpec.trackToken;
     activeToken = myToken;
+    isLoading = true;
+    desiredStage = nextStage;
+    activeCallbacks = cb;
 
     const c = ensureContext();
     if (!c) {
+      isLoading = false;
+      activeToken = null;
+      activeCallbacks = null;
       if (cb.onError) cb.onError('Navegador sin soporte Web Audio API');
       return;
     }
@@ -459,37 +546,99 @@
       }
     }
 
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeAbortController = controller;
+    const signal = controller ? controller.signal : undefined;
+
     if (cb.onLoading) cb.onLoading();
 
     try {
       if (audioSpec.mode === 'stems' && audioSpec.urls) {
         const urls = audioSpec.urls;
-        const [drums, bass, other, vocals, keys, rhythm, guitar] = await Promise.all([
-          fetchDecodedBuffer(urls.drums),
-          fetchDecodedBuffer(urls.bass),
-          fetchDecodedBuffer(urls.other),
-          fetchDecodedBuffer(urls.vocals),
-          urls.keys ? fetchDecodedBuffer(urls.keys).catch(() => null) : Promise.resolve(null),
-          urls.rhythm ? fetchDecodedBuffer(urls.rhythm).catch(() => null) : Promise.resolve(null),
-          urls.guitar ? fetchDecodedBuffer(urls.guitar).catch(() => null) : Promise.resolve(null)
-        ]);
-        if (activeToken !== myToken) return;
-        buildStemsGraph({ drums, bass, other, vocals, keys, rhythm, guitar }, stage);
+        const specs = [
+          { key: 'drums', url: urls.drums, required: true },
+          { key: 'bass', url: urls.bass, required: true },
+          { key: 'other', url: urls.other, required: true },
+          { key: 'vocals', url: urls.vocals, required: true }
+        ];
+        for (const optKey of ['keys', 'rhythm', 'guitar']) {
+          if (urls[optKey]) {
+            specs.push({ key: optKey, url: urls[optKey], required: false });
+          }
+        }
+
+        const total = specs.length;
+        let loaded = 0;
+        if (activeCallbacks && activeCallbacks.onProgress) {
+          activeCallbacks.onProgress(loaded, total);
+        }
+
+        const decoded = {};
+        await Promise.all(
+          specs.map(async (item) => {
+            try {
+              const buf = await fetchDecodedBuffer(item.url, signal);
+              decoded[item.key] = buf;
+              loaded += 1;
+              if (loadGen === myGen && activeCallbacks && activeCallbacks.onProgress) {
+                activeCallbacks.onProgress(loaded, total);
+              }
+            } catch (err) {
+              if (
+                item.required ||
+                (err && err.name === 'AbortError') ||
+                (signal && signal.aborted)
+              ) {
+                throw err;
+              }
+              decoded[item.key] = null;
+              loaded += 1;
+              if (loadGen === myGen && activeCallbacks && activeCallbacks.onProgress) {
+                activeCallbacks.onProgress(loaded, total);
+              }
+            }
+          })
+        );
+
+        if (loadGen !== myGen || activeToken !== myToken) return;
+        isLoading = false;
+        if (activeAbortController === controller) activeAbortController = null;
+        buildStemsGraph(decoded, desiredStage);
       } else if (audioSpec.url) {
-        const buf = await fetchDecodedBuffer(audioSpec.url);
-        if (activeToken !== myToken) return;
-        buildFilterGraph(buf, stage);
+        if (activeCallbacks && activeCallbacks.onProgress) {
+          activeCallbacks.onProgress(0, 1);
+        }
+        const buf = await fetchDecodedBuffer(audioSpec.url, signal);
+        if (loadGen !== myGen || activeToken !== myToken) return;
+        if (activeCallbacks && activeCallbacks.onProgress) {
+          activeCallbacks.onProgress(1, 1);
+        }
+        isLoading = false;
+        if (activeAbortController === controller) activeAbortController = null;
+        buildFilterGraph(buf, desiredStage);
       } else {
         throw new Error('Sin fuente de audio');
       }
 
-      if (c.state === 'suspended' && cb.onNeedUnlock) {
-        cb.onNeedUnlock();
+      if (c.state === 'suspended' && activeCallbacks && activeCallbacks.onNeedUnlock) {
+        activeCallbacks.onNeedUnlock();
       }
-      if (cb.onReady) cb.onReady(audioSpec.mode);
+      if (activeCallbacks && activeCallbacks.onReady) {
+        activeCallbacks.onReady(audioSpec.mode, myToken);
+      }
     } catch (err) {
-      if (activeToken !== myToken) return;
-      if (cb.onError) cb.onError(err.message || 'Error al decodificar audio');
+      if (
+        loadGen !== myGen ||
+        activeToken !== myToken ||
+        (err && err.name === 'AbortError')
+      ) {
+        return;
+      }
+      isLoading = false;
+      if (activeAbortController === controller) activeAbortController = null;
+      if (activeCallbacks && activeCallbacks.onError) {
+        activeCallbacks.onError(err.message || 'Error al decodificar audio');
+      }
     }
   }
 
